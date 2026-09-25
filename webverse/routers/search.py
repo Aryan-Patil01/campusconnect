@@ -36,8 +36,12 @@ _TEMPLATES = Jinja2Templates(
 # Lazy IPC connection to P4 Search service (§11.3 — one persistent conn)
 # ---------------------------------------------------------------------------
 
+import threading
+
 _search_conn = None    # module-level; None until first successful connect
 _external_conn = None  # module-level; None until first successful connect
+_search_lock = threading.Lock()
+_external_lock = threading.Lock()
 
 
 def _get_search_conn():
@@ -245,8 +249,9 @@ async def api_search(
     # Send to P4, reconnecting once on transport errors
     for attempt in range(2):
         try:
-            conn  = _get_search_conn()
-            reply = ipc.request(conn, msg, timeout=2.0)
+            with _search_lock:
+                conn  = _get_search_conn()
+                reply = ipc.request(conn, msg, timeout=3.0)
             break
         except (ConnectionRefusedError, OSError, EOFError, TimeoutError) as exc:
             _invalidate_search_conn()
@@ -338,8 +343,9 @@ async def api_web(q: str = ""):
     # unavailable (the browser call is best-effort, §10.2 "Separate process").
     for attempt in range(2):
         try:
-            conn  = _get_external_conn()
-            reply = ipc.request(conn, msg, timeout=2.5)   # §10.2: 2.5 s budget
+            with _external_lock:
+                conn  = _get_external_conn()
+                reply = ipc.request(conn, msg, timeout=2.5)   # §10.2: 2.5 s budget
             return reply
         except (ConnectionRefusedError, OSError, EOFError, TimeoutError):
             _invalidate_external_conn()
