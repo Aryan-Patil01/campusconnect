@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Login — CampusConnect{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Auth card (mirrors admin_login.html card style) ── */
+  .auth-card {
+    max-width: 400px;
+    margin: 4rem auto 0;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 2rem;
+  }
+  .auth-card h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .auth-card .subtitle {
+    font-size: 0.88rem;
+    color: #57606a;
+    margin-bottom: 1.5rem;
+  }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    color: #1f2328;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color .15s;
+  }
+  .form-group input:focus { outline: none; border-color: #3b82d4; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 0.6rem;
+    background: #3b82d4;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: background .15s;
+  }
+  .btn-primary:hover { background: #2563b0; }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+
+  /* status line — reuses base.html flash colour variables */
+  #status { margin-top: 0.75rem; font-size: 0.88rem; min-height: 1.4em; }
+  #status.error   { color: #991b1b; }
+  #status.success { color: #166534; }
+
+  .auth-footer {
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    color: #57606a;
+    text-align: center;
+  }
+  .auth-footer a { color: #3b82d4; text-decoration: none; }
+  .auth-footer a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h1>Student Login</h1>
+  <p class="subtitle">Sign in to upload, list items and join teams.</p>
+
+  {# §16.1 WebVerse: form wired to POST /api/auth/login via fetch()
+     (same fetch+FormData pattern as listing_new.html §7.1) #}
+  <form id="login-form" onsubmit="return false;">
+    <div class="form-group">
+      <label for="f-email">Email</label>
+      <input id="f-email" name="email" type="email" required autofocus
+             placeholder="you@college.edu" />
+    </div>
+    <div class="form-group">
+      <label for="f-password">Password</label>
+      <input id="f-password" name="password" type="password" required
+             placeholder="••••••••" />
+    </div>
+    <button class="btn-primary" id="submit-btn" type="button" onclick="doLogin()">
+      Sign in
+    </button>
+    <div id="status"></div>
+  </form>
+
+  <div class="auth-footer">
+    Don't have an account? <a href="/register">Register here</a>
+  </div>
+</div>
+
+<script>
+  function setStatus(msg, cls) {
+    var el = document.getElementById("status");
+    el.textContent = msg; el.className = cls || "";
+  }
+
+  function doLogin() {
+    var form = document.getElementById("login-form");
+    if (!form.reportValidity()) return;
+    var btn = document.getElementById("submit-btn");
+    btn.disabled = true;
+    setStatus("Signing in…");
+
+    /* §17.4a POST /api/auth/login — email + password → signed session cookie */
+    fetch("/api/auth/login", { method: "POST", body: new FormData(form) })
+      .then(function(r) { return r.json().then(function(b) { return {s: r.status, b: b}; }); })
+      .then(function(res) {
+        if (res.s === 200) {
+          setStatus("Logged in! Redirecting…", "success");
+          /* Send admin to their dashboard; everyone else to search */
+          var dest = (res.b.role === "admin") ? "/admin" : "/search";
+          setTimeout(function() { window.location.href = dest; }, 500);
+        } else {
+          var msg = (res.b.detail && res.b.detail.message) || "Login failed.";
+          setStatus(msg, "error"); btn.disabled = false;
+        }
+      })
+      .catch(function() {
+        setStatus("Network error — please try again.", "error"); btn.disabled = false;
+      });
+  }
+</script>
+{% endblock %}
