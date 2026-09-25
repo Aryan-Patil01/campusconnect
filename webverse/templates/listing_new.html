@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}List an Item — CampusConnect{% endblock %}
+
+{% block nav_extra %}
+<a href="/listings/new" style="color:#3b82d4;font-weight:600">Sell / List</a>
+{% endblock %}
+
+{% block head %}
+<style>
+  .page-heading { font-size:1.25rem; font-weight:700; margin-bottom:1.5rem; }
+
+  .form-card {
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:6px;
+    padding:1.75rem 2rem;
+    max-width:640px;
+  }
+
+  .field { margin-bottom:1.1rem; }
+  .field label {
+    display:block; font-size:.88rem; font-weight:600;
+    color:#1f2328; margin-bottom:.3rem;
+  }
+  .field .hint { font-size:.8rem; color:#57606a; margin-top:.2rem; }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width:100%; padding:.5rem .75rem;
+    border:1px solid #e5e7eb; border-radius:4px;
+    font-size:.9rem; font-family:inherit; color:#1f2328;
+    background:#fff; transition:border-color .15s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus {
+    outline:none; border-color:#3b82d4;
+  }
+  .field textarea { resize:vertical; min-height:80px; }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  /* photo drop */
+  .dropzone {
+    border:2px dashed #e5e7eb; border-radius:6px;
+    padding:1.2rem 1rem; text-align:center; cursor:pointer;
+    background:#f7f8fa; position:relative; transition:border-color .15s,background .15s;
+  }
+  .dropzone:hover,.dropzone.dragover{border-color:#3b82d4;background:#eff6ff;}
+  .dropzone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
+  .dropzone .dz-label{font-size:.88rem;color:#57606a;pointer-events:none;}
+  .dropzone .dz-label strong{color:#3b82d4;}
+  .dropzone .dz-chosen{font-size:.85rem;color:#1f2328;margin-top:.35rem;font-weight:600;}
+
+  /* rules box */
+  .rules-box {
+    background:#fffbeb; border:1px solid #fde047;
+    border-radius:4px; padding:.65rem .9rem;
+    font-size:.82rem; color:#854d0e; margin-bottom:1.2rem;
+    line-height:1.55;
+  }
+  .rules-box strong { display:block; margin-bottom:.2rem; }
+
+  .btn-primary {
+    padding:.55rem 1.4rem; background:#3b82d4; color:#fff;
+    border:none; border-radius:4px; font-size:.95rem; font-weight:600;
+    cursor:pointer; transition:background .15s;
+  }
+  .btn-primary:hover{background:#2563b0;}
+  .btn-primary:disabled{background:#93c5fd;cursor:not-allowed;}
+
+  #status { margin-top:.75rem; font-size:.88rem; color:#57606a; min-height:1.4em; }
+  #status.error   { color:#991b1b; }
+  #status.success { color:#166534; }
+
+  .req { color:#dc2626; margin-left:.15rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">List an Item for Sale</div>
+
+<!-- §7.3 rules shown on the create form -->
+<div class="rules-box">
+  <strong>Marketplace rules (please read before listing)</strong>
+  Technical and academic items only (components, tools, books, kits).
+  No payment requests, bank details, or off-platform links inside descriptions.
+  Listings that violate these rules will be removed and your account may be warned.
+</div>
+
+<div class="form-card">
+  <form id="listing-form" enctype="multipart/form-data" onsubmit="return false;">
+
+    <!-- Title -->
+    <div class="field">
+      <label for="f-title">Title<span class="req">*</span></label>
+      <input id="f-title" name="title" type="text" maxlength="120"
+             placeholder="e.g. ESP32 DevKit V1 (30-pin) – Brand New" required />
+    </div>
+
+    <!-- Category + Condition -->
+    <div class="field-row">
+      <div class="field">
+        <label for="f-category">Category<span class="req">*</span></label>
+        <select id="f-category" name="category" required>
+          <option value="">Select…</option>
+          <option value="microcontroller">Microcontroller</option>
+          <option value="sensor">Sensor</option>
+          <option value="module">Module</option>
+          <option value="kit">Kit</option>
+          <option value="tool">Tool</option>
+          <option value="book">Book</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-condition">Condition<span class="req">*</span></label>
+        <select id="f-condition" name="condition" required>
+          <option value="">Select…</option>
+          <option value="new">New</option>
+          <option value="like_new">Like new</option>
+          <option value="used">Used</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Listing type + Price -->
+    <div class="field-row">
+      <div class="field">
+        <label for="f-type">Listing type<span class="req">*</span></label>
+        <select id="f-type" name="listing_type" required onchange="togglePrice()">
+          <option value="sell">Sell</option>
+          <option value="exchange">Exchange</option>
+          <option value="free">Free</option>
+        </select>
+      </div>
+      <div class="field" id="price-field">
+        <label for="f-price">Price (₹)<span class="req">*</span></label>
+        <input id="f-price" name="price_inr" type="number" min="0" value="0" />
+      </div>
+    </div>
+
+    <!-- College -->
+    <div class="field">
+      <label for="f-college">College<span class="req">*</span></label>
+      <select id="f-college" name="college_id" required>
+        <option value="">Select college…</option>
+        {% for c in colleges %}
+        <option value="{{ c.id }}">{{ c.name }} ({{ c.short_name }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Tags -->
+    <div class="field">
+      <label for="f-tags">Tags</label>
+      <input id="f-tags" name="tags" type="text" maxlength="500"
+             placeholder="esp32, microcontroller, breadboard" />
+      <div class="hint">Comma-separated. Used to improve search.</div>
+    </div>
+
+    <!-- Description -->
+    <div class="field">
+      <label for="f-desc">Description</label>
+      <textarea id="f-desc" name="description" maxlength="1000"
+                placeholder="Briefly describe the item, its condition and what's included."></textarea>
+    </div>
+
+    <!-- Contact method + value -->
+    <div class="field-row">
+      <div class="field">
+        <label for="f-cmethod">Contact via<span class="req">*</span></label>
+        <select id="f-cmethod" name="contact_method" required>
+          <option value="email">Email</option>
+          <option value="phone">Phone</option>
+          <option value="handle">Campus handle</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-cvalue">Contact value<span class="req">*</span></label>
+        <input id="f-cvalue" name="contact_value" type="text" maxlength="200"
+               placeholder="e.g. alice@sit.edu" required />
+        <div class="hint">Only shown to logged-in students.</div>
+      </div>
+    </div>
+
+    <!-- Photo -->
+    <div class="field">
+      <label>Photo <span style="font-weight:400;color:#57606a">(optional, ≤ 2 MB)</span></label>
+      <div class="dropzone" id="dz">
+        <input type="file" id="f-photo" name="photo"
+               accept=".jpg,.jpeg,.png,.gif,.webp"
+               onchange="onPhoto(this)" />
+        <div class="dz-label">
+          <strong>Click to choose</strong> or drag an image here<br/>
+          JPG, PNG, GIF, WebP · max 2 MB
+        </div>
+        <div class="dz-chosen" id="photo-name"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.4rem;">
+      <button class="btn-primary" id="submit-btn" type="button" onclick="doCreate()">
+        Post Listing
+      </button>
+    </div>
+    <div id="status"></div>
+  </form>
+</div>
+
+<script>
+  function togglePrice() {
+    var t = document.getElementById("f-type").value;
+    var pf = document.getElementById("price-field");
+    pf.style.display = (t === "free") ? "none" : "";
+    if (t === "free") document.getElementById("f-price").value = "0";
+  }
+
+  var dz = document.getElementById("dz");
+  dz.addEventListener("dragover",  function(e){ e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", function()  { dz.classList.remove("dragover"); });
+  dz.addEventListener("drop",      function(e){
+    e.preventDefault(); dz.classList.remove("dragover");
+    if (e.dataTransfer && e.dataTransfer.files.length) {
+      document.getElementById("f-photo").files = e.dataTransfer.files;
+      onPhoto(document.getElementById("f-photo"));
+    }
+  });
+  function onPhoto(input) {
+    document.getElementById("photo-name").textContent =
+      input.files.length ? input.files[0].name : "";
+  }
+
+  function setStatus(msg, cls) {
+    var el = document.getElementById("status");
+    el.textContent = msg; el.className = cls || "";
+  }
+
+  function doCreate() {
+    var form = document.getElementById("listing-form");
+    if (!form.reportValidity()) return;
+    var btn = document.getElementById("submit-btn");
+    btn.disabled = true;
+    setStatus("Posting…");
+    fetch("/api/listings", { method:"POST", body: new FormData(form) })
+      .then(function(r){ return r.json().then(function(b){ return {s:r.status,b:b}; }); })
+      .then(function(res){
+        if (res.s === 201) {
+          setStatus("Listed! Redirecting…", "success");
+          setTimeout(function(){ window.location.href = "/listings/" + res.b.id; }, 700);
+        } else {
+          var msg = (res.b.detail && res.b.detail.message) || "Failed to create listing.";
+          setStatus(msg, "error"); btn.disabled = false;
+        }
+      })
+      .catch(function(){ setStatus("Network error — please try again.", "error"); btn.disabled = false; });
+  }
+</script>
+{% endblock %}

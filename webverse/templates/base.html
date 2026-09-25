@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}CampusConnect{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      background: #f7f8fa;
+      color: #1f2328;
+    }
+
+    /* ── Top nav ── */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      height: 52px;
+      gap: 1.5rem;
+    }
+    header a.brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #3b82d4;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    header nav { margin-left: auto; display: flex; gap: 1rem; }
+    header nav a {
+      color: #57606a;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    header nav a:hover { color: #1f2328; }
+
+    /* ── Page content ── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ── Flash messages ── */
+    .flash {
+      padding: 0.65rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .flash.error   { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .flash.success { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #57606a;
+      border-top: 1px solid #e5e7eb;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header>
+    <a class="brand" href="/search">CampusConnect</a>
+    <nav>
+      <a href="/search">Search</a>
+      <a href="/resources/upload">Upload</a>
+      {% if request.session.get("role") == "admin" %}
+      <a href="/admin" style="font-weight:600;color:#3b82d4">Admin</a>
+      {% elif request.session.get("role") == "student" %}
+      {# §9.1 §16.1: logged-in student links #}
+      <a href="/dashboard" style="font-size:0.85rem;color:#1f2328;font-weight:600">
+        👤 {{ request.session.get("user_name", "My Account") }}
+      </a>
+      <a href="/dashboard" style="font-size:0.85rem">Dashboard</a>
+      <a href="#" onclick="doLogout();return false;"
+         style="font-size:0.85rem">Logout</a>
+      {% else %}
+      {# §9.1: guest links — no registration endpoint for admin #}
+      <a href="/login">Login</a>
+      <a href="/register" style="font-weight:600;color:#3b82d4">Register</a>
+      {% endif %}
+      {% block nav_extra %}{% endblock %}
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>CampusConnect · campus search platform</footer>
+
+  {# §16.1 WebVerse: global logout helper — called by the Logout nav link.
+     POST /api/auth/logout clears the signed session cookie (§9.1). #}
+  <script>
+    function doLogout() {
+      fetch("/api/auth/logout", { method: "POST" })
+        .then(function() { window.location.href = "/login"; })
+        .catch(function() { window.location.href = "/login"; });
+    }
+  </script>
+</body>
+</html>

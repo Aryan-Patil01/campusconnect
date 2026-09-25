@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Moderation Reports — CampusConnect{% endblock %}
+
+{% block nav_extra %}
+  <a href="/admin">Dashboard</a>
+  <form method="post" action="/admin/logout" style="display:inline">
+    <button type="submit"
+            style="background:none;border:none;cursor:pointer;color:#57606a;font-size:0.9rem;padding:0">
+      Sign out
+    </button>
+  </form>
+{% endblock %}
+
+{% block head %}
+<style>
+  .page-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; }
+
+  .report-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+  .report-card .report-meta {
+    font-size: 0.82rem;
+    color: #57606a;
+    margin-bottom: 0.4rem;
+  }
+  .report-card .report-reason {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.2rem;
+    text-transform: capitalize;
+  }
+  .report-card .report-details {
+    font-size: 0.88rem;
+    color: #1f2328;
+    margin-bottom: 0.75rem;
+  }
+  .report-card .target-info {
+    font-size: 0.82rem;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 3px;
+    padding: 0.35rem 0.6rem;
+    margin-bottom: 0.75rem;
+    font-family: monospace;
+  }
+
+  .actions { display: flex; gap: 0.5rem; }
+  .btn-sm {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8rem;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid #e5e7eb;
+    background: #f7f8fa;
+    color: #1f2328;
+  }
+  .btn-sm:hover { background: #e5e7eb; }
+  .btn-sm.btn-red    { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  .btn-sm.btn-red:hover    { background: #fee2e2; }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #57606a;
+    font-size: 0.95rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-title">Moderation Reports</div>
+
+{% if flash %}
+<div class="flash success">{{ flash }}</div>
+{% endif %}
+
+{% if reports %}
+  {% for r in reports %}
+  <div class="report-card">
+    <div class="report-meta">
+      #{{ r.id }} &nbsp;·&nbsp; Reported by <strong>{{ r.reporter_name or "unknown" }}</strong>
+      &nbsp;·&nbsp; {{ r.created_at[:16] }}
+    </div>
+    <div class="report-reason">{{ r.reason.replace("_", " ") }}</div>
+    {% if r.details %}
+    <div class="report-details">{{ r.details }}</div>
+    {% endif %}
+    <div class="target-info">
+      Target: {{ r.target_type }} #{{ r.target_id }}
+    </div>
+    <div class="actions">
+      <form method="post" action="/admin/reports/{{ r.id }}/dismiss" style="display:inline">
+        <button type="submit" class="btn-sm">Dismiss</button>
+      </form>
+      <form method="post" action="/admin/reports/{{ r.id }}/action" style="display:inline"
+            onsubmit="return confirm('Hide this content and mark report as actioned?')">
+        <button type="submit" class="btn-sm btn-red">Action (hide content)</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">No open reports.</div>
+{% endif %}
+{% endblock %}

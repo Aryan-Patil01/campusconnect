@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.title }} — CampusConnect{% endblock %}
+
+{% block nav_extra %}
+<a href="/listings/new" style="color:#3b82d4;font-weight:600">Sell / List</a>
+{% endblock %}
+
+{% block head %}
+<style>
+  .breadcrumb{font-size:.82rem;color:#57606a;margin-bottom:1.25rem;}
+  .breadcrumb a{color:#3b82d4;text-decoration:none;}
+  .breadcrumb a:hover{text-decoration:underline;}
+
+  .listing-card{
+    background:#fff;border:1px solid #e5e7eb;
+    border-radius:6px;padding:1.5rem 1.75rem;
+  }
+  .listing-title{font-size:1.2rem;font-weight:700;margin-bottom:.4rem;color:#1f2328;}
+
+  /* status + type badges */
+  .badge{
+    display:inline-block;font-size:.72rem;font-weight:700;
+    padding:.12rem .5rem;border-radius:999px;letter-spacing:.03em;
+    text-transform:uppercase;margin-left:.4rem;vertical-align:middle;
+  }
+  .badge-active   {background:#dcfce7;color:#166534;border:1px solid #86efac;}
+  .badge-sold     {background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+  .badge-removed  {background:#f3f4f6;color:#6b7280;border:1px solid #d1d5db;}
+  .badge-sell     {background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;}
+  .badge-exchange {background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
+  .badge-free     {background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;}
+
+  /* price */
+  .price-line{font-size:1.5rem;font-weight:800;color:#1f2328;margin:.5rem 0 .75rem;}
+  .price-line.free-label{font-size:1rem;color:#065f46;}
+
+  /* meta grid */
+  .meta-grid{
+    display:grid;grid-template-columns:auto 1fr;
+    column-gap:1.2rem;row-gap:.35rem;
+    font-size:.88rem;margin-bottom:.9rem;
+  }
+  .meta-grid .key{font-weight:600;color:#57606a;white-space:nowrap;}
+  .meta-grid .val{color:#1f2328;}
+
+  /* photo */
+  .listing-photo{
+    width:100%;max-width:380px;
+    border-radius:4px;border:1px solid #e5e7eb;
+    margin-bottom:1rem;object-fit:contain;max-height:260px;
+    display:block;
+  }
+
+  /* description */
+  .desc-section{
+    margin:1rem 0;font-size:.9rem;color:#1f2328;line-height:1.65;
+    border-top:1px solid #e5e7eb;padding-top:.9rem;
+  }
+  .desc-label{font-size:.8rem;font-weight:600;color:#57606a;
+    text-transform:uppercase;letter-spacing:.04em;margin-bottom:.4rem;}
+
+  /* actions */
+  .actions{
+    display:flex;flex-wrap:wrap;gap:.5rem;
+    margin-top:1.2rem;border-top:1px solid #e5e7eb;padding-top:1rem;
+  }
+  .btn{
+    padding:.45rem 1rem;border-radius:4px;font-size:.88rem;font-weight:600;
+    cursor:pointer;border:1px solid #e5e7eb;background:#f7f8fa;color:#1f2328;
+    transition:background .12s,border-color .12s;text-decoration:none;
+    display:inline-block;
+  }
+  .btn:hover{background:#e5e7eb;}
+  .btn-primary{background:#3b82d4;color:#fff;border-color:#3b82d4;}
+  .btn-primary:hover{background:#2563b0;border-color:#2563b0;}
+  .btn-danger{background:#fee2e2;color:#991b1b;border-color:#fca5a5;}
+  .btn-danger:hover{background:#fecaca;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  .action-msg{font-size:.82rem;color:#57606a;margin-top:.5rem;min-height:1.2em;}
+  .action-msg.error{color:#991b1b;}
+  .action-msg.success{color:#166534;}
+
+  /* contact reveal box */
+  #contact-box{
+    margin-top:1rem;background:#f0fdf4;
+    border:1px solid #86efac;border-radius:6px;
+    padding:1rem 1.25rem;font-size:.9rem;
+    display:none;
+  }
+  #contact-box .contact-heading{font-weight:700;margin-bottom:.4rem;color:#166534;}
+  #contact-box .contact-val{font-size:1rem;font-weight:700;color:#1f2328;}
+  #contact-box .suggested{
+    margin-top:.6rem;font-size:.85rem;color:#57606a;font-style:italic;
+  }
+  #contact-box .copy-btn{
+    font-size:.78rem;padding:.2rem .5rem;margin-left:.4rem;
+    border:1px solid #86efac;border-radius:3px;background:#dcfce7;
+    color:#166534;cursor:pointer;
+  }
+
+  /* seller sold-button section */
+  .seller-section{
+    margin-top:.75rem;padding:.75rem 1rem;
+    background:#fff9f0;border:1px solid #fed7aa;
+    border-radius:6px;font-size:.88rem;
+  }
+  .seller-section .s-heading{font-weight:600;color:#92400e;margin-bottom:.4rem;}
+
+  /* report form */
+  #report-form{
+    display:none;margin-top:1rem;max-width:420px;
+    background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:1rem 1.25rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/search">Search</a> &rsaquo; Marketplace &rsaquo; Listing
+</div>
+
+<div class="listing-card">
+
+  <div class="listing-title">
+    {{ listing.title }}
+    <span class="badge badge-{{ listing.status }}">{{ listing.status }}</span>
+    <span class="badge badge-{{ listing.listing_type }}">{{ listing.listing_type }}</span>
+  </div>
+
+  {% if listing.listing_type == "free" %}
+  <div class="price-line free-label">Free to a good home</div>
+  {% elif listing.listing_type == "exchange" %}
+  <div class="price-line" style="font-size:1rem;">Exchange / swap</div>
+  {% else %}
+  <div class="price-line">₹{{ listing.price_inr }}</div>
+  {% endif %}
+
+  {% if listing.has_photo %}
+  <img class="listing-photo"
+       src="/api/listings/{{ listing.id }}/photo"
+       alt="{{ listing.title }}" />
+  {% endif %}
+
+  <div class="meta-grid">
+    <span class="key">Category</span>
+    <span class="val">{{ listing.category | title }}</span>
+
+    <span class="key">Condition</span>
+    <span class="val">{{ listing.condition | replace('_', ' ') | title }}</span>
+
+    {% if listing.college_id %}
+    <span class="key">College</span>
+    <span class="val">{{ listing.college_id }}</span>
+    {% endif %}
+
+    {% if listing.tags %}
+    <span class="key">Tags</span>
+    <span class="val">{{ listing.tags }}</span>
+    {% endif %}
+
+    <span class="key">Posted</span>
+    <span class="val">{{ listing.created_at }}</span>
+
+    {% if listing.updated_at and listing.updated_at != listing.created_at %}
+    <span class="key">Updated</span>
+    <span class="val">{{ listing.updated_at }}</span>
+    {% endif %}
+  </div>
+
+  {% if listing.description %}
+  <div class="desc-section">
+    <div class="desc-label">Description</div>
+    {{ listing.description }}
+  </div>
+  {% endif %}
+
+  <!-- ── §7.2 step 1: guest sees "Login to contact seller" ─────────────── -->
+  <div class="actions" id="action-bar">
+
+    {# §7.2 step 2: the Contact Seller button (hidden for the seller) #}
+    {% if listing.status == "active" %}
+    <button class="btn btn-primary" id="btn-contact"
+            onclick="doContact()">
+      ✉ Contact Seller
+    </button>
+    {% endif %}
+
+    <button class="btn" onclick="openReport()">⚑ Report</button>
+
+  </div><!-- /.actions -->
+
+  <!-- §7.2 step 4: contact details revealed here after button click -->
+  <div id="contact-box">
+    <div class="contact-heading">Seller contact details</div>
+    <div>
+      Method: <span id="c-method" style="font-weight:600"></span>
+    </div>
+    <div>
+      Value: <span class="contact-val" id="c-value"></span>
+      <button class="copy-btn" onclick="copyContact()">Copy</button>
+    </div>
+    <div class="suggested" id="c-suggested"></div>
+  </div>
+
+  <div class="action-msg" id="action-msg"></div>
+
+  <!-- ── Seller-only section (§7.2 step 6) ─────────────────────────────── -->
+  <div class="seller-section" id="seller-section" style="display:none">
+    <div class="s-heading">
+      You are the seller ·
+      <span id="contact-count-label">
+        {{ contact_count }} student{{ "s" if contact_count != 1 else "" }} requested your contact
+      </span>
+    </div>
+    {% if listing.status == "active" %}
+    <button class="btn btn-danger" onclick="markSold()">Mark as Sold</button>
+    <span id="sold-msg" style="font-size:.82rem;color:#57606a;margin-left:.5rem;"></span>
+    {% else %}
+    <span style="color:#991b1b;font-weight:600;">This listing is marked as {{ listing.status }}.</span>
+    {% endif %}
+  </div>
+
+</div><!-- /.listing-card -->
+
+<!-- Report form -->
+<div id="report-form">
+  <div style="font-size:.9rem;font-weight:600;margin-bottom:.6rem;">Report this listing</div>
+  <select id="report-reason" style="width:100%;padding:.4rem;border:1px solid #e5e7eb;border-radius:4px;font-size:.88rem;margin-bottom:.5rem;">
+    <option value="spam">Spam</option>
+    <option value="fake">Fake / misleading</option>
+    <option value="prohibited">Prohibited item</option>
+    <option value="wrong_metadata">Wrong category</option>
+  </select>
+  <textarea id="report-details" placeholder="Optional details…"
+            style="width:100%;padding:.4rem;border:1px solid #e5e7eb;border-radius:4px;font-size:.88rem;
+                   resize:vertical;min-height:60px;margin-bottom:.5rem;font-family:inherit;"></textarea>
+  <div style="display:flex;gap:.5rem;">
+    <button class="btn btn-primary" onclick="submitReport()" style="font-size:.85rem;padding:.35rem .8rem;">Submit</button>
+    <button class="btn" onclick="closeReport()" style="font-size:.85rem;padding:.35rem .8rem;">Cancel</button>
+  </div>
+  <div id="report-msg" style="font-size:.82rem;margin-top:.4rem;color:#57606a;"></div>
+</div>
+
+<script>
+  var LISTING_ID   = {{ listing.id }};
+  var SELLER_ID    = {{ seller_id }};
+  var LISTING_STATUS = "{{ listing.status }}";
+
+  // ── Detect if the current visitor is the seller ───────────────────────────
+  // We don't have a session read in the template; use a lightweight API call.
+  // For now, we reveal the seller section if we get a 403 "own_listing" on
+  // the contact endpoint — or we could prefetch /api/whoami. Use a safe fallback.
+
+  // Try to get current user_id from a trivial endpoint.
+  // If the server hasn't implemented /api/whoami yet, we skip the seller UI.
+  function checkSeller() {
+    fetch("/api/listings/" + LISTING_ID + "/contact", {
+      method: "POST",
+      headers: { "X-Check-Seller": "1" },  // harmless header — server ignores it
+    }).then(function(r) {
+      if (r.status === 403) {
+        return r.json().then(function(b) {
+          if (b.detail && b.detail.code === "own_listing") {
+            document.getElementById("seller-section").style.display = "";
+            document.getElementById("btn-contact") &&
+              (document.getElementById("btn-contact").style.display = "none");
+          }
+        });
+      }
+      if (r.status === 401) {
+        // Not logged in — replace Contact Seller button text with a login prompt
+        var btn = document.getElementById("btn-contact");
+        if (btn) { btn.textContent = "Login to contact seller"; }
+      }
+      // 404 means inactive — button already hidden by Jinja
+    }).catch(function() {});
+  }
+  if (LISTING_STATUS === "active") checkSeller();
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function setMsg(text, cls) {
+    var el = document.getElementById("action-msg");
+    el.textContent = text;
+    el.className = "action-msg" + (cls ? " " + cls : "");
+  }
+
+  // ── §7.2 Contact Seller ───────────────────────────────────────────────────
+  function doContact() {
+    var btn = document.getElementById("btn-contact");
+    if (btn) btn.disabled = true;
+    setMsg("Fetching contact details…");
+
+    fetch("/api/listings/" + LISTING_ID + "/contact", { method: "POST" })
+      .then(function(r) {
+        return r.json().then(function(b) { return { s: r.status, b: b }; });
+      })
+      .then(function(res) {
+        if (res.s === 200) {
+          // §7.2 step 4: show contact details
+          document.getElementById("c-method").textContent   = res.b.contact_method || "";
+          document.getElementById("c-value").textContent    = res.b.contact_value  || "";
+          document.getElementById("c-suggested").textContent = res.b.suggested_message || "";
+          document.getElementById("contact-box").style.display = "";
+          setMsg("");
+        } else if (res.s === 401) {
+          // §7.2 step 1: redirect to login
+          setMsg("Please log in to contact the seller.", "error");
+          if (btn) { btn.disabled = false; btn.textContent = "Login to contact seller"; }
+        } else if (res.s === 409) {
+          // Already revealed — just show the box again
+          setMsg("You already revealed this seller's contact. Scroll up.", "");
+          if (btn) btn.disabled = false;
+        } else {
+          var msg = (res.b.detail && res.b.detail.message) || "Could not fetch contact details.";
+          setMsg(msg, "error");
+          if (btn) btn.disabled = false;
+        }
+      })
+      .catch(function() {
+        setMsg("Network error — please try again.", "error");
+        if (btn) btn.disabled = false;
+      });
+  }
+
+  function copyContact() {
+    var val = document.getElementById("c-value").textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(val).then(function() {
+        setMsg("Copied to clipboard.", "success");
+      });
+    } else {
+      setMsg(val, "");
+    }
+  }
+
+  // ── §7.2 step 6: Mark as Sold ─────────────────────────────────────────────
+  function markSold() {
+    if (!confirm("Mark this listing as sold? This will remove it from search results.")) return;
+    var btn = document.querySelector(".btn-danger");
+    if (btn) btn.disabled = true;
+
+    fetch("/api/listings/" + LISTING_ID, {
+      method:  "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify({ status: "sold" }),
+    })
+      .then(function(r) {
+        return r.json().then(function(b) { return { s: r.status, b: b }; });
+      })
+      .then(function(res) {
+        if (res.s === 200) {
+          document.getElementById("sold-msg").textContent = "Marked as sold. Search results updated.";
+          document.getElementById("sold-msg").style.color = "#166534";
+          // Refresh badge on page
+          var badge = document.querySelector(".badge-active");
+          if (badge) { badge.className = "badge badge-sold"; badge.textContent = "sold"; }
+        } else {
+          var msg = (res.b.detail && res.b.detail.message) || "Could not mark as sold.";
+          document.getElementById("sold-msg").textContent = msg;
+          document.getElementById("sold-msg").style.color = "#991b1b";
+          if (btn) btn.disabled = false;
+        }
+      })
+      .catch(function() {
+        document.getElementById("sold-msg").textContent = "Network error.";
+        if (btn) btn.disabled = false;
+      });
+  }
+
+  // ── Report ────────────────────────────────────────────────────────────────
+  function openReport()  { document.getElementById("report-form").style.display = ""; }
+  function closeReport() { document.getElementById("report-form").style.display = "none"; }
+  function submitReport() {
+    var fd = new FormData();
+    fd.append("target_type", "listing");
+    fd.append("target_id",   LISTING_ID);
+    fd.append("reason",      document.getElementById("report-reason").value);
+    fd.append("details",     document.getElementById("report-details").value);
+
+    fetch("/api/reports", { method: "POST", body: fd })
+      .then(function(r){ return r.json().then(function(b){ return {s:r.status,b:b}; }); })
+      .then(function(res){
+        var el = document.getElementById("report-msg");
+        if (res.s === 201) {
+          el.textContent = "Report submitted. Thank you.";
+          el.style.color = "#166534";
+          setTimeout(closeReport, 2000);
+        } else {
+          el.textContent = (res.b.detail && res.b.detail.message) || "Could not submit report.";
+          el.style.color = "#991b1b";
+        }
+      })
+      .catch(function(){
+        document.getElementById("report-msg").textContent = "Network error.";
+      });
+  }
+</script>
+{% endblock %}

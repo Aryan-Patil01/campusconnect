@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}Search — CampusConnect{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Search bar ── */
+  .search-bar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .search-bar input[type="text"] {
+    flex: 1;
+    padding: 0.6rem 0.9rem;
+    font-size: 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    outline: none;
+  }
+  .search-bar input[type="text"]:focus { border-color: #3b82d4; }
+  .search-bar button {
+    padding: 0.6rem 1.2rem;
+    background: #3b82d4;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .search-bar button:hover { background: #2563b0; }
+
+  /* ── Filter row ── */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.88rem;
+  }
+  .filters label { color: #57606a; margin-right: 0.2rem; }
+  .filters select, .filters input[type="number"] {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    font-size: 0.88rem;
+  }
+
+  /* ── Result groups ── */
+  .group { margin-bottom: 2rem; }
+  .group-heading {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #57606a;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .result-item {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .result-item .title { font-weight: 600; margin-bottom: 0.15rem; }
+  .result-item .meta  { font-size: 0.82rem; color: #57606a; }
+  .result-item .snippet { font-size: 0.88rem; margin-top: 0.25rem; }
+  .result-item .actions {
+    margin-top: 0.4rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .result-item .actions button {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 3px;
+    background: #f7f8fa;
+    cursor: pointer;
+    color: #1f2328;
+  }
+  .result-item .actions button:hover { background: #e5e7eb; }
+
+  /* ── Web section ── */
+  .web-group {
+    border-top: 2px solid #e5e7eb;
+    padding-top: 1rem;
+    margin-top: 1rem;
+    font-size: 0.88rem;
+  }
+  .web-group .web-heading {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #57606a;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
+  }
+  .web-group .web-item { margin-bottom: 0.4rem; }
+  .web-group .web-item a { color: #3b82d4; text-decoration: none; }
+  .web-group .web-item a:hover { text-decoration: underline; }
+
+  /* ── Status messages ── */
+  #status-msg {
+    font-size: 0.88rem;
+    color: #57606a;
+    margin-bottom: 1rem;
+    min-height: 1.4em;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<form id="search-form" autocomplete="off" onsubmit="return false;">
+  <div class="search-bar">
+    <input id="q" type="text" name="q" placeholder="e.g. ESP32, OpenCV, IoT workshop…"
+           value="{{ request.query_params.get('q', '') }}" autofocus />
+    <button type="submit" onclick="doSearch()">Search</button>
+  </div>
+  <div class="filters">
+    <span>
+      <label for="f-category">Category</label>
+      <select id="f-category" name="category">
+        <option value="">All</option>
+        <option value="resources">Resources</option>
+        <option value="marketplace">Marketplace</option>
+        <option value="projects">Projects</option>
+        <option value="events">Events</option>
+      </select>
+    </span>
+    <span>
+      <label for="f-college">College</label>
+      <select id="f-college" name="college">
+        <option value="">All colleges</option>
+      </select>
+    </span>
+    <span>
+      <label for="f-semester">Semester</label>
+      <select id="f-semester" name="semester">
+        <option value="">Any</option>
+        {% for s in range(1, 9) %}
+        <option value="{{ s }}">Sem {{ s }}</option>
+        {% endfor %}
+      </select>
+    </span>
+    <span>
+      <label for="f-price">Price ≤ ₹</label>
+      <input id="f-price" type="number" name="price_max" min="0" placeholder="—" style="width:6rem" />
+    </span>
+  </div>
+</form>
+
+<div id="status-msg"></div>
+
+<!-- §5.5 four labelled groups -->
+<div id="group-resources" class="group" style="display:none">
+  <div class="group-heading">📚 Academic Resources (<span class="count">0</span>)</div>
+  <div class="items"></div>
+</div>
+
+<div id="group-marketplace" class="group" style="display:none">
+  <div class="group-heading">🛒 Marketplace (<span class="count">0</span>)</div>
+  <div class="items"></div>
+</div>
+
+<div id="group-projects" class="group" style="display:none">
+  <div class="group-heading" style="display:flex;align-items:center;justify-content:space-between;">
+    <span>👥 Projects &amp; Teams (<span class="count">0</span>)</span>
+    {# §16.1 WebVerse: discoverable "Post a Team" entry point from search results #}
+    <a href="/projects/new"
+       style="font-size:.82rem;font-weight:600;color:#3b82d4;text-decoration:none;">
+      + Post a Team
+    </a>
+  </div>
+  <div class="items"></div>
+</div>
+
+<div id="group-events" class="group" style="display:none">
+  <div class="group-heading">📅 Events &amp; Tech Content (<span class="count">0</span>)</div>
+  <div class="items"></div>
+</div>
+
+<!-- §5.5 web section — separate fetch, not part of campus results -->
+<div id="group-web" class="web-group" style="display:none">
+  <div class="web-heading">🌐 Web Recommendations · Powered by YouTube (external, not part of CampusConnect)</div>
+  <div id="web-items"></div>
+</div>
+
+<script>
+  // ── helpers ──────────────────────────────────────────────────────────────
+
+  function qs(id) { return document.getElementById(id); }
+
+  function setStatus(msg) { qs("status-msg").textContent = msg; }
+
+  function hideAllGroups() {
+    ["resources", "marketplace", "projects", "events"].forEach(function(g) {
+      qs("group-" + g).style.display = "none";
+      qs("group-" + g).querySelector(".items").innerHTML = "";
+      qs("group-" + g).querySelector(".count").textContent = "0";
+    });
+    qs("group-web").style.display = "none";
+    qs("web-items").innerHTML = "";
+  }
+
+  // ── render helpers ───────────────────────────────────────────────────────
+
+  function renderResource(item) {
+    return '<div class="result-item">'
+      + '<div class="title">' + escHtml(item.title || item.doc_id) + '</div>'
+      + '<div class="meta">'
+      + (item.college ? escHtml(item.college) + ' · ' : '')
+      + (item.semester ? 'Sem ' + item.semester + ' · ' : '')
+      + 'score ' + (item.score || 0).toFixed(3)
+      + '</div>'
+      + (item.snippet ? '<div class="snippet">' + escHtml(item.snippet) + '</div>' : '')
+      + '<div class="actions">'
+      + '<button>Download</button>'
+      + '<button>Bookmark</button>'
+      + '<button>Report</button>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderMarketplace(item) {
+    return '<div class="result-item">'
+      + '<div class="title">' + escHtml(item.title || item.doc_id) + '</div>'
+      + '<div class="meta">'
+      + (item.price_inr != null ? '₹' + item.price_inr + ' · ' : '')
+      + (item.college ? escHtml(item.college) : '')
+      + '</div>'
+      + '<div class="actions"><button>Contact Seller</button></div>'
+      + '</div>';
+  }
+
+  function renderProject(item) {
+    /* §16.1: title links to /projects/{id}; Request to Join goes there too */
+    var id    = item.source_id || item.id || "";
+    var href  = id ? "/projects/" + id : "#";
+    return '<div class="result-item">'
+      + '<div class="title"><a href="' + escHtml(href) + '" style="color:#1f2328;text-decoration:none;">'
+      + escHtml(item.title || item.doc_id)
+      + '</a></div>'
+      + '<div class="meta">'
+      + (item.post_type ? escHtml(item.post_type) + ' · ' : '')
+      + (item.status ? escHtml(item.status) : '')
+      + '</div>'
+      + (item.snippet ? '<div class="snippet">' + escHtml(item.snippet) + '</div>' : '')
+      + '<div class="actions">'
+      + (id ? '<a href="' + escHtml(href) + '" style="text-decoration:none;">'
+           + '<button>View &amp; Request to Join</button></a>' : '')
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderEvent(item) {
+    return '<div class="result-item">'
+      + '<div class="title">' + escHtml(item.title || item.doc_id) + '</div>'
+      + '<div class="meta">'
+      + (item.event_date ? escHtml(item.event_date) : '')
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderWebItem(item) {
+    return '<div class="web-item">• <a href="' + escHtml(item.url || '#') + '" target="_blank" rel="noopener">'
+      + escHtml(item.title || item.url) + '</a></div>';
+  }
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ── render a group ───────────────────────────────────────────────────────
+
+  var RENDERERS = {
+    resources:   renderResource,
+    marketplace: renderMarketplace,
+    projects:    renderProject,
+    events:      renderEvent,
+  };
+
+  function renderGroup(key, groupData) {
+    var container = qs("group-" + key);
+    var total = groupData.total || 0;
+    if (total === 0) return;
+    container.querySelector(".count").textContent = String(total);
+    var html = "";
+    var items = groupData.items || [];
+    var render = RENDERERS[key];
+    for (var i = 0; i < items.length; i++) {
+      html += render(items[i]);
+    }
+    container.querySelector(".items").innerHTML = html;
+    container.style.display = "";
+  }
+
+  // ── main search ──────────────────────────────────────────────────────────
+
+  function buildSearchUrl(q) {
+    var params = new URLSearchParams({ q: q });
+    var cat = qs("f-category").value;
+    var col = qs("f-college").value;
+    var sem = qs("f-semester").value;
+    var price = qs("f-price").value;
+    if (cat)   params.set("category",  cat);
+    if (col)   params.set("college",   col);
+    if (sem)   params.set("semester",  sem);
+    if (price) params.set("price_max", price);
+    return "/api/search?" + params.toString();
+  }
+
+  function doSearch() {
+    var q = qs("q").value.trim();
+    if (!q) return;
+    hideAllGroups();
+    setStatus("Searching…");
+
+    // Internal results
+    fetch(buildSearchUrl(q))
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.error) {
+          setStatus("Search unavailable — " + (data.error.message || "try again shortly."));
+          return;
+        }
+        var groups = data.groups || {};
+        var any = false;
+        ["resources", "marketplace", "projects", "events"].forEach(function(key) {
+          if (groups[key]) { renderGroup(key, groups[key]); any = true; }
+        });
+        var took = data.took_ms != null ? " (" + data.took_ms + " ms)" : "";
+        setStatus(any ? "Results for "" + q + """ + took : "No results found for "" + q + "".");
+      })
+      .catch(function() {
+        setStatus("Search service temporarily unavailable.");
+      });
+
+    // External results — separate call (§5.5, §10.2)
+    fetch("/api/web?" + new URLSearchParams({ q: q }).toString())
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.error || !data.items || data.items.length === 0) return;
+        var html = "";
+        for (var i = 0; i < data.items.length; i++) {
+          html += renderWebItem(data.items[i]);
+        }
+        qs("web-items").innerHTML = html;
+        qs("group-web").style.display = "";
+      })
+      .catch(function() { /* silent — web section is optional */ });
+  }
+
+  // ── auto-search if ?q= is already in the URL ─────────────────────────────
+  (function() {
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get("q");
+    if (q) {
+      qs("q").value = q;
+      doSearch();
+    }
+  })();
+
+  // ── submit on Enter ───────────────────────────────────────────────────────
+  qs("q").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") doSearch();
+  });
+</script>
+{% endblock %}

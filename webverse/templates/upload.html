@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Resource — CampusConnect{% endblock %}
+
+{% block nav_extra %}
+<a href="/resources/upload" style="color:#3b82d4;font-weight:600">Upload</a>
+{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Page heading ── */
+  .page-heading {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: #1f2328;
+  }
+
+  /* ── Form card ── */
+  .form-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1.75rem 2rem;
+    max-width: 640px;
+  }
+
+  /* ── Field groups ── */
+  .field {
+    margin-bottom: 1.1rem;
+  }
+  .field label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1f2328;
+    margin-bottom: 0.3rem;
+  }
+  .field .hint {
+    font-size: 0.8rem;
+    color: #57606a;
+    margin-top: 0.2rem;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: #1f2328;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: #3b82d4;
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+
+  /* two-column row */
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* ── File drop zone ── */
+  .dropzone {
+    border: 2px dashed #e5e7eb;
+    border-radius: 6px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    background: #f7f8fa;
+    position: relative;
+  }
+  .dropzone:hover,
+  .dropzone.dragover { border-color: #3b82d4; background: #eff6ff; }
+  .dropzone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;
+  }
+  .dropzone .dz-label { font-size: 0.9rem; color: #57606a; pointer-events: none; }
+  .dropzone .dz-label strong { color: #3b82d4; }
+  .dropzone .dz-chosen { font-size: 0.88rem; color: #1f2328; margin-top: 0.4rem; font-weight: 600; }
+
+  /* ── Submit button ── */
+  .submit-row { margin-top: 1.4rem; }
+  .btn-primary {
+    padding: 0.55rem 1.4rem;
+    background: #3b82d4;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: #2563b0; }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+
+  /* ── Upload progress ── */
+  #upload-status {
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+    color: #57606a;
+    min-height: 1.4em;
+  }
+  #upload-status.error { color: #991b1b; }
+  #upload-status.success { color: #166534; }
+
+  /* ── Required star ── */
+  .req { color: #dc2626; margin-left: 0.15rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">Upload Academic Resource</div>
+
+<div class="form-card">
+  <form id="upload-form" enctype="multipart/form-data" onsubmit="return false;">
+
+    <!-- Title -->
+    <div class="field">
+      <label for="f-title">Title<span class="req">*</span></label>
+      <input id="f-title" name="title" type="text" maxlength="150"
+             placeholder="e.g. ESP32 Getting Started – IoT Lab Manual" required />
+    </div>
+
+    <!-- Type + Semester -->
+    <div class="field-row">
+      <div class="field">
+        <label for="f-type">Resource type<span class="req">*</span></label>
+        <select id="f-type" name="resource_type" required>
+          <option value="">Select type…</option>
+          <option value="notes">Notes</option>
+          <option value="ppt">PPT / Slides</option>
+          <option value="previous-year-paper">Previous-year paper</option>
+          <option value="lab-manual">Lab manual</option>
+          <option value="tutorial">Tutorial</option>
+          <option value="project-report">Project report</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-semester">Semester</label>
+        <select id="f-semester" name="semester">
+          <option value="">Any / N/A</option>
+          {% for s in range(1, 9) %}
+          <option value="{{ s }}">Semester {{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- College -->
+    <div class="field">
+      <label for="f-college">College<span class="req">*</span></label>
+      <select id="f-college" name="college_id" required>
+        <option value="">Select college…</option>
+        {% for c in colleges %}
+        <option value="{{ c.id }}">{{ c.name }} ({{ c.short_name }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Course code + Subject -->
+    <div class="field-row">
+      <div class="field">
+        <label for="f-course">Course code</label>
+        <input id="f-course" name="course_code" type="text" maxlength="50"
+               placeholder="e.g. CS601" />
+      </div>
+      <div class="field">
+        <label for="f-subject">Subject</label>
+        <input id="f-subject" name="subject" type="text" maxlength="100"
+               placeholder="e.g. Embedded Systems" />
+      </div>
+    </div>
+
+    <!-- Department -->
+    <div class="field">
+      <label for="f-dept">Department</label>
+      <input id="f-dept" name="department" type="text" maxlength="100"
+             placeholder="e.g. Computer Science" />
+    </div>
+
+    <!-- Tags -->
+    <div class="field">
+      <label for="f-tags">Tags</label>
+      <input id="f-tags" name="tags" type="text" maxlength="500"
+             placeholder="esp32, iot, lab  (comma-separated, up to 10)" />
+      <div class="hint">Up to 10 tags, comma-separated. Used to improve search.</div>
+    </div>
+
+    <!-- Description -->
+    <div class="field">
+      <label for="f-desc">Description</label>
+      <textarea id="f-desc" name="description" maxlength="1000"
+                placeholder="Brief summary of what this resource covers…"></textarea>
+      <div class="hint">Optional but improves search quality (up to 1000 characters).</div>
+    </div>
+
+    <!-- File picker -->
+    <div class="field">
+      <label>File<span class="req">*</span></label>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="f-file" name="file"
+               accept=".pdf,.docx,.pptx,.txt,.md" required
+               onchange="onFileChosen(this)" />
+        <div class="dz-label">
+          <strong>Click to choose</strong> or drag a file here<br/>
+          PDF, DOCX, PPTX, TXT, MD · max 20 MB
+        </div>
+        <div class="dz-chosen" id="chosen-name"></div>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn-primary" id="submit-btn" type="button" onclick="doUpload()">
+        Upload Resource
+      </button>
+    </div>
+    <div id="upload-status"></div>
+
+  </form>
+</div>
+
+<script>
+  // ── drag-and-drop visual feedback ────────────────────────────────────────
+  var dz = document.getElementById("dropzone");
+  dz.addEventListener("dragover",  function(e) { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", function()  { dz.classList.remove("dragover"); });
+  dz.addEventListener("drop",      function(e) {
+    e.preventDefault();
+    dz.classList.remove("dragover");
+    var dt = e.dataTransfer;
+    if (dt && dt.files.length) {
+      document.getElementById("f-file").files = dt.files;
+      onFileChosen(document.getElementById("f-file"));
+    }
+  });
+
+  function onFileChosen(input) {
+    var name = input.files.length ? input.files[0].name : "";
+    document.getElementById("chosen-name").textContent = name;
+  }
+
+  // ── status helper ─────────────────────────────────────────────────────────
+  function setStatus(msg, cls) {
+    var el = document.getElementById("upload-status");
+    el.textContent = msg;
+    el.className = cls || "";
+  }
+
+  // ── upload ────────────────────────────────────────────────────────────────
+  function doUpload() {
+    var form = document.getElementById("upload-form");
+
+    // Basic HTML5 validation
+    if (!form.reportValidity()) return;
+
+    var btn = document.getElementById("submit-btn");
+    btn.disabled = true;
+    setStatus("Uploading…");
+
+    var fd = new FormData(form);
+
+    fetch("/api/resources", {
+      method: "POST",
+      body:   fd,
+    })
+    .then(function(r) {
+      return r.json().then(function(body) { return { status: r.status, body: body }; });
+    })
+    .then(function(res) {
+      if (res.status === 201) {
+        var id = res.body.id;
+        setStatus("Uploaded! Redirecting to resource page…", "success");
+        setTimeout(function() {
+          window.location.href = "/resources/" + id;
+        }, 800);
+      } else {
+        var msg = (res.body.error && res.body.error.message)
+          ? res.body.error.message
+          : (res.body.detail && res.body.detail.message)
+          ? res.body.detail.message
+          : "Upload failed (HTTP " + res.status + ").";
+        setStatus(msg, "error");
+        btn.disabled = false;
+      }
+    })
+    .catch(function(err) {
+      setStatus("Network error — please try again.", "error");
+      btn.disabled = false;
+    });
+  }
+</script>
+{% endblock %}
