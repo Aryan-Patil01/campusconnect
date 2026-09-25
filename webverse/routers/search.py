@@ -60,6 +60,11 @@ def _get_search_conn():
 
 def _invalidate_search_conn():
     global _search_conn
+    if _search_conn is not None:
+        try:
+            _search_conn.close()
+        except Exception:
+            pass
     _search_conn = None
 
 
@@ -79,6 +84,11 @@ def _get_external_conn():
 
 def _invalidate_external_conn():
     global _external_conn
+    if _external_conn is not None:
+        try:
+            _external_conn.close()
+        except Exception:
+            pass
     _external_conn = None
 
 

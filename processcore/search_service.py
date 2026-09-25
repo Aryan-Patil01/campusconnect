@@ -105,6 +105,8 @@ from typing import Optional
 
 from docmind.index.segment import SegmentReader
 from docmind.tokenizer import tokenize
+import config
+from processcore import heartbeat as hb_mod
 from processcore import ipc
 from processcore.indexer_process import _read_manifest
 
@@ -597,50 +599,8 @@ def _connect_ranking(authkey: bytes) -> Optional[object]:
 
 
 # ---------------------------------------------------------------------------
-# Process entry point (module-level for Windows spawn, §W6)
+# Connection handler helper
 # ---------------------------------------------------------------------------
-
-def search_main(
-    hb,
-    slot: int,
-    index_dir: pathlib.Path,
-) -> None:
-    """
-    Search process (P4) entry point.
-
-    1. Load index snapshot (§12.8).
-    2. Beat heartbeat → signal READY.
-    3. Open ipc.Listener on SERVER_ADDRESS.
-    4. Accept a connection from P1 (blocks until connected).
-    5. Loop:
-         - Beat heartbeat.
-         - Poll the connection for up to 1 s.
-         - If a "search" message arrives: handle_search → send reply.
-         - If a "reload" message arrives: reload snapshot → send reloaded.
-         - Every RELOAD_CHECK_S: check manifest version as a fallback poll.
-    """
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [SEARCH] %(message)s",
-        datefmt="%H:%M:%S",
-    )
-    log.info("Search service starting (pid=%d, slot=%d)", os.getpid(), slot)
-
-    index_dir = pathlib.Path(index_dir)
-
-    from processcore import heartbeat as hb_mod
-    import config
-
-    authkey  = ipc.make_authkey(config.IPC_SECRET)
-    snapshot = load_snapshot(index_dir)
-    hb_mod.beat(hb, slot)
-
-    import threading
-
-    def _beat() -> None:
-        while True:
-            hb_mod.beat(hb, slot)
-            time.sleep(1.0)
 
 def _serve_api_connection(
     api_conn,
@@ -666,17 +626,35 @@ def _serve_api_connection(
             raw = api_conn.recv_bytes()
             msg = json.loads(raw.decode())
         except (EOFError, OSError, ConnectionResetError, BrokenPipeError):
-            log.info("Search service: P1 disconnected")
+            log.info("Search service: client disconnected")
             return
 
         msg_type = msg.get("type")
 
         if msg_type == "search":
-            reply = handle_search(snapshot_box[0], msg, ranking_conn_box[0])
+            try:
+                reply = handle_search(snapshot_box[0], msg, ranking_conn_box[0])
+            except Exception as exc:
+                log.exception("Search service: search failed: %s", exc)
+                reply = {
+                    "request_id": msg.get("request_id", ""),
+                    "status": "error",
+                    "message": str(exc),
+                    "groups": {},
+                    "terms": [],
+                    "took_ms": 0,
+                }
+            if reply.get("status") == "partial" and ranking_conn_box[0] is not None:
+                try:
+                    ranking_conn_box[0].close()
+                except Exception:
+                    pass
+                ranking_conn_box[0] = None
+
             try:
                 api_conn.send_bytes(json.dumps(reply, ensure_ascii=False).encode())
             except (EOFError, OSError, ConnectionResetError, BrokenPipeError):
-                log.info("Search service: P1 write failed (client disconnected)")
+                log.info("Search service: client write failed (disconnected)")
                 return
 
         elif msg_type == "reload":
