@@ -168,8 +168,15 @@ async def root():
 @router.get("/search", include_in_schema=False)
 async def search_page(request: Request):
     """Render the search UI (search.html)."""
+    with get_connection() as conn:
+        colleges = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT id, name, short_name FROM colleges ORDER BY name"
+            ).fetchall()
+        ]
     return _TEMPLATES.TemplateResponse(
-        "search.html", {"request": request}
+        "search.html", {"request": request, "colleges": colleges}
     )
 
 

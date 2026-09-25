@@ -137,6 +137,9 @@
       <label for="f-college">College</label>
       <select id="f-college" name="college">
         <option value="">All colleges</option>
+        {% for col in colleges %}
+        <option value="{{ col.short_name }}">{{ col.name }} ({{ col.short_name }})</option>
+        {% endfor %}
       </select>
     </span>
     <span>
@@ -211,8 +214,12 @@
   // ── render helpers ───────────────────────────────────────────────────────
 
   function renderResource(item) {
+    var id   = item.source_id || item.id || "";
+    var href = id ? "/resources/" + id : "#";
     return '<div class="result-item">'
-      + '<div class="title">' + escHtml(item.title || item.doc_id) + '</div>'
+      + '<div class="title"><a href="' + escHtml(href) + '" style="color:#1f2328;text-decoration:none;">'
+      + escHtml(item.title || item.doc_id)
+      + '</a></div>'
       + '<div class="meta">'
       + (item.college ? escHtml(item.college) + ' · ' : '')
       + (item.semester ? 'Sem ' + item.semester + ' · ' : '')
@@ -220,21 +227,25 @@
       + '</div>'
       + (item.snippet ? '<div class="snippet">' + escHtml(item.snippet) + '</div>' : '')
       + '<div class="actions">'
-      + '<button>Download</button>'
-      + '<button>Bookmark</button>'
-      + '<button>Report</button>'
+      + (id ? '<a href="' + escHtml(href) + '" style="text-decoration:none;"><button>View Resource</button></a>' : '')
       + '</div>'
       + '</div>';
   }
 
   function renderMarketplace(item) {
+    var id   = item.source_id || item.id || "";
+    var href = id ? "/listings/" + id : "#";
     return '<div class="result-item">'
-      + '<div class="title">' + escHtml(item.title || item.doc_id) + '</div>'
+      + '<div class="title"><a href="' + escHtml(href) + '" style="color:#1f2328;text-decoration:none;">'
+      + escHtml(item.title || item.doc_id)
+      + '</a></div>'
       + '<div class="meta">'
       + (item.price_inr != null ? '₹' + item.price_inr + ' · ' : '')
       + (item.college ? escHtml(item.college) : '')
       + '</div>'
-      + '<div class="actions"><button>Contact Seller</button></div>'
+      + '<div class="actions">'
+      + (id ? '<a href="' + escHtml(href) + '" style="text-decoration:none;"><button>Contact Seller</button></a>' : '')
+      + '</div>'
       + '</div>';
   }
 
@@ -339,7 +350,7 @@
           if (groups[key]) { renderGroup(key, groups[key]); any = true; }
         });
         var took = data.took_ms != null ? " (" + data.took_ms + " ms)" : "";
-        setStatus(any ? "Results for "" + q + """ + took : "No results found for "" + q + "".");
+        setStatus(any ? 'Results for "' + q + '"' + took : 'No results found for "' + q + '".');
       })
       .catch(function() {
         setStatus("Search service temporarily unavailable.");
