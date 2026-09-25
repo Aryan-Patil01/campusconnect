@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+jinja2
+python-multipart
+itsdangerous
+bcrypt
+pypdf
+python-docx
+python-pptx
+requests
+pytest
+pytest-cov

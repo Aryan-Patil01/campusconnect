@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .venv/
 spool/
+_bench_index_dir.txt
+results/
