@@ -1,0 +1,725 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard — CampusConnect{% endblock %}
+
+{% block nav_extra %}
+<a href="/resources/upload" style="font-size:0.88rem;">+ Upload</a>
+<a href="/listings/new" style="font-size:0.88rem;">+ Sell</a>
+<a href="/projects/new" style="font-size:0.88rem;color:#3b82d4;font-weight:600;">+ Post Team</a>
+{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Header banner & stats ── */
+  .profile-banner {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .profile-info h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #1f2328;
+    margin-bottom: 0.25rem;
+  }
+  .profile-meta {
+    font-size: 0.88rem;
+    color: #57606a;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .profile-meta span { display: inline-flex; align-items: center; }
+
+  /* ── Stats grid ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .stat-card:hover { border-color: #cbd5e1; }
+  .stat-label { font-size: 0.8rem; font-weight: 600; color: #57606a; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-val { font-size: 1.6rem; font-weight: 700; color: #1f2328; margin-top: 0.2rem; }
+  .stat-sub { font-size: 0.75rem; color: #57606a; margin-top: 0.1rem; }
+
+  /* ── Sections & tables ── */
+  .dashboard-section {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 1rem 1.25rem;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1f2328;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sub-heading {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #57606a;
+    padding: 0.75rem 1.25rem 0.4rem;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .data-table th {
+    text-align: left;
+    font-weight: 600;
+    color: #57606a;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.55rem 1rem;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .data-table td {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.7rem 1rem;
+    vertical-align: middle;
+    color: #1f2328;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #f8fafc; }
+
+  .title-cell a {
+    color: #1f2328;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .title-cell a:hover { color: #3b82d4; text-decoration: underline; }
+  .table-meta { font-size: 0.78rem; color: #57606a; margin-top: 0.15rem; }
+
+  /* ── Status badges ── */
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+  .badge-active     { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .badge-sold       { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .badge-removed    { background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; }
+  .badge-open       { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .badge-closed     { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .badge-pending    { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .badge-accepted   { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .badge-rejected   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .badge-withdrawn  { background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; }
+  .badge-indexed    { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+  .badge-queued     { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .badge-type       { background: #f3f4f6; color: #475569; border: 1px solid #e2e8f0; }
+
+  /* ── Buttons ── */
+  .btn-sm {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid #e5e7eb;
+    background: #f7f8fa;
+    color: #1f2328;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-sm:hover { background: #e5e7eb; }
+  .btn-sm.btn-primary { background: #3b82d4; color: #fff; border-color: #3b82d4; }
+  .btn-sm.btn-primary:hover { background: #2563b0; border-color: #2563b0; }
+  .btn-sm.btn-green   { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .btn-sm.btn-green:hover { background: #dcfce7; }
+  .btn-sm.btn-red     { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  .btn-sm.btn-red:hover   { background: #fee2e2; }
+
+  .actions-cell { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+
+  /* ── Empty states ── */
+  .empty-box {
+    text-align: center;
+    padding: 2.25rem 1.5rem;
+    color: #57606a;
+    font-size: 0.9rem;
+  }
+  .empty-box a { color: #3b82d4; text-decoration: none; font-weight: 600; }
+  .empty-box a:hover { text-decoration: underline; }
+
+  /* ── Toast message ── */
+  #toast-msg {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    padding: 0.75rem 1.25rem;
+    background: #1f2328;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: none;
+    z-index: 1000;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Student Profile Banner ── -->
+<div class="profile-banner">
+  <div class="profile-info">
+    <h1>👤 {{ user.name }}</h1>
+    <div class="profile-meta">
+      <span>✉️ {{ user.email }}</span>
+      {% if user.college_name %}
+      <span>🏫 {{ user.college_name }} ({{ user.college_short }})</span>
+      {% endif %}
+      <span>📅 Joined {{ user.created_at[:10] if user.created_at else "recently" }}</span>
+    </div>
+  </div>
+  <div>
+    <button class="btn-sm btn-red" onclick="doLogout();">Sign Out</button>
+  </div>
+</div>
+
+<!-- ── Quick Overview Stats ── -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Resources</div>
+    <div class="stat-val">{{ resources | length }}</div>
+    <div class="stat-sub">{{ resources | map(attribute='download_count') | sum }} total downloads</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Marketplace</div>
+    <div class="stat-val">{{ listings | length }}</div>
+    <div class="stat-sub">
+      {% set active_count = listings | selectattr('status', 'equalto', 'active') | list | length %}
+      {{ active_count }} active · {{ (listings | length) - active_count }} sold
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Teams</div>
+    <div class="stat-val">{{ (teams_posted | length) + (teams_joined | length) }}</div>
+    <div class="stat-sub">{{ teams_posted | length }} lead · {{ teams_joined | length }} joined</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Join Requests</div>
+    {% set pending_incoming = incoming_requests | selectattr('status', 'equalto', 'pending') | list | length %}
+    {% set pending_outgoing = outgoing_requests | selectattr('status', 'equalto', 'pending') | list | length %}
+    <div class="stat-val" style="{% if pending_incoming > 0 %}color:#b45309;{% endif %}">
+      {{ pending_incoming + pending_outgoing }}
+    </div>
+    <div class="stat-sub">{{ pending_incoming }} to review · {{ pending_outgoing }} awaiting</div>
+  </div>
+</div>
+
+<!-- ── SECTION 1: Uploaded Resources ── -->
+<div class="dashboard-section" id="sec-resources">
+  <div class="section-header">
+    <div class="section-title">
+      📚 My Uploaded Resources
+      <span style="font-size:0.85rem;color:#57606a;font-weight:400">({{ resources | length }})</span>
+    </div>
+    <a href="/resources/upload" class="btn-sm btn-primary">+ Upload Resource</a>
+  </div>
+
+  {% if resources %}
+  <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title &amp; Subject</th>
+          <th>Type</th>
+          <th>Semester</th>
+          <th>Downloads</th>
+          <th>Search Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in resources %}
+        <tr>
+          <td class="title-cell">
+            <a href="/resources/{{ r.id }}">{{ r.title }}</a>
+            <div class="table-meta">
+              {{ r.subject or "Academic Material" }}
+              {% if r.course_code %} · {{ r.course_code }}{% endif %}
+              {% if r.size_bytes %} · {{ (r.size_bytes / 1024) | round(1) }} KB{% endif %}
+            </div>
+          </td>
+          <td><span class="badge badge-type">{{ r.resource_type }}</span></td>
+          <td>{{ "Sem " ~ r.semester if r.semester else "—" }}</td>
+          <td><strong>{{ r.download_count }}</strong></td>
+          <td>
+            {% if r.is_hidden %}
+              <span class="badge badge-removed">Hidden</span>
+            {% elif r.index_state == 'indexed' %}
+              <span class="badge badge-indexed">Indexed</span>
+            {% else %}
+              <span class="badge badge-queued">{{ r.index_state }}</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;color:#57606a;">{{ r.created_at[:10] if r.created_at else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-box">
+    You haven't uploaded any resources yet.<br/>
+    Share lecture notes, question papers, or lab manuals to help campus peers.
+    <div style="margin-top:0.75rem;">
+      <a href="/resources/upload" class="btn-sm btn-primary">+ Upload First Resource</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── SECTION 2: Marketplace Listings ── -->
+<div class="dashboard-section" id="sec-listings">
+  <div class="section-header">
+    <div class="section-title">
+      🛒 My Marketplace Listings
+      <span style="font-size:0.85rem;color:#57606a;font-weight:400">({{ listings | length }})</span>
+    </div>
+    <a href="/listings/new" class="btn-sm btn-primary">+ Post New Item</a>
+  </div>
+
+  {% if listings %}
+  <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title &amp; Category</th>
+          <th>Type / Price</th>
+          <th>Condition</th>
+          <th>Inquiries</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in listings %}
+        <tr id="listing-row-{{ item.id }}">
+          <td class="title-cell">
+            <a href="/listings/{{ item.id }}">{{ item.title }}</a>
+            <div class="table-meta">
+              {{ item.category | title }} · Posted {{ item.created_at[:10] if item.created_at else "—" }}
+            </div>
+          </td>
+          <td>
+            {% if item.listing_type == 'free' %}
+              <strong style="color:#166534">Free</strong>
+            {% elif item.listing_type == 'exchange' %}
+              <strong style="color:#b45309">Exchange</strong>
+            {% else %}
+              <strong>₹{{ item.price_inr }}</strong>
+            {% endif %}
+          </td>
+          <td>{{ item.condition | replace('_', ' ') | title }}</td>
+          <td>
+            <strong>{{ item.contact_count }}</strong>
+            <span style="font-size:0.75rem;color:#57606a;">reveals</span>
+          </td>
+          <td>
+            <span class="badge badge-{{ item.status }}" id="listing-badge-{{ item.id }}">
+              {{ item.status }}
+            </span>
+          </td>
+          <td>
+            <div class="actions-cell">
+              <a href="/listings/{{ item.id }}" class="btn-sm">View</a>
+              {% if item.status == 'active' %}
+              <button class="btn-sm btn-red" id="btn-sold-{{ item.id }}"
+                      onclick="markListingSold({{ item.id }})">Mark Sold</button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-box">
+    You don't have any items listed in the marketplace.<br/>
+    Sell or exchange spare microcontrollers, sensors, kits, or textbooks.
+    <div style="margin-top:0.75rem;">
+      <a href="/listings/new" class="btn-sm btn-primary">+ List an Item</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── SECTION 3: Project & Hackathon Teams ── -->
+<div class="dashboard-section" id="sec-teams">
+  <div class="section-header">
+    <div class="section-title">
+      👥 Project &amp; Hackathon Teams
+      <span style="font-size:0.85rem;color:#57606a;font-weight:400">
+        ({{ (teams_posted | length) + (teams_joined | length) }})
+      </span>
+    </div>
+    <a href="/projects/new" class="btn-sm btn-primary">+ Post a Team</a>
+  </div>
+
+  <!-- Teams posted / owned by user -->
+  <div class="sub-heading">Teams You Lead / Created ({{ teams_posted | length }})</div>
+  {% if teams_posted %}
+  <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Team Project</th>
+          <th>Type</th>
+          <th>Slots Recruited</th>
+          <th>Status</th>
+          <th>Deadline</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tp in teams_posted %}
+        <tr>
+          <td class="title-cell">
+            <a href="/projects/{{ tp.id }}">{{ tp.title }}</a>
+            <div class="table-meta">Team size: {{ tp.team_size }} · Posted {{ tp.created_at[:10] if tp.created_at else "—" }}</div>
+          </td>
+          <td><span class="badge badge-type">{{ tp.post_type }}</span></td>
+          <td>
+            <strong>{{ tp.total_filled }} / {{ tp.total_slots }}</strong> slots filled
+          </td>
+          <td><span class="badge badge-{{ tp.status }}">{{ tp.status }}</span></td>
+          <td style="color:#57606a;">{{ tp.join_by or "Open" }}</td>
+          <td>
+            <a href="/projects/{{ tp.id }}" class="btn-sm btn-primary">Manage Requests</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-box" style="padding:1.5rem;">
+    You haven't posted any team openings yet.
+    <a href="/projects/new">Post a team</a> to recruit teammates.
+  </div>
+  {% endif %}
+
+  <!-- Teams user has joined -->
+  <div class="sub-heading">Teams You Have Joined ({{ teams_joined | length }})</div>
+  {% if teams_joined %}
+  <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Team Project</th>
+          <th>Type</th>
+          <th>Your Role</th>
+          <th>Team Lead</th>
+          <th>Status</th>
+          <th>Joined Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tj in teams_joined %}
+        <tr>
+          <td class="title-cell">
+            <a href="/projects/{{ tj.post_id }}">{{ tj.title }}</a>
+          </td>
+          <td><span class="badge badge-type">{{ tj.post_type }}</span></td>
+          <td><strong>{{ tj.role_name }}</strong></td>
+          <td>{{ tj.owner_name }}</td>
+          <td><span class="badge badge-{{ tj.status }}">{{ tj.status }}</span></td>
+          <td style="color:#57606a;">{{ tj.joined_at[:10] if tj.joined_at else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-box" style="padding:1.5rem;">
+    You haven't joined any project teams yet.
+    Browse <a href="/search?category=projects">open projects on search</a> to find a team.
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── SECTION 4: Team Join Requests ── -->
+<div class="dashboard-section" id="sec-requests">
+  <div class="section-header">
+    <div class="section-title">
+      ✉️ Join Requests
+      <span style="font-size:0.85rem;color:#57606a;font-weight:400">
+        ({{ (incoming_requests | length) + (outgoing_requests | length) }})
+      </span>
+    </div>
+  </div>
+
+  <!-- 4a. Incoming requests (people wanting to join your teams) -->
+  <div class="sub-heading">
+    Incoming Requests for Your Teams ({{ incoming_requests | length }})
+  </div>
+  {% if incoming_requests %}
+  <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Project &amp; Role</th>
+          <th>Applicant</th>
+          <th>Applicant Note</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in incoming_requests %}
+        <tr id="req-row-{{ req.id }}">
+          <td class="title-cell">
+            <a href="/projects/{{ req.post_id }}">{{ req.post_title }}</a>
+            <div class="table-meta">Role: <strong>{{ req.role_name }}</strong></div>
+          </td>
+          <td>
+            <strong>{{ req.requester_name }}</strong>
+            <div class="table-meta">{{ req.requester_email }}</div>
+          </td>
+          <td style="max-width:240px;font-size:0.84rem;color:#475569;">
+            {{ req.note or "—" }}
+          </td>
+          <td>
+            <span class="badge badge-{{ req.status }}" id="req-badge-{{ req.id }}">
+              {{ req.status }}
+            </span>
+          </td>
+          <td>
+            <div class="actions-cell" id="req-actions-{{ req.id }}">
+              {% if req.status == 'pending' %}
+              <button class="btn-sm btn-green" onclick="decideRequest({{ req.id }}, 'accept')">✓ Accept</button>
+              <button class="btn-sm btn-red" onclick="decideRequest({{ req.id }}, 'reject')">✗ Reject</button>
+              {% else %}
+              <span style="font-size:0.75rem;color:#57606a;">Decided</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-box" style="padding:1.5rem;">
+    No incoming join requests right now.
+  </div>
+  {% endif %}
+
+  <!-- 4b. Outgoing requests (requests you submitted) -->
+  <div class="sub-heading">
+    Your Outgoing Applications ({{ outgoing_requests | length }})
+  </div>
+  {% if outgoing_requests %}
+  <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Project &amp; Role</th>
+          <th>Team Lead</th>
+          <th>Your Note</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in outgoing_requests %}
+        <tr id="out-row-{{ req.id }}">
+          <td class="title-cell">
+            <a href="/projects/{{ req.post_id }}">{{ req.post_title }}</a>
+            <div class="table-meta">Applied for: <strong>{{ req.role_name }}</strong></div>
+          </td>
+          <td>{{ req.owner_name }}</td>
+          <td style="max-width:240px;font-size:0.84rem;color:#475569;">
+            {{ req.note or "—" }}
+          </td>
+          <td>
+            <span class="badge badge-{{ req.status }}" id="out-badge-{{ req.id }}">
+              {{ req.status }}
+            </span>
+          </td>
+          <td>
+            <div class="actions-cell" id="out-actions-{{ req.id }}">
+              {% if req.status == 'pending' %}
+              <button class="btn-sm btn-red" onclick="withdrawRequest({{ req.id }})">Withdraw</button>
+              {% else %}
+              <span style="font-size:0.75rem;color:#57606a;">Completed</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-box" style="padding:1.5rem;">
+    You haven't submitted any join requests.
+    <a href="/search?category=projects">Find a team to join</a>.
+  </div>
+  {% endif %}
+</div>
+
+<!-- Toast notification popup -->
+<div id="toast-msg"></div>
+
+<script>
+  function showToast(msg) {
+    var t = document.getElementById("toast-msg");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(function() { t.style.display = "none"; }, 3000);
+  }
+
+  /* §8.2: Owner accepts or rejects incoming request */
+  function decideRequest(reqId, action) {
+    var actDiv = document.getElementById("req-actions-" + reqId);
+    if (actDiv) actDiv.innerHTML = '<span style="font-size:0.75rem;color:#57606a;">Updating…</span>';
+
+    fetch("/api/requests/" + reqId, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: action })
+    })
+    .then(function(r) { return r.json().then(function(b) { return { s: r.status, b: b }; }); })
+    .then(function(res) {
+      if (res.s === 200) {
+        var badge = document.getElementById("req-badge-" + reqId);
+        if (badge) {
+          badge.textContent = res.b.status || action + "ed";
+          badge.className = "badge badge-" + (res.b.status || "accepted");
+        }
+        if (actDiv) {
+          actDiv.innerHTML = '<span style="font-size:0.78rem;font-weight:600;color:' + (action === 'accept' ? '#166534' : '#991b1b') + ';">' + (action === 'accept' ? '✓ Accepted' : '✗ Rejected') + '</span>';
+        }
+        showToast("Request " + (action === 'accept' ? 'accepted! Member added.' : 'rejected.'));
+      } else {
+        var msg = (res.b.detail && res.b.detail.message) || "Action failed.";
+        showToast(msg);
+        if (actDiv) {
+          actDiv.innerHTML = '<button class="btn-sm btn-green" onclick="decideRequest(' + reqId + ', \'accept\')">✓ Accept</button> ' +
+                             '<button class="btn-sm btn-red" onclick="decideRequest(' + reqId + ', \'reject\')">✗ Reject</button>';
+        }
+      }
+    })
+    .catch(function() {
+      showToast("Network error.");
+    });
+  }
+
+  /* §8.2: Requester withdraws their outgoing request */
+  function withdrawRequest(reqId) {
+    if (!confirm("Are you sure you want to withdraw this application?")) return;
+    var actDiv = document.getElementById("out-actions-" + reqId);
+    if (actDiv) actDiv.innerHTML = '<span style="font-size:0.75rem;color:#57606a;">Withdrawing…</span>';
+
+    fetch("/api/requests/" + reqId, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "withdraw" })
+    })
+    .then(function(r) { return r.json().then(function(b) { return { s: r.status, b: b }; }); })
+    .then(function(res) {
+      if (res.s === 200) {
+        var badge = document.getElementById("out-badge-" + reqId);
+        if (badge) {
+          badge.textContent = "withdrawn";
+          badge.className = "badge badge-withdrawn";
+        }
+        if (actDiv) {
+          actDiv.innerHTML = '<span style="font-size:0.78rem;color:#6b7280;">Withdrawn</span>';
+        }
+        showToast("Application withdrawn.");
+      } else {
+        var msg = (res.b.detail && res.b.detail.message) || "Could not withdraw request.";
+        showToast(msg);
+        if (actDiv) {
+          actDiv.innerHTML = '<button class="btn-sm btn-red" onclick="withdrawRequest(' + reqId + ')">Withdraw</button>';
+        }
+      }
+    })
+    .catch(function() {
+      showToast("Network error.");
+    });
+  }
+
+  /* §7.2: Seller marks their listing as sold */
+  function markListingSold(listingId) {
+    if (!confirm("Mark this listing as sold? It will be removed from active search.")) return;
+    var btn = document.getElementById("btn-sold-" + listingId);
+    if (btn) btn.disabled = true;
+
+    fetch("/api/listings/" + listingId, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "sold" })
+    })
+    .then(function(r) { return r.json().then(function(b) { return { s: r.status, b: b }; }); })
+    .then(function(res) {
+      if (res.s === 200) {
+        var badge = document.getElementById("listing-badge-" + listingId);
+        if (badge) {
+          badge.textContent = "sold";
+          badge.className = "badge badge-sold";
+        }
+        if (btn) btn.remove();
+        showToast("Listing marked as sold.");
+      } else {
+        var msg = (res.b.detail && res.b.detail.message) || "Failed to mark as sold.";
+        showToast(msg);
+        if (btn) btn.disabled = false;
+      }
+    })
+    .catch(function() {
+      showToast("Network error.");
+      if (btn) btn.disabled = false;
+    });
+  }
+</script>
+{% endblock %}
