@@ -1,0 +1,24 @@
+{
+  "_comment": "Alias map for the CampusConnect tokenizer (§12.2 step 3). Keys are lower-cased strings that appear in text AFTER NFKC normalisation and the join rule (step 2). Values are their canonical replacements. Applied as whole-string substitutions on the running text before the split step. Entries cover the ~20 examples mentioned in the design document plus common campus-tech variants.",
+
+  "wi-fi":   "wifi",
+  "wi_fi":   "wifi",
+  "c++":     "cpp",
+  "c#":      "csharp",
+  "node.js": "nodejs",
+  "node-js": "nodejs",
+  ".net":    "dotnet",
+  "dot-net": "dotnet",
+  "react.js":"reactjs",
+  "vue.js":  "vuejs",
+  "next.js": "nextjs",
+  "ml":      "ml",
+  "ai":      "ai",
+  "iot":     "iot",
+  "api":     "api",
+  "ble":     "ble",
+  "3d":      "3d",
+  "i2c":     "i2c",
+  "spi":     "spi",
+  "uart":    "uart"
+}
