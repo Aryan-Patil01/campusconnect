@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>S2 Portfolio Copy-Paste Hub | CampusConnect (5A-T04)</title>
+  <style>
+    :root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--slate-900); background: #f1f5f9; margin: 0; padding: 24px 16px; line-height: 1.55; font-size: 14.5px; }
+.page { max-width: 1120px; margin: 0 auto; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 28px 34px; box-shadow: 0 4px 18px rgba(15,41,66,0.07); }
+.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 22px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.stage-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; }
+.hero h1 { margin: 4px 0 6px 0; font-size: 22px; line-height: 1.25; }
+.hero p { margin: 0; color: #cbd5e1; font-size: 13.5px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 12.5px; }
+.meta-item strong { display: block; color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+h2 { color: var(--navy-mid); font-size: 17.5px; margin: 24px 0 10px 0; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+h3 { color: var(--blue); font-size: 14.5px; margin: 16px 0 8px 0; }
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout { background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; color: #1e3a8a; }
+.callout.warn { background: var(--amber-soft); border-left-color: var(--amber); color: #78350f; }
+.callout.good { background: var(--teal-soft); border-left-color: var(--teal); color: #134e4a; }
+.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 12px 0 16px 0; }
+.cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px 0; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card h4 { margin: 0 0 6px 0; color: var(--navy); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px 0; font-size: 13px; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; border: 1px solid var(--navy-mid); }
+td { padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; color: var(--slate-700); }
+tbody tr:nth-child(even) { background: #f8fafc; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 11.8px; background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; }
+.diagram-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0 18px 0; text-align: center; }
+.diagram-box svg { width: 100%; max-width: 960px; height: auto; display: block; margin: 0 auto; }
+.diagram-caption { margin-top: 8px; font-size: 12px; color: var(--slate-500); font-style: italic; }
+.engine-card { border: 1.5px solid var(--navy-mid); border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: #fff; }
+.engine-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 10px; }
+.engine-head h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+.footer-note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: var(--slate-500); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+@media print { body { background: #fff; padding: 0; } .page { box-shadow: none; border: none; padding: 10px; } }
+
+    .copy-card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 16px 18px; margin-bottom: 18px; }
+    .copy-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .copy-head h3 { margin: 0 0 4px 0; color: #0f2942; font-size: 16px; }
+    .links { font-size: 12px; color: #475569; }
+    .links a { color: #0f766e; font-weight: 600; text-decoration: none; }
+    .copy-btn { background: #0f766e; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .copy-btn:hover { background: #115e59; }
+    textarea { width: 100%; font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; line-height: 1.5; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #0f172a; resize: vertical; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">QUICK PORTAL ASSISTANT · STAGE S2 (S2.1–S2.7)</span>
+        <span class="stage-pill">TEAM 5A-T04 · 02FE24BCS004</span>
+      </div>
+      <h1>Stage S2 Portfolio Written Answers &amp; HTML Links (Copy-Paste Hub)</h1>
+      <p>Click "Copy Written Text" for any S2 section and paste directly into your signed-in KLE Portfolio Chrome tab. Upload or link the matching S2.1–S2.7 HTML files from docs/s2_html/.</p>
+    </header>
+    
+            <div class="copy-card">
+              <div class="copy-head">
+                <div>
+                  <h3>S2.1 · Architecture Diagram</h3>
+                  <div class="links">GitHub HTML: <a href="https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.1_architecture_diagram.html" target="_blank">https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.1_architecture_diagram.html</a> &nbsp;|&nbsp; Preview Local: <a href="S2.1_architecture_diagram.html" target="_blank">S2.1_architecture_diagram.html</a></div>
+                </div>
+                <button class="copy-btn" onclick="copyText('ta-1', this)">Copy Written Text</button>
+              </div>
+              <textarea id="ta-1" readonly rows="9">CampusConnect is organized into four cooperating CSE engines running across seven supervised OS processes (P0–P6) to isolate HTTP serving, CPU-heavy parsing, persistent indexing, and external API calls:
+
+• P0 Supervisor (processcore/supervisor.py): Boots P3 -&gt; P4 -&gt; P5 -&gt; P2x2 -&gt; P6 -&gt; P1 in dependency order, monitors 1-second shared-memory heartbeats, dispatches index_jobs every 500 ms over private duplex Pipes, and auto-restarts crashed children with exponential backoff (max 5 restarts in 60s).
+• E4 · WebVerse (P1 &amp; P6): FastAPI + Uvicorn (port 8000) renders 16 Jinja2 SSR pages and 6 REST routers, while isolated P6 (:6102) queries YouTube Data API v3 behind a 2s timeout, 24h cache, and 3-strike circuit breaker.
+• E3/E1 · Search &amp; Indexing (P2, P3, P4, P5): P2 workers extract/tokenize PDF/DOCX/PPTX uploads; single-writer P3 appends WAL logs, writes immutable binary &lt;IHHH&gt; segments, and atomically swaps MANIFEST.json; P4 (:6100) serves lock-free snapshot candidate sets; P5 (:6101) applies category-isolated BM25F-lite scoring.
+• E2 · DataVault: SQLite 3 in WAL mode (data/campus.db, 14 normalized 3NF tables) holds transactional truth and hydrates live prices, sold flags, and open team slots for P1 before display.</textarea>
+            </div>
+            
+            <div class="copy-card">
+              <div class="copy-head">
+                <div>
+                  <h3>S2.2 · Responsibilities and Interfaces</h3>
+                  <div class="links">GitHub HTML: <a href="https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.2_responsibilities_and_interfaces.html" target="_blank">https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.2_responsibilities_and_interfaces.html</a> &nbsp;|&nbsp; Preview Local: <a href="S2.2_responsibilities_and_interfaces.html" target="_blank">S2.2_responsibilities_and_interfaces.html</a></div>
+                </div>
+                <button class="copy-btn" onclick="copyText('ta-2', this)">Copy Written Text</button>
+              </div>
+              <textarea id="ta-2" readonly rows="9">Each engine maintains clean ownership and communicates strictly through frozen contracts (docs/api_contracts.md):
+
+1. E1 DocMind / RankLogic (Vikas Betageri): Owns 7-step digit-guarded tokenizer (docmind/tokenizer.py), PDF/DOCX/PPTX/TXT extractors, binary segments (postings.bin &lt;IHHH&gt;, terms.jsonl, docs.jsonl), wal.log, MANIFEST.json, and BM25F scoring (processcore/scoring.py). Does NOT own SQL mutations or HTTP routing.
+2. E2 DataVault (Laviza Maniyar): Owns 14-table SQLite WAL schema (datavault/schema.sql), foreign keys/CHECK invariants, SHA-256 blob deduplication, BEGIN IMMEDIATE last-slot team lock (teams.py), index_jobs ledger, and batch UI hydration (display.py).
+3. E3 ProcessCore (Namrata Suryavanshi): Owns process supervision (supervisor.py), shared-memory heartbeats (heartbeat.py), private Pipe job routing, and UTF-8 JSON TCP Listener/Client channels (ipc.py, ports 6100–6102) guarded by a 32-byte SHA-256 authkey.
+4. E4 WebVerse (Aryan Sunil Patil): Owns FastAPI app (webverse/app.py), 6 domain routers (auth, search, resources, listings, projects, admin), bcrypt + signed cookie RBAC, 20 MB magic-byte upload checks, and P6 external recommendations.
+
+Key Interfaces: HTTP REST (/api/search, /api/web, /api/resources, /api/listings, /api/projects, /api/admin/*, /health), TCP/JSON IPC (:6100 Search, :6101 Rank, :6102 External), Private Duplex Pipes (P0 &lt;-&gt; P2), and DataVault Repository API.</textarea>
+            </div>
+            
+            <div class="copy-card">
+              <div class="copy-head">
+                <div>
+                  <h3>S2.3 · Engine Interactions and Dependencies</h3>
+                  <div class="links">GitHub HTML: <a href="https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.3_engine_interactions_and_dependencies.html" target="_blank">https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.3_engine_interactions_and_dependencies.html</a> &nbsp;|&nbsp; Preview Local: <a href="S2.3_engine_interactions_and_dependencies.html" target="_blank">S2.3_engine_interactions_and_dependencies.html</a></div>
+                </div>
+                <button class="copy-btn" onclick="copyText('ta-3', this)">Copy Written Text</button>
+              </div>
+              <textarea id="ta-3" readonly rows="9">1. Dependency Boot Order: P0 spawns P3 Indexer -&gt; P4 Search -&gt; P5 Ranker -&gt; P2 Workers (x2) -&gt; P6 External -&gt; P1 WebVerse so listeners bind cleanly before client connections arrive.
+2. Search &amp; Hydration Interaction: Browser sends parallel /api/search and /api/web requests. P1 acquires _search_lock and calls P4 (:6100) -&gt; P4 calls P5 (:6101) for BM25F scoring -&gt; P1 hydrates live DataVault fields via display.get_many() -&gt; JSON response renders grouped R/M/P/E cards while /api/web loads P6 (:6102) independently.
+3. Upload-to-Index Interaction: P1 validates file size (&lt;=20 MB) &amp; magic bytes -&gt; E2 inserts resource + &#x27;pending&#x27; index_jobs row -&gt; P0 dispatcher sends job over private Pipe to P2 worker -&gt; P2 extracts text to JSON spool -&gt; P3 appends WAL, writes binary segment, updates MANIFEST.json, and notifies P4 hot reload.
+4. Failure Isolation: If P5 fails, P4 gracefully returns status=&#x27;partial&#x27; unranked results; if P4 drops, P1 closes stale socket, retries once, or returns 503; if P6 hits 3 external errors/quotaExceeded, it trips a 300s circuit breaker and serves fallback YouTube links with 0 ms delay on campus search.</textarea>
+            </div>
+            
+            <div class="copy-card">
+              <div class="copy-head">
+                <div>
+                  <h3>S2.4 · Alternatives Considered and Decisions</h3>
+                  <div class="links">GitHub HTML: <a href="https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.4_alternatives_considered_and_decisions.html" target="_blank">https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.4_alternatives_considered_and_decisions.html</a> &nbsp;|&nbsp; Preview Local: <a href="S2.4_alternatives_considered_and_decisions.html" target="_blank">S2.4_alternatives_considered_and_decisions.html</a></div>
+                </div>
+                <button class="copy-btn" onclick="copyText('ta-4', this)">Copy Written Text</button>
+              </div>
+              <textarea id="ta-4" readonly rows="9">• Web Layer — Chosen: FastAPI + Uvicorn + Jinja2 SSR + Vanilla JS | Rejected: Django ORM, React SPA, Node/Express, Spring Boot. Reason: Keeps SQL/transactions visible for DBMS evaluation, provides automatic Swagger /docs, avoids JS bundler overhead, and prevents XSS via Jinja auto-escaping.
+• Database — Chosen: SQLite 3 (WAL mode, busy_timeout=5000ms) + custom SQL repos | Rejected: PostgreSQL/MySQL servers, ORM abstractions. Reason: Zero external DB setup on lab PCs while showcasing explicit 3NF DDL, B-tree indexes, and BEGIN IMMEDIATE locking.
+• Search Engine — Chosen: Custom binary inverted index (&lt;IHHH&gt;, WAL, BM25F) | Rejected: Elasticsearch, SQLite FTS5, SQL LIKE &#x27;%kw%&#x27;. Reason: Core DSA/IR requirement; full control over syllabus tokenization (esp-32, cs301) and benchmarked 2.2x faster than SQL LIKE at 20,000 docs (27.71 ms vs 59.97 ms).
+• Concurrency — Chosen: OS multiprocessing (P0–P6) + private Pipes &amp; TCP JSON IPC | Rejected: Python threading, shared multiprocessing.Queue. Reason: Bypasses Python GIL during CPU-heavy PDF/DOCX extraction and eliminates shared Queue feeder-lock deadlocks when a worker crashes mid-read.</textarea>
+            </div>
+            
+            <div class="copy-card">
+              <div class="copy-head">
+                <div>
+                  <h3>S2.5 · At Least Three Architecture Decisions (ADRs)</h3>
+                  <div class="links">GitHub HTML: <a href="https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.5_architecture_decisions_adrs.html" target="_blank">https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.5_architecture_decisions_adrs.html</a> &nbsp;|&nbsp; Preview Local: <a href="S2.5_architecture_decisions_adrs.html" target="_blank">S2.5_architecture_decisions_adrs.html</a></div>
+                </div>
+                <button class="copy-btn" onclick="copyText('ta-5', this)">Copy Written Text</button>
+              </div>
+              <textarea id="ta-5" readonly rows="9">ADR-001 (Data Model &amp; Persistence Split): Store relational truth in SQLite WAL (14 tables) with explicit transaction repos (datavault/repos/), and store search structures in custom immutable disk segments (&lt;IHHH&gt;, terms.jsonl, docs.jsonl) mutated solely by P3 Indexer via WAL + atomic MANIFEST.json replace, bridged via index_jobs. Consequence: Concurrent readers never lock writers and critical last-slot team acceptance uses BEGIN IMMEDIATE + CHECK(filled &lt;= slots).
+
+ADR-002 (Multi-Process &amp; Decoupled API Structure): Run 7 supervised OS processes (P0–P6) separating HTTP UI (P1), extraction (P2), single-writer indexing (P3), snapshot search (P4), BM25F scoring (P5), and YouTube integration (P6) over thread-locked authenticated JSON/TCP IPC sockets. Consequence: Slow PDF parsing or external YouTube failures never stall FastAPI HTTP responses.
+
+ADR-003 (Authentication, RBAC &amp; Upload Security): Hash passwords with bcrypt (cost 12); use HMAC-signed SessionMiddleware cookies (8h TTL, same_site=&#x27;lax&#x27;); lock registration to role=&#x27;student&#x27; (admin created strictly via manage.py CLI); validate uploads with extension allowlist, streaming 20 MB limit, binary magic bytes, SHA-256 deduplication, and UUID storage paths.</textarea>
+            </div>
+            
+            <div class="copy-card">
+              <div class="copy-head">
+                <div>
+                  <h3>S2.6 · Foundational Principles Behind the Architecture</h3>
+                  <div class="links">GitHub HTML: <a href="https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.6_foundational_principles.html" target="_blank">https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.6_foundational_principles.html</a> &nbsp;|&nbsp; Preview Local: <a href="S2.6_foundational_principles.html" target="_blank">S2.6_foundational_principles.html</a></div>
+                </div>
+                <button class="copy-btn" onclick="copyText('ta-6', this)">Copy Written Text</button>
+              </div>
+              <textarea id="ta-6" readonly rows="9">1. Data Structures &amp; Information Retrieval (E1 DocMind/RankLogic): Inverted indexing, byte-offset direct dictionary slicing, fixed-width &lt;IHHH&gt; structs, K-way segment merging, deterministic tokenization/stemming, and multi-field BM25F ranking with collection-wide pre-filter IDF statistics.
+2. Database Management Systems (E2 DataVault): ER modeling, 3NF normalization, foreign-key/CHECK/partial-unique constraints, B-tree indexing, WAL MVCC-style concurrent reads, BEGIN IMMEDIATE serialized locking, and batched WHERE id IN (...) queries avoiding N+1 overhead.
+3. Operating Systems (E3 ProcessCore): Process lifecycle management (Windows spawn), GIL bypass via OS isolation, heterogeneous IPC (private duplex Pipes + TCP Sockets + shared-memory heartbeats), producer-consumer dispatching, deadlock avoidance, RefCount memory reclamation, and log-based atomic crash recovery.
+4. Web Technology &amp; Software Engineering (E4 WebVerse): REST/HTTP status semantics, server-side rendering, cookie RBAC, defense-in-depth (XSS/SQLi/magic-bytes), external fault-isolation circuit breaker, frozen API/IPC contracts, and automated multi-suite pytest verification (411 passing checks).</textarea>
+            </div>
+            
+            <div class="copy-card">
+              <div class="copy-head">
+                <div>
+                  <h3>S2.7 · Unresolved Questions and Next Action</h3>
+                  <div class="links">GitHub HTML: <a href="https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.7_unresolved_questions_and_next_action.html" target="_blank">https://github.com/Aryan-Patil01/campusconnect/blob/main/docs/s2_html/S2.7_unresolved_questions_and_next_action.html</a> &nbsp;|&nbsp; Preview Local: <a href="S2.7_unresolved_questions_and_next_action.html" target="_blank">S2.7_unresolved_questions_and_next_action.html</a></div>
+                </div>
+                <button class="copy-btn" onclick="copyText('ta-7', this)">Copy Written Text</button>
+              </div>
+              <textarea id="ta-7" readonly rows="9">Explicit Known Constraints &amp; Design Boundaries Recorded at S2 Exit:
+• Scanned Image PDFs: Heavy OCR dependencies (e.g., Tesseract) are out of scope; scanned PDFs gracefully fall back to metadata_only indexing (title/tags/course code remain searchable).
+• Positional Phrase Queries: Exact quoted phrase offsets were excluded to keep postings compact (10-byte &lt;IHHH&gt;); multi-term BM25F relevance handles campus queries accurately.
+• Local Dev Cookie Flag: SessionMiddleware currently keeps https_only=False for localhost:8000 demonstrations and must flip to https_only=True behind a TLS proxy in production deployment.
+• External API Quota Limits: YouTube Data API v3 free quota (10,000 units/day) is protected via 24h web_cache, course-code skip regex, and automatic 300s circuit-breaker fallback.
+
+Immediate Next Actions (S2 -&gt; S3/Implementation Handoff):
+1. Freeze the 14-table SQLite DDL, ER diagram, and REST/IPC JSON schemas in Stage S3 (Data Model &amp; API Design).
+2. Execute Sprint 2 module implementation, unit/concurrency/crash testing (411 pytest checks), and benchmark verification (manage.py benchmark).
+3. Complete Review 4 / Gate 3 deliverables and prepare Sprint 3 UAT &amp; release deployment documentation.</textarea>
+            </div>
+            
+  </div>
+  <script>
+    function copyText(id, btn) {
+      const el = document.getElementById(id);
+      el.select();
+      navigator.clipboard.writeText(el.value).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        btn.style.background = "#1d4ed8";
+        setTimeout(() => { btn.textContent = old; btn.style.background = "#0f766e"; }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>

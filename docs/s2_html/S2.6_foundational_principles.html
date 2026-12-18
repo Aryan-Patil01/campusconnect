@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2.6 — Foundational Principles Behind the Architecture | CampusConnect</title>
+  <style>:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--slate-900); background: #f1f5f9; margin: 0; padding: 24px 16px; line-height: 1.55; font-size: 14.5px; }
+.page { max-width: 1120px; margin: 0 auto; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 28px 34px; box-shadow: 0 4px 18px rgba(15,41,66,0.07); }
+.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 22px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.stage-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; }
+.hero h1 { margin: 4px 0 6px 0; font-size: 22px; line-height: 1.25; }
+.hero p { margin: 0; color: #cbd5e1; font-size: 13.5px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 12.5px; }
+.meta-item strong { display: block; color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+h2 { color: var(--navy-mid); font-size: 17.5px; margin: 24px 0 10px 0; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+h3 { color: var(--blue); font-size: 14.5px; margin: 16px 0 8px 0; }
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout { background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; color: #1e3a8a; }
+.callout.warn { background: var(--amber-soft); border-left-color: var(--amber); color: #78350f; }
+.callout.good { background: var(--teal-soft); border-left-color: var(--teal); color: #134e4a; }
+.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 12px 0 16px 0; }
+.cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px 0; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card h4 { margin: 0 0 6px 0; color: var(--navy); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px 0; font-size: 13px; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; border: 1px solid var(--navy-mid); }
+td { padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; color: var(--slate-700); }
+tbody tr:nth-child(even) { background: #f8fafc; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 11.8px; background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; }
+.diagram-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0 18px 0; text-align: center; }
+.diagram-box svg { width: 100%; max-width: 960px; height: auto; display: block; margin: 0 auto; }
+.diagram-caption { margin-top: 8px; font-size: 12px; color: var(--slate-500); font-style: italic; }
+.engine-card { border: 1.5px solid var(--navy-mid); border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: #fff; }
+.engine-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 10px; }
+.engine-head h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+.footer-note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: var(--slate-500); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+@media print { body { background: #fff; padding: 0; } .page { box-shadow: none; border: none; padding: 10px; } }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S2 · SYSTEM ARCHITECTURE DESIGN (GATE 2) · S2.6</span>
+        <span class="stage-pill">TEAM 5A-T04 (TEAM 04) · CAMPUSCONNECT</span>
+      </div>
+      <h1>S2.6: Foundational Principles Behind the Architecture</h1>
+      <p>How core CSE concepts across Operating Systems, DSA/IR, DBMS, Web Technology, and Software Engineering shaped every subsystem.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Miss Manasi Shahapurkar (Manasi S)</div>
+        <div class="meta-item"><strong>Four Engines</strong>E1 DocMind (Vikas) · E2 DataVault (Laviza) · E3 ProcessCore (Namrata) · E4 WebVerse (Aryan)</div>
+        <div class="meta-item"><strong>Repository</strong>https://github.com/Aryan-Patil01/campusconnect.git</div>
+      </div>
+    </header>
+    
+<h2>1. Subject-to-Architecture Mapping Matrix</h2>
+<table>
+  <thead>
+    <tr><th style="width:18%">CSE Foundation</th><th style="width:14%">Engine</th><th style="width:32%">Foundational Principles Applied</th><th style="width:36%">Concrete Realization in CampusConnect</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Data Structures &amp; Information Retrieval</strong></td>
+      <td><code>E1</code> DocMind / RankLogic</td>
+      <td>Inverted Indexing, Sorted Term Dictionaries, Byte-Offset Slicing, Write-Ahead Logging (WAL), Multi-Field BM25F Ranking, Asymptotic Complexity</td>
+      <td><code>terms.jsonl</code> + packed <code>&lt;IHHH&gt;</code> binary <code>postings.bin</code>; 7-step digit-guarded tokenizer (<code>cs301</code>, <code>esp32</code>); K-way segment compaction; BM25F (3×Title, 2×Tags, 1×Body, K1=1.2, B=0.75) benchmarked at <code>27.71 ms</code> vs <code>59.97 ms</code> SQL <code>LIKE</code> @ 20k docs.</td>
+    </tr>
+    <tr>
+      <td><strong>Database Management Systems (DBMS)</strong></td>
+      <td><code>E2</code> DataVault</td>
+      <td>ER Modeling, 3NF Normalization, Referential Integrity, B-Tree Query Planning, ACID Transactions, Optimistic vs Immediate Locking</td>
+      <td>14 normalized tables (<code>schema.sql</code>); <code>PRAGMA journal_mode=WAL</code> &amp; <code>foreign_keys=ON</code>; <code>CHECK(filled &lt;= slots)</code> &amp; partial unique index <code>ux_one_pending_request</code>; <code>BEGIN IMMEDIATE</code> last-slot serialization; batch <code>WHERE id IN (...)</code> avoiding N+1 queries.</td>
+    </tr>
+    <tr>
+      <td><strong>Operating Systems (OS)</strong></td>
+      <td><code>E3</code> ProcessCore</td>
+      <td>Process Lifecycle (<code>spawn</code>), GIL Bypass vs Threads, Pipes/Sockets/Shared Memory IPC, Deadlock Avoidance, Producer–Consumer, Atomic File Rename</td>
+      <td><code>P0</code> watchdog polling shared-memory clocks (1s/5s) + exponential backoff; private <code>Pipe(duplex=True)</code> avoiding shared-<code>Queue</code> crash deadlock; single-writer <code>P3</code> + lock-free <code>RefCount</code> snapshot GC; atomic <code>os.replace("MANIFEST.json")</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Web Technology &amp; Networks</strong></td>
+      <td><code>E4</code> WebVerse</td>
+      <td>Client–Server REST Semantics, SSR + Async AJAX, Stateless Signed Cookies, RBAC, XSS/CSRF/Upload Hardening, Circuit Breaker Pattern</td>
+      <td>FastAPI + 16 Jinja2 views + 739L tokenized CSS; <code>401/403/409/422/503</code> HTTP codes; magic-byte header validation; parallel <code>/api/search</code> &amp; <code>/api/web</code> calls isolating P6 YouTube (2s timeout, 24h <code>web_cache</code>, 3-strike breaker).</td>
+    </tr>
+    <tr>
+      <td><strong>Software Engineering</strong></td>
+      <td>Cross-Engine</td>
+      <td>Separation of Concerns, Frozen Interface Contracts, Traceability (RTM), Incremental SDLC &amp; CI Testing</td>
+      <td>Explicit <code>api_contracts.md</code> boundaries; zero SQL or binary parsing inside routers; 411 automated <code>pytest</code> checks + GitHub Actions CI.</td>
+    </tr>
+  </tbody>
+</table>
+
+    <footer class="footer-note">
+      <span>CampusConnect (5A-T04 / Team 04) · Stage S2 Architecture Deliverable · S2.6</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

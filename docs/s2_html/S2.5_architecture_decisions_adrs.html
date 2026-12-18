@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2.5 — At Least Three Architecture Decisions (ADRs) | CampusConnect</title>
+  <style>:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--slate-900); background: #f1f5f9; margin: 0; padding: 24px 16px; line-height: 1.55; font-size: 14.5px; }
+.page { max-width: 1120px; margin: 0 auto; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 28px 34px; box-shadow: 0 4px 18px rgba(15,41,66,0.07); }
+.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 22px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.stage-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; }
+.hero h1 { margin: 4px 0 6px 0; font-size: 22px; line-height: 1.25; }
+.hero p { margin: 0; color: #cbd5e1; font-size: 13.5px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 12.5px; }
+.meta-item strong { display: block; color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+h2 { color: var(--navy-mid); font-size: 17.5px; margin: 24px 0 10px 0; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+h3 { color: var(--blue); font-size: 14.5px; margin: 16px 0 8px 0; }
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout { background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; color: #1e3a8a; }
+.callout.warn { background: var(--amber-soft); border-left-color: var(--amber); color: #78350f; }
+.callout.good { background: var(--teal-soft); border-left-color: var(--teal); color: #134e4a; }
+.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 12px 0 16px 0; }
+.cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px 0; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card h4 { margin: 0 0 6px 0; color: var(--navy); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px 0; font-size: 13px; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; border: 1px solid var(--navy-mid); }
+td { padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; color: var(--slate-700); }
+tbody tr:nth-child(even) { background: #f8fafc; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 11.8px; background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; }
+.diagram-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0 18px 0; text-align: center; }
+.diagram-box svg { width: 100%; max-width: 960px; height: auto; display: block; margin: 0 auto; }
+.diagram-caption { margin-top: 8px; font-size: 12px; color: var(--slate-500); font-style: italic; }
+.engine-card { border: 1.5px solid var(--navy-mid); border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: #fff; }
+.engine-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 10px; }
+.engine-head h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+.footer-note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: var(--slate-500); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+@media print { body { background: #fff; padding: 0; } .page { box-shadow: none; border: none; padding: 10px; } }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S2 · SYSTEM ARCHITECTURE DESIGN (GATE 2) · S2.5</span>
+        <span class="stage-pill">TEAM 5A-T04 (TEAM 04) · CAMPUSCONNECT</span>
+      </div>
+      <h1>S2.5: At Least Three Architecture Decisions (ADRs)</h1>
+      <p>Documented Architecture Decision Records (ADR-001, ADR-002, ADR-003) governing persistence, concurrency, and web security.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Miss Manasi Shahapurkar (Manasi S)</div>
+        <div class="meta-item"><strong>Four Engines</strong>E1 DocMind (Vikas) · E2 DataVault (Laviza) · E3 ProcessCore (Namrata) · E4 WebVerse (Aryan)</div>
+        <div class="meta-item"><strong>Repository</strong>https://github.com/Aryan-Patil01/campusconnect.git</div>
+      </div>
+    </header>
+    
+<div class="diagram-box">
+  <svg viewBox="0 0 920 200" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="920" height="200" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="460" y="26" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2942">S2.5 — Three Core Architecture Decision Records Governing CampusConnect</text>
+    <rect x="24" y="48" width="275" height="128" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+    <text x="161" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">ADR-001 · Persistence Split</text>
+    <text x="161" y="94" text-anchor="middle" font-size="10" fill="#334155">SQLite WAL (14 tables) = Truth</text>
+    <text x="161" y="112" text-anchor="middle" font-size="10" fill="#334155">P3 Binary Segments = Speed</text>
+    <text x="161" y="130" text-anchor="middle" font-size="10" fill="#334155">Bridged via durable index_jobs</text>
+    <text x="161" y="152" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">BEGIN IMMEDIATE + Atomic MANIFEST</text>
+
+    <rect x="322" y="48" width="275" height="128" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="459" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">ADR-002 · 7-Process &amp; API</text>
+    <text x="459" y="94" text-anchor="middle" font-size="10" fill="#334155">P0 Supervises P1–P6 Processes</text>
+    <text x="459" y="112" text-anchor="middle" font-size="10" fill="#334155">Separate /api/search &amp; /api/web</text>
+    <text x="459" y="130" text-anchor="middle" font-size="10" fill="#334155">Thread-locked JSON/TCP sockets</text>
+    <text x="459" y="152" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">Graceful Degradation (partial/fallback)</text>
+
+    <rect x="620" y="48" width="276" height="128" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="758" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">ADR-003 · Security &amp; Upload</text>
+    <text x="758" y="94" text-anchor="middle" font-size="10" fill="#334155">bcrypt(12) + Signed 8h Cookies</text>
+    <text x="758" y="112" text-anchor="middle" font-size="10" fill="#334155">RBAC (401/403) + Owner Checks</text>
+    <text x="758" y="130" text-anchor="middle" font-size="10" fill="#334155">20 MB + Magic Bytes + UUID Path</text>
+    <text x="758" y="152" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">Zero SQL Strings + Jinja Auto-Escape</text>
+  </svg>
+</div>
+
+<div class="engine-card">
+  <div class="engine-head"><h3>ADR-001 — Data Model &amp; Persistence Split</h3><span class="badge b-warn">Engines: E1 + E2</span></div>
+  <p><strong>Context:</strong> CampusConnect needs strict ACID guarantees (e.g., preventing concurrent double-booking of the last project slot or duplicate SHA-256 files) alongside a custom binary inverted index built without SQLite FTS5 or Elasticsearch.</p>
+  <p><strong>Decision:</strong> Use SQLite 3 (<code>journal_mode=WAL</code>, <code>foreign_keys=ON</code>, <code>busy_timeout=5000 ms</code>) via explicit repository transactions as the single source of truth, and store search postings in custom immutable disk segments (<code>&lt;IHHH&gt;</code>, <code>terms.jsonl</code>, <code>docs.jsonl</code>) written exclusively by <code>P3</code> with a <code>wal.log</code> and atomic <code>MANIFEST.json</code> swap bridged via <code>index_jobs</code>.</p>
+  <p><strong>Consequences &amp; Review Trigger:</strong> State mutations (<code>accept_request</code>) run under <code>BEGIN IMMEDIATE</code> + <code>CHECK(filled &lt;= slots)</code>; readers never lock writers. Review before adding new entity tables or searchable categories.</p>
+</div>
+
+<div class="engine-card">
+  <div class="engine-head"><h3>ADR-002 — Multi-Process Supervisor &amp; Decoupled API Structure</h3><span class="badge b-blue">Engines: E3 + E4</span></div>
+  <p><strong>Context:</strong> Document extraction (<code>pypdf</code>, <code>python-docx</code>) is CPU-heavy under CPython's GIL, while YouTube Data API v3 calls can hang or exhaust daily quota.</p>
+  <p><strong>Decision:</strong> Isolate runtime duties across 7 supervised OS processes (<code>P0–P6</code>) using private duplex Pipes for workers and thread-locked authenticated JSON/TCP IPC sockets (<code>6100–6102</code>) for search/rank/external lookups, exposing separate browser <code>/api/search</code> and <code>/api/web</code> calls with standard JSON error envelopes.</p>
+  <p><strong>Consequences &amp; Review Trigger:</strong> WebVerse never blocks HTTP event loops on file extraction or external timeouts; <code>P4</code> falls back to <code>status="partial"</code> if <code>P5</code> restarts. Review before adding IPC listeners or worker types.</p>
+</div>
+
+<div class="engine-card">
+  <div class="engine-head"><h3>ADR-003 — Authentication, RBAC &amp; Upload Security Perimeter</h3><span class="badge b-teal">Engines: E4 + E2</span></div>
+  <p><strong>Context:</strong> Students authenticate for downloads, seller contacts, and team management; admins moderate abuse reports and force index commits; arbitrary file uploads carry spoofing/path-traversal risk.</p>
+  <p><strong>Decision:</strong> Hash credentials with <code>bcrypt(rounds=12)</code>; issue HMAC-signed Starlette session cookies (<code>8h</code>, <code>same_site="lax"</code>); lock public registration strictly to <code>role='student'</code> (admin via CLI); enforce route RBAC (<code>require_login</code>/<code>require_admin</code>) + DB owner checks; validate uploads by allowlist, streaming <code>20 MB</code> limit, binary magic bytes, SHA-256 dedup, and UUID disk paths.</p>
+  <p><strong>Consequences &amp; Review Trigger:</strong> Zero client filenames hit disk paths; parameterized queries eliminate SQLi; uniform 401 prevents user enumeration. Review at security gate and prior to production TLS (<code>https_only=True</code>).</p>
+</div>
+
+    <footer class="footer-note">
+      <span>CampusConnect (5A-T04 / Team 04) · Stage S2 Architecture Deliverable · S2.5</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

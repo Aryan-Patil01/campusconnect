@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2.3 — Engine Interactions and Dependencies | CampusConnect</title>
+  <style>:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--slate-900); background: #f1f5f9; margin: 0; padding: 24px 16px; line-height: 1.55; font-size: 14.5px; }
+.page { max-width: 1120px; margin: 0 auto; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 28px 34px; box-shadow: 0 4px 18px rgba(15,41,66,0.07); }
+.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 22px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.stage-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; }
+.hero h1 { margin: 4px 0 6px 0; font-size: 22px; line-height: 1.25; }
+.hero p { margin: 0; color: #cbd5e1; font-size: 13.5px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 12.5px; }
+.meta-item strong { display: block; color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+h2 { color: var(--navy-mid); font-size: 17.5px; margin: 24px 0 10px 0; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+h3 { color: var(--blue); font-size: 14.5px; margin: 16px 0 8px 0; }
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout { background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; color: #1e3a8a; }
+.callout.warn { background: var(--amber-soft); border-left-color: var(--amber); color: #78350f; }
+.callout.good { background: var(--teal-soft); border-left-color: var(--teal); color: #134e4a; }
+.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 12px 0 16px 0; }
+.cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px 0; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card h4 { margin: 0 0 6px 0; color: var(--navy); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px 0; font-size: 13px; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; border: 1px solid var(--navy-mid); }
+td { padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; color: var(--slate-700); }
+tbody tr:nth-child(even) { background: #f8fafc; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 11.8px; background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; }
+.diagram-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0 18px 0; text-align: center; }
+.diagram-box svg { width: 100%; max-width: 960px; height: auto; display: block; margin: 0 auto; }
+.diagram-caption { margin-top: 8px; font-size: 12px; color: var(--slate-500); font-style: italic; }
+.engine-card { border: 1.5px solid var(--navy-mid); border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: #fff; }
+.engine-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 10px; }
+.engine-head h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+.footer-note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: var(--slate-500); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+@media print { body { background: #fff; padding: 0; } .page { box-shadow: none; border: none; padding: 10px; } }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S2 · SYSTEM ARCHITECTURE DESIGN (GATE 2) · S2.3</span>
+        <span class="stage-pill">TEAM 5A-T04 (TEAM 04) · CAMPUSCONNECT</span>
+      </div>
+      <h1>S2.3: Engine Interactions and Dependencies</h1>
+      <p>Dependency boot order, end-to-end interaction sequences, and explicit failure/degradation contracts between E1, E2, E3, and E4.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Miss Manasi Shahapurkar (Manasi S)</div>
+        <div class="meta-item"><strong>Four Engines</strong>E1 DocMind (Vikas) · E2 DataVault (Laviza) · E3 ProcessCore (Namrata) · E4 WebVerse (Aryan)</div>
+        <div class="meta-item"><strong>Repository</strong>https://github.com/Aryan-Patil01/campusconnect.git</div>
+      </div>
+    </header>
+    
+<h2>1. End-to-End Request Interaction Sequences</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 920 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrS23" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#0f2942"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="920" height="340" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="460" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2942">S2.3 — Runtime Sequence: Parallel Search + Hydration &amp; Async Index Pipeline</text>
+
+    <!-- Lifelines -->
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="20" y="42" width="110" height="30" rx="6" fill="#0f2942"/><text x="75" y="61" fill="#fff">Browser</text>
+      <rect x="170" y="42" width="120" height="30" rx="6" fill="#0f766e"/><text x="230" y="61" fill="#fff">E4 P1 WebVerse</text>
+      <rect x="330" y="42" width="120" height="30" rx="6" fill="#1d4ed8"/><text x="390" y="61" fill="#fff">E3/E1 P4 Search</text>
+      <rect x="490" y="42" width="115" height="30" rx="6" fill="#6d28d9"/><text x="547" y="61" fill="#fff">E1 P5 Ranker</text>
+      <rect x="645" y="42" width="120" height="30" rx="6" fill="#b45309"/><text x="705" y="61" fill="#fff">E2 DataVault</text>
+      <rect x="795" y="42" width="105" height="30" rx="6" fill="#0f766e"/><text x="847" y="61" fill="#fff">E4 P6 YT</text>
+    </g>
+    <g stroke="#94a3b8" stroke-dasharray="4 4">
+      <line x1="75" y1="72" x2="75" y2="320"/><line x1="230" y1="72" x2="230" y2="320"/>
+      <line x1="390" y1="72" x2="390" y2="320"/><line x1="547" y1="72" x2="547" y2="320"/>
+      <line x1="705" y1="72" x2="705" y2="320"/><line x1="847" y1="72" x2="847" y2="320"/>
+    </g>
+
+    <!-- Arrows -->
+    <g font-size="9.8" fill="#0f172a">
+      <line x1="75" y1="100" x2="230" y2="100" stroke="#0f2942" stroke-width="1.6" marker-end="url(#arrS23)"/>
+      <text x="152" y="94" text-anchor="middle">1. GET /api/search?q=esp32</text>
+
+      <line x1="230" y1="130" x2="390" y2="130" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrS23)"/>
+      <text x="310" y="124" text-anchor="middle">2. TCP IPC :6100</text>
+
+      <line x1="390" y1="160" x2="547" y2="160" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#arrS23)"/>
+      <text x="468" y="154" text-anchor="middle">3. Rank IPC :6101 (BM25F)</text>
+
+      <line x1="547" y1="188" x2="390" y2="188" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arrS23)"/>
+      <text x="468" y="182" text-anchor="middle">4. Ranked R/M/P/E doc_ids</text>
+
+      <line x1="230" y1="222" x2="705" y2="222" stroke="#b45309" stroke-width="1.6" marker-end="url(#arrS23)"/>
+      <text x="467" y="216" text-anchor="middle">5. Batch SQL: display.get_many(doc_ids) -> live price/sold/slots</text>
+
+      <line x1="230" y1="255" x2="75" y2="255" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrS23)"/>
+      <text x="152" y="249" text-anchor="middle">6. JSON Grouped Results</text>
+
+      <line x1="75" y1="292" x2="847" y2="292" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrS23)"/>
+      <text x="461" y="286" text-anchor="middle">Parallel Call: GET /api/web?q=esp32 -> P1 -> P6 (:6102) -> 24h web_cache / YouTube 2s cap / fallback</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">Figure 1 — Non-blocking search sequence isolating P4/P5 index lookup, E2 ACID hydration, and P6 external recommendations.</div>
+</div>
+
+<h2>2. Dependency Startup Order &amp; Graceful Failure Handling</h2>
+<table>
+  <thead>
+    <tr><th style="width:18%">Dependency Link</th><th style="width:24%">Boot / Runtime Direction</th><th style="width:32%">What Happens If Downstream Fails</th><th style="width:26%">Recovery Mechanism</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>P0</code> Boot Order</strong></td>
+      <td><code>P3 → P4 → P5 → P2×2 → P6 → P1</code></td>
+      <td>Staggered readiness avoids HTTP requests hitting unbound listeners at startup.</td>
+      <td><code>supervisor.py</code> restarts any dead/stale process (5 retries / 60s backoff).</td>
+    </tr>
+    <tr>
+      <td><strong><code>E4 P1</code> → <code>E3/E1 P4</code></strong></td>
+      <td>Port <code>:6100</code> TCP socket + <code>_search_lock</code></td>
+      <td>Reset or restarted <code>P4</code> returns JSON <code>503 search_unavailable</code> without crashing UI.</td>
+      <td><code>_invalidate_search_conn()</code> closes socket &amp; retries once automatically.</td>
+    </tr>
+    <tr>
+      <td><strong><code>E3 P4</code> → <code>E1 P5</code></strong></td>
+      <td>Port <code>:6101</code> TCP socket</td>
+      <td>If <code>P5</code> Ranker restarts, <code>P4</code> still returns matched docs marked <code>status="partial"</code>.</td>
+      <td>Unranked candidate degradation keeps search uptime at 100%.</td>
+    </tr>
+    <tr>
+      <td><strong><code>E4 P1</code> → <code>E4 P6</code></strong></td>
+      <td>Port <code>:6102</code> + YouTube Data API v3</td>
+      <td>API timeout (&gt;2s) or <code>403 quotaExceeded</code> never delays <code>/api/search</code>.</td>
+      <td>3 failures in 300s trip 300s circuit breaker → cached / direct search fallback link.</td>
+    </tr>
+    <tr>
+      <td><strong><code>E3 P0</code> → <code>E3 P2</code></strong></td>
+      <td>Private <code>Pipe(duplex=True)</code> + <code>index_jobs</code></td>
+      <td>Killed worker drops pipe cleanly without corrupting sibling worker pipes.</td>
+      <td>ACK collector marks job back to <code>pending</code> (<code>attempts+1</code>) before respawn.</td>
+    </tr>
+  </tbody>
+</table>
+
+    <footer class="footer-note">
+      <span>CampusConnect (5A-T04 / Team 04) · Stage S2 Architecture Deliverable · S2.3</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2.2 — Responsibilities and Interfaces | CampusConnect</title>
+  <style>:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--slate-900); background: #f1f5f9; margin: 0; padding: 24px 16px; line-height: 1.55; font-size: 14.5px; }
+.page { max-width: 1120px; margin: 0 auto; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 28px 34px; box-shadow: 0 4px 18px rgba(15,41,66,0.07); }
+.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 22px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.stage-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; }
+.hero h1 { margin: 4px 0 6px 0; font-size: 22px; line-height: 1.25; }
+.hero p { margin: 0; color: #cbd5e1; font-size: 13.5px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 12.5px; }
+.meta-item strong { display: block; color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+h2 { color: var(--navy-mid); font-size: 17.5px; margin: 24px 0 10px 0; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+h3 { color: var(--blue); font-size: 14.5px; margin: 16px 0 8px 0; }
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout { background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; color: #1e3a8a; }
+.callout.warn { background: var(--amber-soft); border-left-color: var(--amber); color: #78350f; }
+.callout.good { background: var(--teal-soft); border-left-color: var(--teal); color: #134e4a; }
+.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 12px 0 16px 0; }
+.cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px 0; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card h4 { margin: 0 0 6px 0; color: var(--navy); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px 0; font-size: 13px; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; border: 1px solid var(--navy-mid); }
+td { padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; color: var(--slate-700); }
+tbody tr:nth-child(even) { background: #f8fafc; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 11.8px; background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; }
+.diagram-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0 18px 0; text-align: center; }
+.diagram-box svg { width: 100%; max-width: 960px; height: auto; display: block; margin: 0 auto; }
+.diagram-caption { margin-top: 8px; font-size: 12px; color: var(--slate-500); font-style: italic; }
+.engine-card { border: 1.5px solid var(--navy-mid); border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: #fff; }
+.engine-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 10px; }
+.engine-head h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+.footer-note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: var(--slate-500); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+@media print { body { background: #fff; padding: 0; } .page { box-shadow: none; border: none; padding: 10px; } }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S2 · SYSTEM ARCHITECTURE DESIGN (GATE 2) · S2.2</span>
+        <span class="stage-pill">TEAM 5A-T04 (TEAM 04) · CAMPUSCONNECT</span>
+      </div>
+      <h1>S2.2: Responsibilities and Interfaces</h1>
+      <p>Strict module ownership boundaries (what each engine owns and does NOT own) plus frozen REST, IPC, Pipe, and DB contracts.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Miss Manasi Shahapurkar (Manasi S)</div>
+        <div class="meta-item"><strong>Four Engines</strong>E1 DocMind (Vikas) · E2 DataVault (Laviza) · E3 ProcessCore (Namrata) · E4 WebVerse (Aryan)</div>
+        <div class="meta-item"><strong>Repository</strong>https://github.com/Aryan-Patil01/campusconnect.git</div>
+      </div>
+    </header>
+    
+<h2>1. Engine Ownership Boundaries (E1–E4)</h2>
+<table>
+  <thead>
+    <tr><th style="width:14%">Engine &amp; Owner</th><th style="width:30%">Primary Responsibility</th><th style="width:28%">Owns Exclusively</th><th style="width:28%">Explicitly Does NOT Own</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>E1 · DocMind / RankLogic</strong><br/><span class="badge b-purp">Vikas Betageri</span></td>
+      <td>Text extraction, deterministic tokenization, binary segment read/write, WAL/compaction, BM25F-lite scoring.</td>
+      <td><code>docmind/</code> (14 modules), <code>&lt;IHHH&gt;</code> binary format, <code>wal.log</code>, <code>MANIFEST.json</code>, <code>IndexSnapshot</code>, <code>processcore/scoring.py</code>.</td>
+      <td>SQL transactions (<code>E2</code>), process spawning/heartbeats (<code>E3</code>), HTTP cookies or YouTube API calls (<code>E4</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>E2 · DataVault</strong><br/><span class="badge b-warn">Laviza Maniyar</span></td>
+      <td>ACID persistence, foreign-key/CHECK enforcement, SHA-256 duplicate prevention, atomic team slot locking, seed/baselines.</td>
+      <td><code>datavault/schema.sql</code> (14 tables), <code>db.py</code> WAL PRAGMAs, <code>repos/*</code>, <code>seed/*</code>, <code>baselines/*</code>.</td>
+      <td>Binary inverted index files (<code>E1</code>), OS worker pipes/supervision (<code>E3</code>), FastAPI templates/routes (<code>E4</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>E3 · ProcessCore</strong><br/><span class="badge b-blue">Namrata Suryavanshi</span></td>
+      <td>Windows <code>spawn</code>-safe process supervision, heartbeats, backoff auto-restart, private Pipes, authenticated TCP IPC.</td>
+      <td><code>supervisor.py</code>, <code>ipc.py</code>, <code>heartbeat.py</code>, <code>worker.py</code>, service loops &amp; job requeue logic.</td>
+      <td>BM25F formulas (<code>E1</code>), SQL schema internals (<code>E2</code>), web routing/RBAC/YouTube logic (<code>E4</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>E4 · WebVerse</strong><br/><span class="badge b-teal">Aryan Sunil Patil</span></td>
+      <td>REST JSON APIs, Jinja2 SSR pages, session cookies &amp; RBAC, upload validation perimeter, isolated YouTube service (<code>P6</code>).</td>
+      <td><code>webverse/app.py</code>, 6 routers, 16 HTML templates, 739L CSS, <code>external_process.py</code> circuit breaker.</td>
+      <td>Binary segment serialization (<code>E1</code>), SQL DDL rules (<code>E2</code>), child process watchdogs (<code>E3</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Frozen Cross-Engine Interface Contracts (<code>docs/api_contracts.md</code>)</h2>
+<table>
+  <thead>
+    <tr><th style="width:18%">Interface / Channel</th><th style="width:20%">Transport &amp; Auth</th><th style="width:31%">Request / Input Contract</th><th style="width:31%">Response / Output Contract</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Browser ↔ E4 (<code>P1</code>)</strong></td>
+      <td>HTTP / JSON + Cookie Session (<code>:8000</code>)</td>
+      <td><code>GET /api/search?q=&amp;category=&amp;college=&amp;semester=&amp;price_max=</code>, <code>GET /api/web?q=</code>, <code>POST /api/resources</code>, <code>PATCH /api/requests/{id}</code></td>
+      <td>Uniform JSON groups (<code>resources</code>, <code>marketplace</code>, <code>projects</code>, <code>events</code>) or <code>{"error":{"code":...,"message":...}}</code> with 401/403/409/422/503.</td>
+    </tr>
+    <tr>
+      <td><strong><code>P1</code> WebVerse → <code>P4</code> Search</strong></td>
+      <td>TCP Listener/Client (<code>127.0.0.1:6100</code>, SHA-256 authkey)</td>
+      <td><code>{"type":"search","request_id":...,"q":"ESP32","filters":{...},"top_k":5}</code></td>
+      <td><code>{"status":"ok|partial","terms":["esp32"],"groups":{"R":{...},"M":...,"P":...,"E":...}}</code></td>
+    </tr>
+    <tr>
+      <td><strong><code>P4</code> Search → <code>P5</code> Ranker</strong></td>
+      <td>TCP Listener/Client (<code>127.0.0.1:6101</code>, SHA-256 authkey)</td>
+      <td><code>{"type":"rank","terms":[...],"stats":{per-cat N,avgdl},"df":{...},"candidates":[...]}</code></td>
+      <td>Top-K scored <code>[{"doc_id":"R-012","score":4.945}]</code> per category; if <code>P5</code> down → <code>partial</code> unranked reply.</td>
+    </tr>
+    <tr>
+      <td><strong><code>P0</code> Dispatcher → <code>P2</code> Workers</strong></td>
+      <td>Private <code>multiprocessing.Pipe(duplex=True)</code></td>
+      <td><code>{"type":"job","job_id":41,"op":"add|delete","doc_type":"R","file_path":...,"facets":{...}}</code></td>
+      <td><code>{"type":"done","job_id":41,"spool":"spool/41.json"}</code> or <code>{"type":"failed","reason":...}</code>; pipe EOF triggers auto-requeue.</td>
+    </tr>
+    <tr>
+      <td><strong><code>P1</code> WebVerse → <code>P6</code> External</strong></td>
+      <td>TCP Listener/Client (<code>127.0.0.1:6102</code>, SHA-256 authkey)</td>
+      <td><code>{"type":"web","q":"ESP32","max_items":3}</code></td>
+      <td><code>{"status":"ok|cached|fallback","items":[...]}</code> (single direct YouTube link in fallback mode).</td>
+    </tr>
+    <tr>
+      <td><strong><code>E4</code> / <code>E3</code> ↔ <code>E2</code> DataVault</strong></td>
+      <td>Python Repo Calls → SQLite WAL (<code>data/campus.db</code>)</td>
+      <td><code>accept_request(conn, req_id)</code>, <code>resources_repo.create(...)</code>, <code>display.get_many(doc_ids)</code></td>
+      <td>Committed DB dicts or clean <code>ValueError</code>/<code>IntegrityError</code> mapped to HTTP 409/422; live UI hydration maps.</td>
+    </tr>
+  </tbody>
+</table>
+
+    <footer class="footer-note">
+      <span>CampusConnect (5A-T04 / Team 04) · Stage S2 Architecture Deliverable · S2.2</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2.1 — Architecture Diagram | CampusConnect</title>
+  <style>:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--slate-900); background: #f1f5f9; margin: 0; padding: 24px 16px; line-height: 1.55; font-size: 14.5px; }
+.page { max-width: 1120px; margin: 0 auto; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 28px 34px; box-shadow: 0 4px 18px rgba(15,41,66,0.07); }
+.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 22px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.stage-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; }
+.hero h1 { margin: 4px 0 6px 0; font-size: 22px; line-height: 1.25; }
+.hero p { margin: 0; color: #cbd5e1; font-size: 13.5px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 12.5px; }
+.meta-item strong { display: block; color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+h2 { color: var(--navy-mid); font-size: 17.5px; margin: 24px 0 10px 0; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+h3 { color: var(--blue); font-size: 14.5px; margin: 16px 0 8px 0; }
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout { background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; color: #1e3a8a; }
+.callout.warn { background: var(--amber-soft); border-left-color: var(--amber); color: #78350f; }
+.callout.good { background: var(--teal-soft); border-left-color: var(--teal); color: #134e4a; }
+.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 12px 0 16px 0; }
+.cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px 0; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card h4 { margin: 0 0 6px 0; color: var(--navy); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px 0; font-size: 13px; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; border: 1px solid var(--navy-mid); }
+td { padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; color: var(--slate-700); }
+tbody tr:nth-child(even) { background: #f8fafc; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 11.8px; background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; }
+.diagram-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0 18px 0; text-align: center; }
+.diagram-box svg { width: 100%; max-width: 960px; height: auto; display: block; margin: 0 auto; }
+.diagram-caption { margin-top: 8px; font-size: 12px; color: var(--slate-500); font-style: italic; }
+.engine-card { border: 1.5px solid var(--navy-mid); border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: #fff; }
+.engine-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 10px; }
+.engine-head h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+.footer-note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: var(--slate-500); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+@media print { body { background: #fff; padding: 0; } .page { box-shadow: none; border: none; padding: 10px; } }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S2 · SYSTEM ARCHITECTURE DESIGN (GATE 2) · S2.1</span>
+        <span class="stage-pill">TEAM 5A-T04 (TEAM 04) · CAMPUSCONNECT</span>
+      </div>
+      <h1>S2.1: Architecture Diagram</h1>
+      <p>End-to-end 4-engine, 7-process multi-processing topology separating HTTP serving, background indexing, BM25F ranking, ACID SQLite truth, and external YouTube I/O.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Miss Manasi Shahapurkar (Manasi S)</div>
+        <div class="meta-item"><strong>Four Engines</strong>E1 DocMind (Vikas) · E2 DataVault (Laviza) · E3 ProcessCore (Namrata) · E4 WebVerse (Aryan)</div>
+        <div class="meta-item"><strong>Repository</strong>https://github.com/Aryan-Patil01/campusconnect.git</div>
+      </div>
+    </header>
+    
+<h2>1. High-Level Multi-Process &amp; Four-Engine Architecture</h2>
+<div class="callout good">
+  <strong>Architectural Goal:</strong> Heavy CPU work (PDF/DOCX/PPTX parsing and binary indexing) and unreliable external HTTP calls (YouTube API) never execute inside the HTTP request thread or share a single mutable index pointer.
+</div>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 940 470" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrS21" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#1e3a5f"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="940" height="470" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="470" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2942">CampusConnect System Architecture — Four Engines &amp; Seven OS Processes (P0–P6)</text>
+
+    <!-- Client -->
+    <rect x="24" y="64" width="145" height="90" rx="8" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6"/>
+    <text x="96" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2942">Browser / Swagger</text>
+    <text x="96" y="112" text-anchor="middle" font-size="10" fill="#475569">16 SSR Pages + /docs</text>
+    <text x="96" y="128" text-anchor="middle" font-size="10" fill="#475569">Parallel /api/search &amp; /api/web</text>
+
+    <!-- E4 WebVerse -->
+    <rect x="220" y="48" width="430" height="122" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="435" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#115e59">E4 · WebVerse (Web Technology — Aryan Sunil Patil)</text>
+    <rect x="236" y="80" width="188" height="76" rx="7" fill="#ffffff" stroke="#0f766e"/>
+    <text x="330" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">P1 · FastAPI + Uvicorn</text>
+    <text x="330" y="120" text-anchor="middle" font-size="9.5" fill="#475569">Port :8000 | 6 Routers</text>
+    <text x="330" y="135" text-anchor="middle" font-size="9.5" fill="#475569">bcrypt + Signed Cookies</text>
+
+    <rect x="446" y="80" width="188" height="76" rx="7" fill="#ffffff" stroke="#0f766e"/>
+    <text x="540" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">P6 · External YouTube</text>
+    <text x="540" y="120" text-anchor="middle" font-size="9.5" fill="#475569">IPC :6102 | 2s Timeout</text>
+    <text x="540" y="135" text-anchor="middle" font-size="9.5" fill="#475569">3-Strike Breaker + 24h Cache</text>
+
+    <!-- E2 DataVault -->
+    <rect x="700" y="48" width="216" height="150" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+    <text x="808" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">E2 · DataVault (DBMS)</text>
+    <text x="808" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">Laviza Maniyar</text>
+    <text x="808" y="110" text-anchor="middle" font-size="10" fill="#334155">SQLite 3 WAL (data/campus.db)</text>
+    <text x="808" y="128" text-anchor="middle" font-size="9.5" fill="#475569">14 Normalized 3NF Tables</text>
+    <text x="808" y="145" text-anchor="middle" font-size="9.5" fill="#475569">BEGIN IMMEDIATE Locks</text>
+    <text x="808" y="162" text-anchor="middle" font-size="9.5" fill="#475569">index_jobs Ledger + SHA-256</text>
+    <text x="808" y="179" text-anchor="middle" font-size="9.5" fill="#475569">display.py Live Hydration</text>
+
+    <!-- E3 ProcessCore -->
+    <rect x="24" y="218" width="430" height="232" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <text x="239" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">E3 · ProcessCore (Operating Systems — Namrata Suryavanshi)</text>
+    <rect x="40" y="252" width="188" height="82" rx="7" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="134" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">P0 · Supervisor</text>
+    <text x="134" y="292" text-anchor="middle" font-size="9.5" fill="#475569">1s Heartbeat Watchdog</text>
+    <text x="134" y="308" text-anchor="middle" font-size="9.5" fill="#475569">5s Stale Kill + Backoff (5/60s)</text>
+    <text x="134" y="324" text-anchor="middle" font-size="9.5" fill="#475569">500ms Job Dispatcher</text>
+
+    <rect x="248" y="252" width="190" height="82" rx="7" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="343" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">P4 · Search Service</text>
+    <text x="343" y="292" text-anchor="middle" font-size="9.5" fill="#475569">IPC :6100 | RefCount Snapshot</text>
+    <text x="343" y="308" text-anchor="middle" font-size="9.5" fill="#475569">Newest-Segment-Wins</text>
+    <text x="343" y="324" text-anchor="middle" font-size="9.5" fill="#475569">Facet Filter + Pre-Filter df</text>
+
+    <rect x="40" y="352" width="188" height="82" rx="7" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="134" y="374" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">P2 · Doc Workers (x2)</text>
+    <text x="134" y="392" text-anchor="middle" font-size="9.5" fill="#475569">Private Duplex Pipes</text>
+    <text x="134" y="408" text-anchor="middle" font-size="9.5" fill="#475569">PDF/DOCX/PPTX Text Extract</text>
+
+    <rect x="248" y="352" width="190" height="82" rx="7" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="343" y="374" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">P3 · Single-Writer Indexer</text>
+    <text x="343" y="392" text-anchor="middle" font-size="9.5" fill="#475569">fsync WAL + Spool Merge</text>
+    <text x="343" y="408" text-anchor="middle" font-size="9.5" fill="#475569">Atomic MANIFEST.json Replace</text>
+
+    <!-- E1 DocMind / RankLogic -->
+    <rect x="484" y="218" width="432" height="232" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+    <text x="700" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">E1 · DocMind / RankLogic (DSA &amp; IR — Vikas Betageri)</text>
+
+    <rect x="500" y="252" width="194" height="82" rx="7" fill="#ffffff" stroke="#6d28d9"/>
+    <text x="597" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">P5 · BM25F Ranker (:6101)</text>
+    <text x="597" y="292" text-anchor="middle" font-size="9.5" fill="#475569">3*Title + 2*Tags + 1*Body</text>
+    <text x="597" y="308" text-anchor="middle" font-size="9.5" fill="#475569">K1=1.2, B=0.75, 0.5x Closed</text>
+
+    <rect x="708" y="252" width="192" height="82" rx="7" fill="#ffffff" stroke="#6d28d9"/>
+    <text x="804" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">7-Step Tokenizer</text>
+    <text x="804" y="292" text-anchor="middle" font-size="9.5" fill="#475569">NFKC + esp-32->esp32</text>
+    <text x="804" y="308" text-anchor="middle" font-size="9.5" fill="#475569">Digit-Guard (cs301 intact)</text>
+
+    <rect x="500" y="352" width="400" height="82" rx="7" fill="#ffffff" stroke="#6d28d9"/>
+    <text x="700" y="374" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">Custom On-Disk Binary Inverted Index (data/index/)</text>
+    <text x="700" y="393" text-anchor="middle" font-size="9.8" fill="#475569">terms.jsonl (sorted dict)  |  postings.bin (&lt;IHHH&gt; 10-byte records)  |  docs.jsonl + tombstones</text>
+    <text x="700" y="410" text-anchor="middle" font-size="9.5" fill="#475569">segment.meta.json (SHA-256)  |  wal.log (crash replay)  |  MANIFEST.json (atomic pointer)</text>
+
+    <!-- Arrows -->
+    <line x1="169" y1="112" x2="236" y2="112" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrS21)"/>
+    <line x1="424" y1="118" x2="446" y2="118" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arrS21)"/>
+    <line x1="650" y1="118" x2="700" y2="118" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrS21)"/>
+    <line x1="330" y1="156" x2="330" y2="252" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrS21)"/>
+    <line x1="438" y1="292" x2="500" y2="292" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrS21)"/>
+    <line x1="134" y1="334" x2="134" y2="352" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrS21)"/>
+    <line x1="228" y1="393" x2="248" y2="393" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrS21)"/>
+    <line x1="438" y1="393" x2="500" y2="393" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrS21)"/>
+    <line x1="694" y1="352" x2="438" y2="318" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrS21)"/>
+  </svg>
+  <div class="diagram-caption">Figure 1 — CampusConnect 4-Engine and 7-Process Architecture showing isolation across P0–P6 and DataVault.</div>
+</div>
+
+<h2>2. Structural Layering Summary</h2>
+<div class="cards-2">
+  <div class="card">
+    <h4>Write Path (Upload → Index)</h4>
+    <p>Student uploads via <code>P1 WebVerse</code> (20 MB limit + magic-byte check) → <code>E2 DataVault</code> commits row + SHA-256 + <code>index_jobs</code> → <code>P0</code> dispatches via private pipe to <code>P2</code> worker → <code>E1 DocMind</code> extracts/tokenizes to spool JSON → <code>P3 Single Indexer</code> appends WAL, flushes binary segment, swaps <code>MANIFEST.json</code> atomically, and notifies <code>P4</code> reload.</p>
+  </div>
+  <div class="card">
+    <h4>Read Path (Search → Hydrated UI)</h4>
+    <p>Browser fires concurrent <code>/api/search</code> and <code>/api/web</code> → <code>P1</code> forwards search query over TCP authkey socket (<code>:6100</code>) to <code>P4</code> → <code>P4</code> reads immutable disk snapshot &amp; calls <code>P5 (:6101)</code> for per-category BM25F scoring → <code>P1</code> hydrates live price/status/open slots via <code>datavault/repos/display.py</code> while <code>P6 (:6102)</code> fetches cached or live YouTube tutorials safely.</p>
+  </div>
+</div>
+
+    <footer class="footer-note">
+      <span>CampusConnect (5A-T04 / Team 04) · Stage S2 Architecture Deliverable · S2.1</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>
