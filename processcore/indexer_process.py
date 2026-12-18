@@ -893,7 +893,7 @@ def _commit_empty_merge(state: IndexerState, segs_rel: list[str]) -> None:
 # ---------------------------------------------------------------------------
 
 def _mark_indexed_db(db_path: pathlib.Path, job_ids: list) -> None:
-    """Mark a list of job_ids as 'indexed' in the ledger."""
+    """Mark a list of job_ids as 'indexed' in the ledger and source tables."""
     if not job_ids:
         return
     valid = [j for j in job_ids if j is not None]
@@ -910,6 +910,27 @@ def _mark_indexed_db(db_path: pathlib.Path, job_ids: list) -> None:
             f"WHERE id IN ({placeholders})",
             valid,
         )
+        rows = conn.execute(
+            f"SELECT doc_type, source_id FROM index_jobs WHERE id IN ({placeholders})",
+            valid,
+        ).fetchall()
+        table_map = {
+            "R": "resources",
+            "M": "listings",
+            "P": "team_posts",
+            "E": "events",
+        }
+        for doc_type, source_id in rows:
+            tbl = table_map.get(doc_type)
+            if tbl:
+                try:
+                    conn.execute(
+                        f"UPDATE {tbl} SET index_state='indexed' "
+                        f"WHERE id=? AND index_state != 'metadata_only'",
+                        (source_id,),
+                    )
+                except sqlite3.OperationalError:
+                    pass
         conn.close()
     except Exception as exc:
         log.warning("_mark_indexed_db: could not mark jobs indexed: %s", exc)
@@ -954,21 +975,24 @@ def _send_reload(manifest_version: int) -> None:
     """
     Send {"type":"reload","manifest_version":N} to the Search process (P4).
 
-    This is fire-and-forget: if P4 is not yet listening or has crashed,
-    the error is logged and ignored.  P4 also polls the manifest version
-    every second as a fallback (§11.3).
+    Uses request/reply with a short timeout so the Search service cleans up
+    and logs smoothly; falls back to P4's periodic manifest poll if Search is
+    not reachable.
     """
     try:
         from processcore import ipc
         import config
         authkey = ipc.make_authkey(config.IPC_SECRET)
         conn = ipc.open_client(ipc.SERVER_ADDRESS, authkey, timeout=1.0)
-        ipc.send_message(conn, {
-            "type":             "reload",
-            "manifest_version": manifest_version,
-        })
-        conn.close()
-        log.info("Indexer: reload notification sent to Search (version=%d)", manifest_version)
+        try:
+            ipc.request(
+                conn,
+                {"type": "reload", "manifest_version": manifest_version},
+                timeout=1.5,
+            )
+        finally:
+            conn.close()
+        log.info("Indexer: reload notification acknowledged by Search (version=%d)", manifest_version)
     except Exception as exc:
         log.debug("Indexer: could not send reload (Search may not be up yet): %s", exc)
 
@@ -976,6 +1000,55 @@ def _send_reload(manifest_version: int) -> None:
 # ---------------------------------------------------------------------------
 # Process entry point (module-level for Windows spawn compatibility, §W6)
 # ---------------------------------------------------------------------------
+
+def _control_ipc_loop(cmd_queue, stop_event) -> None:
+    """
+    Listen on ipc.INDEXER_ADDRESS for external control messages (such as
+    {"type": "commit"} from P1 /api/admin/commit) and forward them onto
+    cmd_queue so all IndexerState access stays single-threaded.
+    """
+    import threading
+    from processcore import ipc
+    import config
+
+    try:
+        authkey = ipc.make_authkey(config.IPC_SECRET)
+        listener = ipc.open_listener(ipc.INDEXER_ADDRESS, authkey)
+    except OSError as exc:
+        log.debug("Indexer: control listener unavailable on %s: %s", ipc.INDEXER_ADDRESS, exc)
+        return
+
+    log.info("Indexer control listener ready on %s:%d", *ipc.INDEXER_ADDRESS)
+    try:
+        while not stop_event.is_set():
+            try:
+                conn = listener.accept()
+            except Exception:
+                break
+            try:
+                msg = ipc.recv_message(conn, timeout=2.0)
+                if msg.get("type") == "commit":
+                    done = threading.Event()
+                    box: list[dict] = []
+                    cmd_queue.put((done, box))
+                    done.wait(timeout=5.0)
+                    reply = box[0] if box else {"committed": False, "flushed": False}
+                    ipc.send_message(conn, reply)
+                else:
+                    ipc.send_message(conn, {"error": "unknown_type"})
+            except Exception as exc:
+                log.debug("Indexer control client error: %s", exc)
+            finally:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+    finally:
+        try:
+            listener.close()
+        except Exception:
+            pass
+
 
 def indexer_main(
     hb,
@@ -993,10 +1066,14 @@ def indexer_main(
       1. Beat the heartbeat.
       2. Poll the pipe for up to PIPE_POLL_S seconds.
       3. If a message arrived, call process_incoming().
-      4. Call maybe_flush() (handles age/count thresholds automatically).
+      4. Drain control commands (e.g. force commit from admin UI).
+      5. Call maybe_flush() (handles age/count thresholds automatically).
 
     Exits on pipe EOF (supervisor shutdown) or KeyboardInterrupt.
     """
+    import queue
+    import threading
+
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [INDEXER] %(message)s",
@@ -1016,6 +1093,16 @@ def indexer_main(
     log.info("Indexer: recovery complete; signalling READY")
     hb_mod.beat(hb, slot)
 
+    cmd_queue: queue.Queue = queue.Queue()
+    stop_event = threading.Event()
+    ctrl_thread = threading.Thread(
+        target=_control_ipc_loop,
+        args=(cmd_queue, stop_event),
+        daemon=True,
+        name="indexer-control",
+    )
+    ctrl_thread.start()
+
     try:
         while True:
             hb_mod.beat(hb, slot)
@@ -1033,6 +1120,20 @@ def indexer_main(
             except Exception as exc:
                 log.exception("Indexer: error reading pipe: %s", exc)
 
+            # Process any external force-commit commands from P1 admin
+            while True:
+                try:
+                    done, box = cmd_queue.get_nowait()
+                except queue.Empty:
+                    break
+                flushed = maybe_flush(state, force=True, pipe_parent=pipe_child)
+                box.append({
+                    "committed": True,
+                    "flushed": bool(flushed),
+                    "manifest_version": state.manifest.get("version", 0),
+                })
+                done.set()
+
             # Time/count-based flush
             maybe_flush(state, pipe_parent=pipe_child)
 
@@ -1041,6 +1142,8 @@ def indexer_main(
     except KeyboardInterrupt:
         log.info("Indexer: interrupted, flushing and exiting.")
         maybe_flush(state, force=True, pipe_parent=pipe_child)
+    finally:
+        stop_event.set()
 
 
 # ---------------------------------------------------------------------------

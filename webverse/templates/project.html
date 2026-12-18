@@ -2,341 +2,399 @@
 
 {% block title %}{{ post.title }} — CampusConnect{% endblock %}
 
-{% block nav_extra %}
-<a href="/projects/new" style="color:#3b82d4;font-weight:600">Post a Team</a>
-{% endblock %}
-
 {% block head %}
 <style>
-  /* ── Breadcrumb ── */
-  .breadcrumb { font-size:.82rem; color:#57606a; margin-bottom:1.25rem; }
-  .breadcrumb a { color:#3b82d4; text-decoration:none; }
-  .breadcrumb a:hover { text-decoration:underline; }
-
-  /* ── Main card ── */
-  .post-card {
-    background:#fff; border:1px solid #e5e7eb;
-    border-radius:6px; padding:1.5rem 1.75rem;
+  .post-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--cc-text);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.55rem;
   }
-  .post-title { font-size:1.2rem; font-weight:700; margin-bottom:.4rem; color:#1f2328; }
 
-  /* ── Badges ── */
   .badge {
-    display:inline-block; font-size:.72rem; font-weight:700;
-    padding:.12rem .5rem; border-radius:999px; letter-spacing:.03em;
-    text-transform:uppercase; margin-left:.4rem; vertical-align:middle;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.16rem 0.6rem;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
-  .badge-open     { background:#dcfce7; color:#166534; border:1px solid #86efac; }
-  .badge-closed   { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
-  .badge-project  { background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; }
-  .badge-hackathon{ background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+  .badge-open      { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+  .badge-closed    { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+  .badge-project   { background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; }
+  .badge-hackathon { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
 
-  /* ── Meta grid ── */
-  .meta-grid {
-    display:grid; grid-template-columns:auto 1fr;
-    column-gap:1.2rem; row-gap:.35rem;
-    font-size:.88rem; margin-bottom:.9rem;
+  .meta-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--cc-surface-inset);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    margin: 1rem 0;
   }
-  .meta-grid .key { font-weight:600; color:#57606a; white-space:nowrap; }
-  .meta-grid .val { color:#1f2328; }
+  .spec-key { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--cc-text-muted); }
+  .spec-val { font-size: 0.88rem; font-weight: 600; color: var(--cc-text); }
 
-  /* ── Description ── */
-  .desc-section {
-    margin:1rem 0; font-size:.9rem; color:#1f2328; line-height:1.65;
-    border-top:1px solid #e5e7eb; padding-top:.9rem;
-  }
-  .desc-label {
-    font-size:.8rem; font-weight:600; color:#57606a;
-    text-transform:uppercase; letter-spacing:.04em; margin-bottom:.4rem;
+  /* ── Visual Role Cards ── */
+  .role-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
   }
 
-  /* ── Roles table ── */
-  .roles-section { margin:1rem 0; border-top:1px solid #e5e7eb; padding-top:.9rem; }
-  .roles-table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  .roles-table th {
-    text-align:left; font-size:.78rem; font-weight:600; color:#57606a;
-    text-transform:uppercase; letter-spacing:.04em;
-    border-bottom:1px solid #e5e7eb; padding:.3rem .5rem;
+  .role-item-card {
+    background: var(--cc-surface-inset);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    padding: 1rem 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
   }
-  .roles-table td { padding:.45rem .5rem; border-bottom:1px solid #f3f4f6; color:#1f2328; }
-  .roles-table tr:last-child td { border-bottom:none; }
-  .slot-full { color:#991b1b; font-weight:700; }
-  .slot-open { color:#166534; font-weight:700; }
 
-  /* ── Actions bar ── */
-  .actions {
-    display:flex; flex-wrap:wrap; gap:.5rem;
-    margin-top:1.2rem; border-top:1px solid #e5e7eb; padding-top:1rem;
+  .role-item-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--cc-text);
+    margin-bottom: 0.35rem;
   }
-  .btn {
-    padding:.45rem 1rem; border-radius:4px; font-size:.88rem; font-weight:600;
-    cursor:pointer; border:1px solid #e5e7eb; background:#f7f8fa; color:#1f2328;
-    transition:background .12s,border-color .12s; text-decoration:none;
-    display:inline-block;
+
+  .role-progress-wrap {
+    width: 150px;
   }
-  .btn:hover { background:#e5e7eb; }
-  .btn-primary { background:#3b82d4; color:#fff; border-color:#3b82d4; }
-  .btn-primary:hover { background:#2563b0; border-color:#2563b0; }
-  .btn-success { background:#dcfce7; color:#166534; border-color:#86efac; }
-  .btn-success:hover { background:#bbf7d0; }
-  .btn-danger { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
-  .btn-danger:hover { background:#fecaca; }
-  .btn:disabled { opacity:.5; cursor:not-allowed; }
 
-  .action-msg { font-size:.82rem; color:#57606a; margin-top:.5rem; min-height:1.2em; }
-  .action-msg.error   { color:#991b1b; }
-  .action-msg.success { color:#166534; }
+  .role-progress-track {
+    height: 7px;
+    background: var(--cc-border);
+    border-radius: var(--cc-radius-full);
+    overflow: hidden;
+    margin-top: 0.3rem;
+  }
 
-  /* ── Request-to-join form (shown for non-owner logged-in users) ── */
+  .role-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #059669, #10b981);
+    border-radius: var(--cc-radius-full);
+  }
+
+  .role-progress-fill.full { background: #dc2626; }
+
+  /* ── Join Form & Requests Panel ── */
   #join-form {
-    margin-top:1rem; background:#f0f9ff;
-    border:1px solid #bae6fd; border-radius:6px; padding:1rem 1.25rem;
-    display:none;
+    display: none;
+    margin-top: 1rem;
+    background: var(--cc-res-bg);
+    border: 1px solid var(--cc-res-border);
+    border-radius: var(--cc-radius-sm);
+    padding: 1rem;
   }
-  #join-form h3 { font-size:.95rem; font-weight:700; margin-bottom:.75rem; color:#0c4a6e; }
-  #join-form select,
-  #join-form textarea {
-    width:100%; padding:.45rem .7rem;
-    border:1px solid #e5e7eb; border-radius:4px;
-    font-size:.88rem; font-family:inherit; color:#1f2328; background:#fff;
-    margin-bottom:.6rem;
-  }
-  #join-form select:focus,
-  #join-form textarea:focus { outline:none; border-color:#3b82d4; }
-  #join-form textarea { resize:vertical; min-height:60px; }
 
-  /* ── Owner requests panel ── */
   .requests-panel {
-    margin-top:1.25rem; border-top:2px solid #fde68a;
-    padding-top:.9rem; display:none;
+    display: none;
+    margin-top: 1.5rem;
   }
-  .requests-panel .panel-heading {
-    font-size:.9rem; font-weight:700; color:#92400e; margin-bottom:.75rem;
-  }
+
   .request-card {
-    background:#fffbeb; border:1px solid #fde047;
-    border-radius:6px; padding:.75rem 1rem; margin-bottom:.6rem;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-left: 4px solid var(--cc-mkt-color);
+    border-radius: var(--cc-radius-sm);
+    padding: 1rem 1.15rem;
+    margin-bottom: 0.75rem;
+    box-shadow: var(--cc-shadow-xs);
   }
-  .request-card .req-meta { font-size:.82rem; color:#57606a; margin-bottom:.35rem; }
-  .request-card .req-note { font-size:.88rem; font-style:italic; color:#1f2328; margin-bottom:.5rem; }
-  .request-card .req-actions { display:flex; gap:.5rem; }
+
   .req-status {
-    display:inline-block; font-size:.72rem; font-weight:700;
-    padding:.1rem .45rem; border-radius:999px;
-    text-transform:uppercase; letter-spacing:.02em;
+    display: inline-block;
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    text-transform: uppercase;
   }
   .req-status-pending  { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
   .req-status-accepted { background:#dcfce7; color:#166534; border:1px solid #86efac; }
   .req-status-rejected { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+
+  .action-msg { font-size: 0.82rem; color: var(--cc-text-muted); margin-top: 0.5rem; min-height: 1.2em; }
+  .action-msg.error   { color: var(--cc-danger-text); }
+  .action-msg.success { color: var(--cc-success-text); }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="breadcrumb">
-  <a href="/search">Search</a> &rsaquo; Projects &amp; Teams &rsaquo; Team post
+<div class="cc-breadcrumb">
+  <a href="/">Home</a> <span>›</span>
+  <a href="/search?category=projects">Projects &amp; Teams</a> <span>›</span>
+  <span>Team Post</span>
 </div>
 
-<div class="post-card">
+<div class="cc-split-layout">
+  <!-- Main Project Showcase -->
+  <div>
+    <div class="cc-card cc-card-pad">
+      <h1 class="post-title">{{ post.title }}</h1>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;">
+        <span class="badge badge-{{ post.status }}">{{ post.status }}</span>
+        <span class="badge badge-{{ post.post_type }}">{{ post.post_type }}</span>
+      </div>
 
-  <div class="post-title">
-    {{ post.title }}
-    <span class="badge badge-{{ post.status }}">{{ post.status }}</span>
-    <span class="badge badge-{{ post.post_type }}">{{ post.post_type }}</span>
-  </div>
+      <div class="meta-specs">
+        {% if college_label %}
+        <div>
+          <div class="spec-key">Campus</div>
+          <div class="spec-val">{{ college_label }}</div>
+        </div>
+        {% endif %}
+        {% if post.team_size %}
+        <div>
+          <div class="spec-key">Target Team Size</div>
+          <div class="spec-val">{{ post.team_size }} Members</div>
+        </div>
+        {% endif %}
+        <div>
+          <div class="spec-key">Apply By</div>
+          <div class="spec-val">{{ post.join_by or "Rolling / Open" }}</div>
+        </div>
+        <div>
+          <div class="spec-key">Posted On</div>
+          <div class="spec-val">{{ post.created_at[:10] if post.created_at else "—" }}</div>
+        </div>
+      </div>
 
-  <div class="meta-grid">
-    {% if post.team_size %}
-    <span class="key">Team size</span>
-    <span class="val">{{ post.team_size }} members</span>
-    {% endif %}
+      {% if post.description %}
+      <div style="border-top:1px solid var(--cc-border);padding-top:1rem;margin-top:0.5rem;">
+        <div class="spec-key" style="margin-bottom:0.4rem;">About This Project</div>
+        <p style="font-size:0.93rem;color:var(--cc-text-secondary);line-height:1.68;">{{ post.description }}</p>
+      </div>
+      {% endif %}
 
-    {% if post.tags %}
-    <span class="key">Skills / tags</span>
-    <span class="val">{{ post.tags }}</span>
-    {% endif %}
-
-    {% if post.join_by %}
-    <span class="key">Apply by</span>
-    <span class="val">{{ post.join_by }}</span>
-    {% endif %}
-
-    <span class="key">Posted</span>
-    <span class="val">{{ post.created_at }}</span>
-  </div>
-
-  {% if post.description %}
-  <div class="desc-section">
-    <div class="desc-label">About this project</div>
-    {{ post.description }}
-  </div>
-  {% endif %}
-
-  {# §8.1 roles_needed — one row per team_roles row #}
-  {% if post.roles %}
-  <div class="roles-section">
-    <div class="desc-label">Roles being recruited</div>
-    <table class="roles-table">
-      <thead>
-        <tr>
-          <th>Role</th>
-          <th>Skills wanted</th>
-          <th>Slots</th>
-          <th>Filled</th>
-          <th>Open</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for role in post.roles %}
-        <tr>
-          <td>{{ role.role_name }}</td>
-          <td>{{ role.skills or "—" }}</td>
-          <td>{{ role.slots }}</td>
-          <td>{{ role.filled }}</td>
-          <td>
-            {% set free = role.slots - role.filled %}
-            {% if free > 0 %}
-            <span class="slot-open">{{ free }} open</span>
-            {% else %}
-            <span class="slot-full">Full</span>
+      {% if post.tags %}
+      <div style="border-top:1px solid var(--cc-border);padding-top:1rem;margin-top:1rem;">
+        <div class="spec-key" style="margin-bottom:0.45rem;">Tech Stack &amp; Skills</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          {% for t in post.tags.split(',') %}
+            {% if t.strip() %}
+            <a class="cc-tag" href="/search?q={{ t.strip() | urlencode }}">#{{ t.strip() }}</a>
             {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% endif %}
-
-  <!-- ── Action bar (§8.2 join flow) ── -->
-  <div class="actions" id="action-bar">
-    {# §8.2: Only show "Request to Join" if post is open #}
-    {% if post.status == "open" %}
-    <button class="btn btn-primary" id="btn-join" onclick="openJoinForm()">
-      ✋ Request to Join
-    </button>
-    {% endif %}
-  </div>
-  <div class="action-msg" id="action-msg"></div>
-
-</div>{# /.post-card #}
-
-
-{# ── Request-to-Join form — shown after clicking the button ── #}
-{# §8.2: submit JSON to POST /api/projects/{id}/requests #}
-<div id="join-form">
-  <h3>Request to Join</h3>
-  <div style="margin-bottom:.5rem;font-size:.88rem;">
-    <label for="f-role" style="font-weight:600;font-size:.85rem;display:block;margin-bottom:.25rem;">
-      Which role?
-    </label>
-    <select id="f-role">
-      {% for role in post.roles %}
-      {% set free = role.slots - role.filled %}
-      <option value="{{ role.id }}" {% if free == 0 %}disabled{% endif %}>
-        {{ role.role_name }} ({{ free }} slot{{ "s" if free != 1 else "" }} open)
-      </option>
-      {% endfor %}
-    </select>
-  </div>
-  <div style="margin-bottom:.5rem;font-size:.88rem;">
-    <label for="f-note" style="font-weight:600;font-size:.85rem;display:block;margin-bottom:.25rem;">
-      Note to owner (optional, max 300 chars)
-    </label>
-    <textarea id="f-note" maxlength="300"
-              placeholder="e.g. I have 2 years of OpenCV experience…"></textarea>
-  </div>
-  <div style="display:flex;gap:.5rem;">
-    <button class="btn btn-primary" id="join-submit-btn" onclick="doJoin()">
-      Send Request
-    </button>
-    <button class="btn" onclick="closeJoinForm()">Cancel</button>
-  </div>
-  <div class="action-msg" id="join-msg"></div>
-</div>
-
-
-{# ── Owner panel: pending join requests (§8.2, §17.4a) ── #}
-{# Visibility is controlled by JS after detecting owner_id == session user #}
-<div class="requests-panel" id="requests-panel">
-  <div class="panel-heading">
-    📋 Join Requests
-    (<span id="req-count">{{ join_requests | length }}</span>)
-  </div>
-
-  {% if join_requests %}
-    {% for jr in join_requests %}
-    <div class="request-card" id="jr-{{ jr.id }}">
-      <div class="req-meta">
-        Request #{{ jr.id }}
-        · Role: <strong>
-          {% for role in post.roles %}
-          {% if role.id == jr.role_id %}{{ role.role_name }}{% endif %}
           {% endfor %}
-        </strong>
-        · <span class="req-status req-status-{{ jr.status }}">{{ jr.status }}</span>
-        · {{ jr.created_at }}
-      </div>
-      {% if jr.note %}
-      <div class="req-note">"{{ jr.note }}"</div>
-      {% endif %}
-      {# Show Accept/Reject only for pending requests #}
-      {% if jr.status == "pending" %}
-      <div class="req-actions">
-        <button class="btn btn-success"
-                onclick="decide({{ jr.id }}, 'accept')">✓ Accept</button>
-        <button class="btn btn-danger"
-                onclick="decide({{ jr.id }}, 'reject')">✗ Reject</button>
+        </div>
       </div>
       {% endif %}
-      <div class="action-msg" id="jr-msg-{{ jr.id }}"></div>
+
+      {% if post.roles %}
+      <div style="border-top:1px solid var(--cc-border);padding-top:1.1rem;margin-top:1.1rem;">
+        <div class="spec-key">Open &amp; Filled Roles</div>
+        <div class="role-cards">
+          {% for role in post.roles %}
+          {% set free = role.slots - role.filled %}
+          {% set pct = ((role.filled / role.slots) * 100) | int if role.slots > 0 else 100 %}
+          <div class="role-item-card">
+            <div style="flex:1;min-width:200px;">
+              <div class="role-item-title">{{ role.role_name }}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+                {% if role.skills %}
+                  {% for sk in role.skills.split(',') %}
+                    {% if sk.strip() %}<span class="cc-tag">{{ sk.strip() }}</span>{% endif %}
+                  {% endfor %}
+                {% else %}
+                  <span style="font-size:0.8rem;color:var(--cc-text-muted);">Open to any relevant skills</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="role-progress-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
+                <span class="cc-mono" style="color:var(--cc-text);">{{ role.filled }} / {{ role.slots }} filled</span>
+                {% if free > 0 %}
+                <span style="color:var(--cc-success-text);">{{ free }} open</span>
+                {% else %}
+                <span style="color:var(--cc-danger-text);">Full</span>
+                {% endif %}
+              </div>
+              <div class="role-progress-track">
+                <div class="role-progress-fill {% if free == 0 %}full{% endif %}" style="width:{{ pct }}%;"></div>
+              </div>
+            </div>
+
+            {% if post.status == "open" and free > 0 %}
+            <button type="button" class="cc-btn cc-btn-sm cc-btn-primary role-apply-btn"
+                    onclick="applyForRole({{ role.id }})">
+              Apply →
+            </button>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
     </div>
-    {% endfor %}
-  {% else %}
-    <p style="font-size:.88rem;color:#57606a;">No join requests yet.</p>
-  {% endif %}
+
+    <!-- Owner Panel: Join Requests -->
+    <div class="requests-panel cc-card cc-card-pad" id="requests-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+        <h2 style="font-size:1.05rem;font-weight:800;color:var(--cc-text);">
+          Incoming Join Requests (<span id="req-count">{{ join_requests | length }}</span>)
+        </h2>
+        <span class="cc-badge cc-badge-amber">Team Lead Controls</span>
+      </div>
+
+      {% if join_requests %}
+        {% for jr in join_requests %}
+        <div class="request-card" id="jr-{{ jr.id }}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+            <div>
+              <strong style="color:var(--cc-text);">{{ jr.requester_name if jr.requester_name is defined else ("Request #" ~ jr.id) }}</strong>
+              {% if jr.requester_email %}
+              <span style="font-size:0.8rem;color:var(--cc-text-muted);margin-left:0.3rem;">({{ jr.requester_email }})</span>
+              {% endif %}
+              <div style="font-size:0.8rem;color:var(--cc-text-muted);margin-top:0.15rem;">
+                Role: <strong style="color:var(--cc-text);">
+                  {% for role in post.roles %}
+                    {% if role.id == jr.role_id %}{{ role.role_name }}{% endif %}
+                  {% endfor %}
+                </strong>
+                · {{ jr.created_at[:16] if jr.created_at else "" }}
+              </div>
+            </div>
+            <span class="req-status req-status-{{ jr.status }}">{{ jr.status }}</span>
+          </div>
+
+          {% if jr.note %}
+          <div style="font-size:0.87rem;color:var(--cc-text-secondary);background:var(--cc-surface-inset);padding:0.5rem 0.75rem;border-radius:6px;margin:0.45rem 0;">
+            "{{ jr.note }}"
+          </div>
+          {% endif %}
+
+          {% if jr.status == "pending" %}
+          <div class="req-actions" style="display:flex;gap:0.5rem;margin-top:0.55rem;">
+            <button class="cc-btn cc-btn-sm cc-btn-success" onclick="decide({{ jr.id }}, 'accept')">✓ Accept</button>
+            <button class="cc-btn cc-btn-sm cc-btn-danger" onclick="decide({{ jr.id }}, 'reject')">✗ Reject</button>
+          </div>
+          {% endif %}
+          <div class="action-msg" id="jr-msg-{{ jr.id }}"></div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="padding:1.25rem;text-align:center;color:var(--cc-text-muted);font-size:0.88rem;background:var(--cc-surface-inset);border-radius:8px;">
+          No join requests received yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Sticky Join / Team Lead Sidebar -->
+  <aside class="cc-sticky-side">
+    <div class="cc-card cc-card-pad">
+      <div style="display:flex;align-items:center;gap:0.75rem;padding-bottom:0.9rem;border-bottom:1px solid var(--cc-border);margin-bottom:0.9rem;">
+        {% set oname = owner_name if owner_name is defined else "Team Lead" %}
+        <span class="cc-avatar">{{ oname[:1] | upper }}</span>
+        <div>
+          <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--cc-text-muted);">Team Lead</div>
+          <div style="font-weight:700;font-size:0.92rem;color:var(--cc-text);">{{ oname }}</div>
+        </div>
+      </div>
+
+      {% set total_slots = post.roles | sum(attribute='slots') %}
+      {% set total_filled = post.roles | sum(attribute='filled') %}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;font-size:0.86rem;">
+        <span style="color:var(--cc-text-muted);font-weight:600;">Positions Filled</span>
+        <span class="cc-mono" style="font-weight:800;color:var(--cc-text);">{{ total_filled }} / {{ total_slots }}</span>
+      </div>
+
+      <div id="action-bar">
+        {% if post.status == "open" %}
+        <button class="cc-btn cc-btn-primary cc-btn-lg cc-btn-block" id="btn-join" onclick="openJoinForm()">
+          ✋ Request to Join
+        </button>
+        {% else %}
+        <div class="cc-flash info" style="margin-bottom:0;">This team is currently closed to new applications.</div>
+        {% endif %}
+      </div>
+      <div class="action-msg" id="action-msg"></div>
+
+      <!-- Request-to-Join form -->
+      <div id="join-form">
+        <h3 style="font-size:0.95rem;font-weight:700;color:var(--cc-text);margin-bottom:0.75rem;">Submit Join Application</h3>
+        <div class="cc-field" style="margin-bottom:0.75rem;">
+          <label class="cc-label" for="f-role">Target Role</label>
+          <select class="cc-select" id="f-role">
+            {% for role in post.roles %}
+            {% set free = role.slots - role.filled %}
+            <option value="{{ role.id }}" {% if free == 0 %}disabled{% endif %}>
+              {{ role.role_name }} ({{ free }} slot{{ "s" if free != 1 else "" }} open)
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="cc-field" style="margin-bottom:0.75rem;">
+          <label class="cc-label" for="f-note">Pitch / Experience (optional)</label>
+          <textarea class="cc-textarea" id="f-note" maxlength="300" style="min-height:72px;"
+                    placeholder="e.g. Built OpenCV attendance systems + ESP32 firmware…"></textarea>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="cc-btn cc-btn-primary cc-btn-sm" id="join-submit-btn" onclick="doJoin()">Send Request</button>
+          <button class="cc-btn cc-btn-sm" onclick="closeJoinForm()">Cancel</button>
+        </div>
+        <div class="action-msg" id="join-msg"></div>
+      </div>
+    </div>
+  </aside>
 </div>
+{% endblock %}
 
-
+{% block scripts %}
 <script>
-  var POST_ID   = {{ post.id }};
-  var OWNER_ID  = {{ owner_id }};
-  var POST_STATUS = "{{ post.status }}";
+  var POST_ID         = {{ post.id }};
+  var OWNER_ID        = {{ owner_id }};
+  var POST_STATUS     = "{{ post.status }}";
+  var CURRENT_USER_ID = {{ current_user_id | tojson }};
 
-  // ── Detect session user to reveal correct UI ──────────────────────────────
-  // We probe the join endpoint with an empty body; the response code tells us:
-  //   409 self_request  → current user is the owner → show requests panel
-  //   401 not_authenticated → guest → swap button text
-  //   Other → normal logged-in non-owner
-  function checkRole() {
-    if (POST_STATUS !== "open") return;
-    fetch("/api/projects/" + POST_ID + "/requests", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ role_id: 0, note: null }),
-    })
-      .then(function(r) {
-        return r.json().then(function(b) { return { s: r.status, b: b }; });
-      })
-      .then(function(res) {
-        if (res.s === 409 && res.b.detail && res.b.detail.code === "self_request") {
-          /* Current user is the owner — show requests panel, hide join button */
-          document.getElementById("requests-panel").style.display = "";
-          var btn = document.getElementById("btn-join");
-          if (btn) btn.style.display = "none";
-        } else if (res.s === 401) {
-          /* Guest — change button label */
-          var btn = document.getElementById("btn-join");
-          if (btn) { btn.textContent = "Login to request to join"; }
-        }
-        /* Any other status: logged-in non-owner; leave button as-is */
-      })
-      .catch(function() {});
+  function initProjectRoleUi() {
+    var btn = document.getElementById("btn-join");
+    if (CURRENT_USER_ID !== null && CURRENT_USER_ID === OWNER_ID) {
+      document.getElementById("requests-panel").style.display = "block";
+      if (btn) btn.style.display = "none";
+      var roleBtns = document.querySelectorAll(".role-apply-btn");
+      for (var i = 0; i < roleBtns.length; i++) roleBtns[i].style.display = "none";
+      return;
+    }
+    if (POST_STATUS === "open" && CURRENT_USER_ID === null && btn) {
+      btn.textContent = "Login to request to join";
+    }
   }
-  checkRole();
+  initProjectRoleUi();
 
-  // ── Join form helpers ─────────────────────────────────────────────────────
-  function openJoinForm()  { document.getElementById("join-form").style.display = ""; }
-  function closeJoinForm() { document.getElementById("join-form").style.display = "none"; }
+  function openJoinForm() {
+    if (CURRENT_USER_ID === null) {
+      window.location.href = "/login";
+      return;
+    }
+    document.getElementById("join-form").style.display = "block";
+  }
+
+  function applyForRole(roleId) {
+    if (CURRENT_USER_ID === null) {
+      window.location.href = "/login";
+      return;
+    }
+    var sel = document.getElementById("f-role");
+    if (sel) sel.value = String(roleId);
+    openJoinForm();
+  }
+
+  function closeJoinForm() {
+    document.getElementById("join-form").style.display = "none";
+  }
 
   function setMsg(id, text, cls) {
     var el = document.getElementById(id);
@@ -345,7 +403,6 @@
     el.className   = "action-msg" + (cls ? " " + cls : "");
   }
 
-  // ── §8.2 POST /api/projects/{id}/requests ────────────────────────────────
   function doJoin() {
     var roleId = parseInt(document.getElementById("f-role").value, 10);
     var note   = document.getElementById("f-note").value.trim() || null;
@@ -364,8 +421,12 @@
           setMsg("join-msg", "Request sent! The team owner will review it.", "success");
           btn.style.display = "none";
           closeJoinForm();
-          document.getElementById("btn-join") &&
-            (document.getElementById("btn-join").textContent = "✓ Request sent");
+          var jbtn = document.getElementById("btn-join");
+          if (jbtn) {
+            jbtn.textContent = "✓ Request Sent";
+            jbtn.disabled = true;
+          }
+          setMsg("action-msg", "Application submitted successfully.", "success");
         } else if (res.s === 401) {
           setMsg("join-msg", "You must be logged in.", "error");
           setTimeout(function() { window.location.href = "/login"; }, 1200);
@@ -382,7 +443,6 @@
       });
   }
 
-  // ── §8.2 PATCH /api/requests/{id} — owner accepts / rejects ─────────────
   function decide(reqId, action) {
     var msgId = "jr-msg-" + reqId;
     setMsg(msgId, action === "accept" ? "Accepting…" : "Rejecting…");
@@ -397,7 +457,6 @@
         if (res.s === 200) {
           var card = document.getElementById("jr-" + reqId);
           if (card) {
-            /* Replace action buttons with outcome label */
             var actDiv = card.querySelector(".req-actions");
             if (actDiv) actDiv.remove();
             var badge = card.querySelector(".req-status");

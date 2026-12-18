@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S1.1 — Functional Requirements | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17.5px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+h4 {
+  color: var(--navy);
+  font-size: 13.5px;
+  margin: 12px 0 6px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.cards-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 6px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+.kpi-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 2px 0 4px 0;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 8px 0 16px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px 0;
+  font-size: 12.8px;
+}
+.table-wrap table {
+  margin: 0;
+}
+table.matrix {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 10.6px;
+}
+table.matrix th,
+table.matrix td {
+  padding: 5.5px 6px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+table.matrix code {
+  font-size: 10px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 8px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 7.5px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.b-mand { background: #dbeafe; color: #1e40af; }
+.b-chal { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11.8px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.engine-card {
+  border: 1.5px solid var(--navy-mid);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin: 18px 0;
+  background: #ffffff;
+}
+.engine-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 12px;
+}
+.engine-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--navy);
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S1 · FUNCTIONAL REQUIREMENTS ENGINEERING · S1.1</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S1.1: Functional Requirements</h1>
+      <p>Unified campus search, BM25F ranking, custom binary index, WAL recovery, uploads, marketplace, team slot locking, and multi-process orchestration.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+        <div class="meta-item"><strong>Team Engines</strong>E1 Vikas B · E2 Laviza M · E3 Namrata S · E4 Aryan P</div>
+        <div class="meta-item"><strong>Verification Suite</strong>411 Passing Automated Pytest Checks</div>
+      </div>
+    </header>
+    
+<div class="cards-4">
+  <div class="card"><h4>Total Requirements</h4><div class="kpi-val">15 FRs</div><p>Complete system specification (<code>FR-01</code> to <code>FR-15</code>)</p></div>
+  <div class="card"><h4>Mandatory Core MVP</h4><div class="kpi-val">10 FRs</div><p>Unified search, BM25F, binary index, WAL, uploads, market, teams, RBAC</p></div>
+  <div class="card"><h4>Challenge Stretch</h4><div class="kpi-val">5 FRs</div><p>7-process supervisor, durable jobs, YouTube P6, consoles, benchmark</p></div>
+  <div class="card"><h4>Verification Status</h4><div class="kpi-val">100%</div><p>All 15 FRs implemented &amp; verified in codebase</p></div>
+</div>
+
+<h2>1. Functional Requirements Specification (FR-01 to FR-15)</h2>
+<p>Each functional requirement directly addresses a documented campus discovery pain point from <strong>S0</strong> and maps cleanly to one primary engine owner and an executable test suite.</p>
+
+
+<div class="diagram-box">
+  <svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrS11" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="920" height="310" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="460" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2942">S1.1 Functional Architecture: Needs → Functional Requirements → Owning Engines</text>
+
+    <!-- Col 1: S0 Pain Points -->
+    <rect x="20" y="45" width="235" height="245" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+    <text x="137" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">S0 Discovery Pain Points</text>
+    <rect x="34" y="82" width="207" height="40" rx="6" fill="#fff" stroke="#fda4af"/>
+    <text x="137" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">4+ Disconnected Apps &amp; Drives</text>
+    <rect x="34" y="132" width="207" height="40" rx="6" fill="#fff" stroke="#fda4af"/>
+    <text x="137" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Zero Ranking / Buried Messages</text>
+    <rect x="34" y="182" width="207" height="40" rx="6" fill="#fff" stroke="#fda4af"/>
+    <text x="137" y="206" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Duplicate Team Slot Claims</text>
+    <rect x="34" y="232" width="207" height="40" rx="6" fill="#fff" stroke="#fda4af"/>
+    <text x="137" y="256" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Blocking I/O &amp; Crash Loss</text>
+
+    <!-- Col 2: FR Clusters -->
+    <rect x="320" y="45" width="280" height="245" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="460" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Functional Requirements (FR-01 to FR-15)</text>
+    <rect x="334" y="82" width="252" height="40" rx="6" fill="#fff" stroke="#93c5fd"/>
+    <text x="460" y="99" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Search, Ranking &amp; Index (FR-01–FR-06)</text>
+    <text x="460" y="113" text-anchor="middle" font-size="9" fill="#475569">Mandatory · BM25F + &lt;IHHH Segments + WAL</text>
+    <rect x="334" y="132" width="252" height="40" rx="6" fill="#fff" stroke="#93c5fd"/>
+    <text x="460" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Resources, Market &amp; RBAC (FR-07,08,10)</text>
+    <text x="460" y="163" text-anchor="middle" font-size="9" fill="#475569">Mandatory · Magic-Byte Gate, SHA-256, bcrypt</text>
+    <rect x="334" y="182" width="252" height="40" rx="6" fill="#fff" stroke="#93c5fd"/>
+    <text x="460" y="199" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Atomic Team Slot Locking (FR-09)</text>
+    <text x="460" y="213" text-anchor="middle" font-size="9" fill="#475569">Mandatory · BEGIN IMMEDIATE + Auto-Close</text>
+    <rect x="334" y="232" width="252" height="40" rx="6" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="460" y="249" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">Multi-Process, YouTube &amp; Bench (FR-11–15)</text>
+    <text x="460" y="263" text-anchor="middle" font-size="9" fill="#475569">Challenge · P0–P6 Supervisor, P6 Cache, A/B/C</text>
+
+    <!-- Col 3: 4 Engines -->
+    <rect x="665" y="45" width="235" height="245" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="782" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">CampusConnect Engines</text>
+    <rect x="680" y="82" width="205" height="40" rx="6" fill="#fff" stroke="#5eead4"/>
+    <text x="782" y="106" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">E1 · DocMind / RankLogic (Vikas)</text>
+    <rect x="680" y="132" width="205" height="40" rx="6" fill="#fff" stroke="#5eead4"/>
+    <text x="782" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">E4 · WebVerse &amp; P6 (Aryan)</text>
+    <rect x="680" y="182" width="205" height="40" rx="6" fill="#fff" stroke="#5eead4"/>
+    <text x="782" y="206" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">E2 · DataVault ACID DB (Laviza)</text>
+    <rect x="680" y="232" width="205" height="40" rx="6" fill="#fff" stroke="#5eead4"/>
+    <text x="782" y="256" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">E3 · ProcessCore OS (Namrata)</text>
+
+    <line x1="255" y1="168" x2="320" y2="168" stroke="#334155" stroke-width="1.8" marker-end="url(#arrS11)"/>
+    <line x1="600" y1="168" x2="665" y2="168" stroke="#334155" stroke-width="1.8" marker-end="url(#arrS11)"/>
+  </svg>
+  <div class="diagram-caption">Figure 1: Functional Requirement breakdown from S0 discovery pain points to the four CampusConnect engines.</div>
+</div>
+
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:7%">FR ID</th>
+      <th style="width:46%">Requirement Specification</th>
+      <th style="width:11%">Priority</th>
+      <th style="width:12%">Engine(s)</th>
+      <th style="width:24%">Source Need (from S0)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>FR-01</strong></td><td>The system shall provide unified grouped search across Academic Resources (<code>R-</code>), Student Marketplace (<code>M-</code>), Project Teams (<code>P-</code>), and Campus Events (<code>E-</code>) from a single query.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E1</code>, <code>E4</code></td><td>Students must search 4+ fragmented apps separately</td></tr>
+    <tr><td><strong>FR-02</strong></td><td>The system shall normalize and tokenize queries identically at index time and search time, and provide prefix autocomplete suggestions (<code>/api/suggest</code>).</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E1</code></td><td>Chat searches fail on hyphens, casing, and term variants</td></tr>
+    <tr><td><strong>FR-03</strong></td><td>The system shall support faceted filtering by category, college, semester, and maximum price while keeping collection-wide relevance statistics unchanged.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E1</code>, <code>E4</code></td><td>Students cannot filter scattered posts by college, semester, or budget</td></tr>
+    <tr><td><strong>FR-04</strong></td><td>The system shall rank candidates using a BM25F-lite formula with field weights (<code>3&times;</code> title, <code>2&times;</code> tags, <code>1&times;</code> body), per-category statistics (<code>N</code>, <code>avgdl</code>), and a <code>0.5&times;</code> penalty for closed team posts.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E1</code></td><td>Existing platforms lack relevance ranking</td></tr>
+    <tr><td><strong>FR-05</strong></td><td>The system shall build and maintain a custom on-disk inverted index using sorted term dictionaries (<code>terms.jsonl</code>), packed binary postings (<code>&lt;IHHH</code>), incremental delta segments, and K-way merging.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E1</code></td><td>Fast, self-built persistent retrieval without external search engines</td></tr>
+    <tr><td><strong>FR-06</strong></td><td>The system shall record index mutations in a Write-Ahead Log (<code>wal.log</code>), commit via atomic <code>MANIFEST.json</code> swaps (<code>MANIFEST.prev.json</code>), and recover cleanly across crashes/restarts.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E1</code>, <code>E3</code></td><td>Need persistent search index that survives restarts with zero data loss</td></tr>
+    <tr><td><strong>FR-07</strong></td><td>The system shall allow students to upload study resources (<code>PDF</code>, <code>DOCX</code>, <code>PPTX</code>, <code>TXT</code>, <code>MD &lt;= 20 MB</code>), validate extension &amp; magic bytes, reject duplicate SHA-256 hashes (<code>409</code>), store under UUID paths, and extract/index text asynchronously.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E1</code>, <code>E2</code>, <code>E4</code></td><td>Academic notes are scattered and hard to rediscover</td></tr>
+    <tr><td><strong>FR-08</strong></td><td>The system shall allow students to create, edit, and mark marketplace listings as <code>sold</code> (enqueuing an index delete tombstone) and restrict seller contact reveal to authenticated users.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E2</code>, <code>E4</code></td><td>No centralized, privacy-safe component marketplace</td></tr>
+    <tr><td><strong>FR-09</strong></td><td>The system shall allow students to post team vacancies with role slot counts, submit "Request to Join", and accept/reject/withdraw requests atomically using <code>BEGIN IMMEDIATE</code> transactions, auto-closing posts when all slots fill.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E2</code></td><td>Team requirements buried in chats; duplicate slot claims possible</td></tr>
+    <tr><td><strong>FR-10</strong></td><td>The system shall enforce role-based authentication (<code>student</code>, <code>admin</code>) and DB row ownership checks (<code>seller_id</code>, <code>owner_id</code>) using <code>bcrypt</code> hashes and signed session cookies.</td><td><span class="badge b-mand">Mandatory</span></td><td><code>E4</code>, <code>E2</code></td><td>Protect user uploads, contact details, team decisions, and admin controls</td></tr>
+    <tr><td><strong>FR-11</strong></td><td>The system shall orchestrate 7 cooperating OS processes (<code>P0–P6</code>) over private OS pipes, authenticated TCP IPC sockets, and shared-memory heartbeats, auto-restarting crashed children with exponential backoff.</td><td><span class="badge b-chal">Challenge</span></td><td><code>E3</code></td><td>CPU-heavy extraction and external I/O must never block search</td></tr>
+    <tr><td><strong>FR-12</strong></td><td>The system shall maintain a durable SQLite <code>index_jobs</code> ledger so unfinished extraction/indexing tasks survive worker crashes and retry cleanly.</td><td><span class="badge b-chal">Challenge</span></td><td><code>E2</code>, <code>E3</code></td><td>Prevent silent upload loss if a background worker dies</td></tr>
+    <tr><td><strong>FR-13</strong></td><td>The system shall fetch up to 3 YouTube video tutorial suggestions in an isolated external process (<code>P6</code>) with skip rules, <code>2s</code> timeout, 24-hour SQLite <code>web_cache</code>, circuit breaker (<code>3</code> failures), and fallback links.</td><td><span class="badge b-chal">Challenge</span></td><td><code>E4</code></td><td>Complement campus search without letting third-party APIs degrade it</td></tr>
+    <tr><td><strong>FR-14</strong></td><td>The system shall provide a Student Dashboard (<code>/dashboard</code>) and Admin Console (<code>/admin</code>) for event publishing (<code>draft</code>/<code>published</code>/<code>unpublished</code>), abuse report moderation, live <code>/health</code> telemetry, and manual index flush (<code>/api/admin/commit</code>).</td><td><span class="badge b-chal">Challenge</span></td><td><code>E4</code>, <code>E2</code></td><td>Complete end-to-end operational control for students and admins</td></tr>
+    <tr><td><strong>FR-15</strong></td><td>The system shall benchmark the custom inverted index against in-memory full scan and SQLite <code>LIKE</code> baselines across 1,000, 5,000, and 20,000 documents using repeatable metrics.</td><td><span class="badge b-chal">Challenge</span></td><td><code>E2</code>, <code>E1</code></td><td>Empirical proof of index performance against baselines</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Requirement Priority &amp; Scope Justification</h2>
+<div class="callout">
+  <strong>Core Design Principle:</strong> Every <strong>Mandatory</strong> requirement establishes the atomic search, persistence, security, and concurrency core, while <strong>Challenge</strong> requirements add full multi-process OS resilience, external fault isolation, and quantitative benchmarking.
+</div>
+<table>
+  <thead>
+    <tr><th style="width:12%">Requirement ID</th><th style="width:28%">Short Title</th><th style="width:12%">Priority</th><th style="width:48%">Architectural Justification</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>FR-01</strong></td><td>Unified grouped search across <code>R/M/P/E</code></td><td><span class="badge b-mand">Mandatory</span></td><td>Core MVP capability directly solving S0's fragmented campus search problem.</td></tr>
+    <tr><td><strong>FR-02</strong></td><td>Query normalization &amp; prefix autocomplete</td><td><span class="badge b-mand">Mandatory</span></td><td>Ensures consistent matching (<code>ESP-32</code> == <code>esp32</code>) across index and query paths.</td></tr>
+    <tr><td><strong>FR-03</strong></td><td>Faceted filters with pre-filter stats</td><td><span class="badge b-mand">Mandatory</span></td><td>Essential for filtering by college, semester, and price without distorting BM25F.</td></tr>
+    <tr><td><strong>FR-04</strong></td><td>Per-category BM25F-lite ranking</td><td><span class="badge b-mand">Mandatory</span></td><td>Core relevance mechanism (RankLogic / DSA requirement).</td></tr>
+    <tr><td><strong>FR-05</strong></td><td>Custom persistent binary inverted index</td><td><span class="badge b-mand">Mandatory</span></td><td>Core theme requirement: custom dictionary, binary postings, segments, and merge.</td></tr>
+    <tr><td><strong>FR-06</strong></td><td>WAL logging &amp; atomic manifest crash recovery</td><td><span class="badge b-mand">Mandatory</span></td><td>Guarantees persistence and crash-safety across restarts.</td></tr>
+    <tr><td><strong>FR-07</strong></td><td>Resource upload, validation &amp; async extraction</td><td><span class="badge b-mand">Mandatory</span></td><td>Powers the Academic Resource Hub safely against spoofing &amp; duplicates.</td></tr>
+    <tr><td><strong>FR-08</strong></td><td>Marketplace listing, tombstone &amp; contact privacy</td><td><span class="badge b-mand">Mandatory</span></td><td>Delivers safe campus hardware trading without privacy leaks.</td></tr>
+    <tr><td><strong>FR-09</strong></td><td>Team Finder with <code>BEGIN IMMEDIATE</code> slot locking</td><td><span class="badge b-mand">Mandatory</span></td><td>Critical ACID demonstration preventing concurrent double-booking.</td></tr>
+    <tr><td><strong>FR-10</strong></td><td>Role &amp; ownership authentication (<code>bcrypt</code>/cookies)</td><td><span class="badge b-mand">Mandatory</span></td><td>Required security perimeter across all user and admin actions.</td></tr>
+    <tr><td><strong>FR-11</strong></td><td>7-process supervisor (<code>P0–P6</code>) &amp; auto-restart</td><td><span class="badge b-chal">Challenge</span></td><td>Demonstrates OS process management, IPC mechanisms, and fault tolerance live.</td></tr>
+    <tr><td><strong>FR-12</strong></td><td>Durable <code>index_jobs</code> job ledger</td><td><span class="badge b-chal">Challenge</span></td><td>Ensures zero lost uploads across worker crashes.</td></tr>
+    <tr><td><strong>FR-13</strong></td><td>Isolated YouTube Data API v3 (<code>P6</code>) + cache</td><td><span class="badge b-chal">Challenge</span></td><td>Adds external learning links without risking internal search stability/latency.</td></tr>
+    <tr><td><strong>FR-14</strong></td><td>Student Dashboard, Admin Console &amp; manual commit</td><td><span class="badge b-chal">Challenge</span></td><td>Completes user self-service and moderation workflows for live demo.</td></tr>
+    <tr><td><strong>FR-15</strong></td><td>Multi-corpus benchmark (<code>A vs B vs C</code>)</td><td><span class="badge b-chal">Challenge</span></td><td>Quantitative proof comparing custom inverted index vs. scan and SQL <code>LIKE</code>.</td></tr>
+  </tbody>
+</table>
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Gate 1 / Stage S1 Review Deliverable · S1.1</span>
+      <span>Theme: Multiprocessing Search Engine and Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

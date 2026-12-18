@@ -2,141 +2,188 @@
 
 {% block title %}My Dashboard — CampusConnect{% endblock %}
 
-{% block nav_extra %}
-<a href="/resources/upload" style="font-size:0.88rem;">+ Upload</a>
-<a href="/listings/new" style="font-size:0.88rem;">+ Sell</a>
-<a href="/projects/new" style="font-size:0.88rem;color:#3b82d4;font-weight:600;">+ Post Team</a>
-{% endblock %}
-
 {% block head %}
 <style>
-  /* ── Header banner & stats ── */
   .profile-banner {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-lg);
     padding: 1.5rem 1.75rem;
     margin-bottom: 1.5rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 1.25rem;
+    box-shadow: var(--cc-shadow-sm);
   }
+
+  .profile-left {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
   .profile-info h1 {
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: #1f2328;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--cc-text);
+    letter-spacing: -0.02em;
     margin-bottom: 0.25rem;
   }
+
   .profile-meta {
-    font-size: 0.88rem;
-    color: #57606a;
+    font-size: 0.85rem;
+    color: var(--cc-text-muted);
     display: flex;
     gap: 0.75rem;
     align-items: center;
     flex-wrap: wrap;
   }
-  .profile-meta span { display: inline-flex; align-items: center; }
 
-  /* ── Stats grid ── */
+  .quick-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── KPI Grid ── */
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: 1rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
-  .stat-card {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    padding: 1rem 1.25rem;
-    transition: transform 0.1s, box-shadow 0.1s;
-  }
-  .stat-card:hover { border-color: #cbd5e1; }
-  .stat-label { font-size: 0.8rem; font-weight: 600; color: #57606a; text-transform: uppercase; letter-spacing: 0.04em; }
-  .stat-val { font-size: 1.6rem; font-weight: 700; color: #1f2328; margin-top: 0.2rem; }
-  .stat-sub { font-size: 0.75rem; color: #57606a; margin-top: 0.1rem; }
 
-  /* ── Sections & tables ── */
-  .dashboard-section {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    margin-bottom: 2rem;
-    overflow: hidden;
+  .stat-card {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-top: 3px solid var(--cc-primary);
+    border-radius: var(--cc-radius-md);
+    padding: 1.05rem 1.2rem;
+    box-shadow: var(--cc-shadow-xs);
   }
+  .stat-card.st-res { border-top-color: var(--cc-res-color); }
+  .stat-card.st-mkt { border-top-color: var(--cc-mkt-color); }
+  .stat-card.st-prj { border-top-color: var(--cc-prj-color); }
+  .stat-card.st-req { border-top-color: var(--cc-evt-color); }
+
+  .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--cc-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-val   { font-size: 1.75rem; font-weight: 800; color: var(--cc-text); margin-top: 0.2rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .stat-sub   { font-size: 0.78rem; color: var(--cc-text-muted); margin-top: 0.2rem; }
+
+  /* ── Interactive Tabs ── */
+  .dash-tabs {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    padding: 0.35rem;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    width: fit-content;
+  }
+
+  .dash-tab {
+    padding: 0.42rem 0.9rem;
+    border: none;
+    border-radius: var(--cc-radius-sm);
+    background: transparent;
+    color: var(--cc-text-secondary);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--cc-transition);
+  }
+
+  .dash-tab:hover { color: var(--cc-text); background: var(--cc-bg); }
+  .dash-tab.active { background: var(--cc-primary); color: #ffffff; }
+
+  /* ── Data Sections & Tables ── */
+  .dashboard-section {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    box-shadow: var(--cc-shadow-xs);
+  }
+
   .section-header {
     padding: 1rem 1.25rem;
-    background: #ffffff;
-    border-bottom: 1px solid #e5e7eb;
+    background: var(--cc-surface);
+    border-bottom: 1px solid var(--cc-border);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
+
   .section-title {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 700;
-    color: #1f2328;
+    color: var(--cc-text);
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
+
   .sub-heading {
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #57606a;
-    padding: 0.75rem 1.25rem 0.4rem;
-    background: #f9fafb;
-    border-bottom: 1px solid #e5e7eb;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--cc-text-muted);
+    padding: 0.65rem 1.25rem;
+    background: var(--cc-surface-inset);
+    border-bottom: 1px solid var(--cc-border);
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
   }
 
   .data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.88rem;
+    font-size: 0.87rem;
   }
   .data-table th {
     text-align: left;
-    font-weight: 600;
-    color: #57606a;
-    background: #f9fafb;
-    border-bottom: 1px solid #e5e7eb;
-    padding: 0.55rem 1rem;
+    font-weight: 700;
+    color: var(--cc-text-muted);
+    background: var(--cc-surface-inset);
+    border-bottom: 1px solid var(--cc-border);
+    padding: 0.6rem 1.15rem;
     white-space: nowrap;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
   .data-table td {
-    border-bottom: 1px solid #e5e7eb;
-    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--cc-border);
+    padding: 0.78rem 1.15rem;
     vertical-align: middle;
-    color: #1f2328;
+    color: var(--cc-text);
   }
   .data-table tr:last-child td { border-bottom: none; }
-  .data-table tr:hover td { background: #f8fafc; }
+  .data-table tr:hover td { background: var(--cc-surface-hover); }
 
   .title-cell a {
-    color: #1f2328;
+    color: var(--cc-text);
     font-weight: 600;
     text-decoration: none;
   }
-  .title-cell a:hover { color: #3b82d4; text-decoration: underline; }
-  .table-meta { font-size: 0.78rem; color: #57606a; margin-top: 0.15rem; }
+  .title-cell a:hover { color: var(--cc-primary); text-decoration: underline; }
+  .table-meta { font-size: 0.77rem; color: var(--cc-text-muted); margin-top: 0.15rem; }
 
-  /* ── Status badges ── */
   .badge {
     display: inline-block;
-    padding: 0.15rem 0.5rem;
+    padding: 0.16rem 0.55rem;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     font-weight: 700;
     letter-spacing: 0.02em;
     text-transform: uppercase;
-    vertical-align: middle;
   }
   .badge-active     { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
   .badge-sold       { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
@@ -149,117 +196,96 @@
   .badge-withdrawn  { background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; }
   .badge-indexed    { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
   .badge-queued     { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
-  .badge-type       { background: #f3f4f6; color: #475569; border: 1px solid #e2e8f0; }
-
-  /* ── Buttons ── */
-  .btn-sm {
-    padding: 0.25rem 0.65rem;
-    font-size: 0.78rem;
-    font-weight: 600;
-    border-radius: 4px;
-    cursor: pointer;
-    border: 1px solid #e5e7eb;
-    background: #f7f8fa;
-    color: #1f2328;
-    text-decoration: none;
-    display: inline-block;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  .btn-sm:hover { background: #e5e7eb; }
-  .btn-sm.btn-primary { background: #3b82d4; color: #fff; border-color: #3b82d4; }
-  .btn-sm.btn-primary:hover { background: #2563b0; border-color: #2563b0; }
-  .btn-sm.btn-green   { background: #f0fdf4; border-color: #86efac; color: #166534; }
-  .btn-sm.btn-green:hover { background: #dcfce7; }
-  .btn-sm.btn-red     { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
-  .btn-sm.btn-red:hover   { background: #fee2e2; }
+  .badge-type       { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
 
   .actions-cell { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
 
-  /* ── Empty states ── */
   .empty-box {
     text-align: center;
     padding: 2.25rem 1.5rem;
-    color: #57606a;
-    font-size: 0.9rem;
+    color: var(--cc-text-muted);
+    font-size: 0.89rem;
   }
-  .empty-box a { color: #3b82d4; text-decoration: none; font-weight: 600; }
-  .empty-box a:hover { text-decoration: underline; }
 
-  /* ── Toast message ── */
-  #toast-msg {
-    position: fixed;
-    bottom: 1.5rem;
-    right: 1.5rem;
-    padding: 0.75rem 1.25rem;
-    background: #1f2328;
-    color: #fff;
-    border-radius: 6px;
-    font-size: 0.88rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    display: none;
-    z-index: 1000;
+  @media (max-width: 820px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .dash-tabs { width: 100%; }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-
-<!-- ── Student Profile Banner ── -->
+<!-- Student Profile Banner -->
 <div class="profile-banner">
-  <div class="profile-info">
-    <h1>👤 {{ user.name }}</h1>
-    <div class="profile-meta">
-      <span>✉️ {{ user.email }}</span>
-      {% if user.college_name %}
-      <span>🏫 {{ user.college_name }} ({{ user.college_short }})</span>
-      {% endif %}
-      <span>📅 Joined {{ user.created_at[:10] if user.created_at else "recently" }}</span>
+  <div class="profile-left">
+    <span class="cc-avatar cc-avatar-lg">{{ user.name[:1] | upper }}</span>
+    <div class="profile-info">
+      <h1>{{ user.name }}</h1>
+      <div class="profile-meta">
+        <span>{{ user.email }}</span>
+        {% if user.college_name %}
+        <span class="cc-badge cc-badge-neutral">{{ user.college_name }} ({{ user.college_short }})</span>
+        {% endif %}
+        <span>Joined {{ user.created_at[:10] if user.created_at else "recently" }}</span>
+      </div>
     </div>
   </div>
-  <div>
-    <button class="btn-sm btn-red" onclick="doLogout();">Sign Out</button>
+  <div class="quick-actions">
+    <a href="/resources/upload" class="cc-btn cc-btn-sm cc-btn-primary">+ Upload Notes</a>
+    <a href="/listings/new" class="cc-btn cc-btn-sm">+ Sell Gear</a>
+    <a href="/projects/new" class="cc-btn cc-btn-sm">+ Post Team</a>
   </div>
 </div>
 
-<!-- ── Quick Overview Stats ── -->
+<!-- Quick Overview Stats -->
+{% set pending_incoming = incoming_requests | selectattr('status', 'equalto', 'pending') | list | length %}
+{% set pending_outgoing = outgoing_requests | selectattr('status', 'equalto', 'pending') | list | length %}
+{% set active_count = listings | selectattr('status', 'equalto', 'active') | list | length %}
+
 <div class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-label">Resources</div>
+  <div class="stat-card st-res">
+    <div class="stat-label">Resources Uploaded</div>
     <div class="stat-val">{{ resources | length }}</div>
     <div class="stat-sub">{{ resources | map(attribute='download_count') | sum }} total downloads</div>
   </div>
-  <div class="stat-card">
-    <div class="stat-label">Marketplace</div>
+  <div class="stat-card st-mkt">
+    <div class="stat-label">Marketplace Items</div>
     <div class="stat-val">{{ listings | length }}</div>
-    <div class="stat-sub">
-      {% set active_count = listings | selectattr('status', 'equalto', 'active') | list | length %}
-      {{ active_count }} active · {{ (listings | length) - active_count }} sold
-    </div>
+    <div class="stat-sub">{{ active_count }} active · {{ (listings | length) - active_count }} sold</div>
   </div>
-  <div class="stat-card">
-    <div class="stat-label">Teams</div>
+  <div class="stat-card st-prj">
+    <div class="stat-label">Project Teams</div>
     <div class="stat-val">{{ (teams_posted | length) + (teams_joined | length) }}</div>
-    <div class="stat-sub">{{ teams_posted | length }} lead · {{ teams_joined | length }} joined</div>
+    <div class="stat-sub">{{ teams_posted | length }} leading · {{ teams_joined | length }} joined</div>
   </div>
-  <div class="stat-card">
-    <div class="stat-label">Join Requests</div>
-    {% set pending_incoming = incoming_requests | selectattr('status', 'equalto', 'pending') | list | length %}
-    {% set pending_outgoing = outgoing_requests | selectattr('status', 'equalto', 'pending') | list | length %}
-    <div class="stat-val" style="{% if pending_incoming > 0 %}color:#b45309;{% endif %}">
-      {{ pending_incoming + pending_outgoing }}
-    </div>
-    <div class="stat-sub">{{ pending_incoming }} to review · {{ pending_outgoing }} awaiting</div>
+  <div class="stat-card st-req">
+    <div class="stat-label">Pending Requests</div>
+    <div class="stat-val" style="{% if pending_incoming > 0 %}color:#b45309;{% endif %}">{{ pending_incoming + pending_outgoing }}</div>
+    <div class="stat-sub">{{ pending_incoming }} to review · {{ pending_outgoing }} outgoing</div>
   </div>
 </div>
 
-<!-- ── SECTION 1: Uploaded Resources ── -->
+<!-- Section Filter Tabs -->
+<div class="dash-tabs" role="tablist">
+  <button type="button" class="dash-tab active" data-sec="all" onclick="switchDashTab('all', this)">All Activity</button>
+  <button type="button" class="dash-tab" data-sec="sec-resources" onclick="switchDashTab('sec-resources', this)">Resources ({{ resources | length }})</button>
+  <button type="button" class="dash-tab" data-sec="sec-listings" onclick="switchDashTab('sec-listings', this)">Marketplace ({{ listings | length }})</button>
+  <button type="button" class="dash-tab" data-sec="sec-teams" onclick="switchDashTab('sec-teams', this)">Teams ({{ (teams_posted | length) + (teams_joined | length) }})</button>
+  <button type="button" class="dash-tab" data-sec="sec-requests" onclick="switchDashTab('sec-requests', this)">
+    Requests {% if pending_incoming > 0 %}({{ pending_incoming }} new){% else %}({{ (incoming_requests | length) + (outgoing_requests | length) }}){% endif %}
+  </button>
+</div>
+
+<!-- SECTION 1: Uploaded Resources -->
 <div class="dashboard-section" id="sec-resources">
   <div class="section-header">
     <div class="section-title">
-      📚 My Uploaded Resources
-      <span style="font-size:0.85rem;color:#57606a;font-weight:400">({{ resources | length }})</span>
+      My Academic Resources
+      <span class="cc-badge cc-badge-neutral cc-mono">{{ resources | length }}</span>
     </div>
-    <a href="/resources/upload" class="btn-sm btn-primary">+ Upload Resource</a>
+    <a href="/resources/upload" class="cc-btn cc-btn-sm cc-btn-primary">+ Upload Resource</a>
   </div>
 
   {% if resources %}
@@ -271,7 +297,7 @@
           <th>Type</th>
           <th>Semester</th>
           <th>Downloads</th>
-          <th>Search Status</th>
+          <th>Status</th>
           <th>Date</th>
         </tr>
       </thead>
@@ -288,17 +314,17 @@
           </td>
           <td><span class="badge badge-type">{{ r.resource_type }}</span></td>
           <td>{{ "Sem " ~ r.semester if r.semester else "—" }}</td>
-          <td><strong>{{ r.download_count }}</strong></td>
+          <td class="cc-mono"><strong>{{ r.download_count }}</strong></td>
           <td>
             {% if r.is_hidden %}
               <span class="badge badge-removed">Hidden</span>
             {% elif r.index_state == 'indexed' %}
-              <span class="badge badge-indexed">Indexed</span>
+              <span class="badge badge-indexed">Live</span>
             {% else %}
-              <span class="badge badge-queued">{{ r.index_state }}</span>
+              <span class="badge badge-queued">Processing</span>
             {% endif %}
           </td>
-          <td style="white-space:nowrap;color:#57606a;">{{ r.created_at[:10] if r.created_at else "—" }}</td>
+          <td style="white-space:nowrap;color:var(--cc-text-muted);">{{ r.created_at[:10] if r.created_at else "—" }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -306,23 +332,20 @@
   </div>
   {% else %}
   <div class="empty-box">
-    You haven't uploaded any resources yet.<br/>
-    Share lecture notes, question papers, or lab manuals to help campus peers.
-    <div style="margin-top:0.75rem;">
-      <a href="/resources/upload" class="btn-sm btn-primary">+ Upload First Resource</a>
-    </div>
+    You haven't uploaded any academic resources yet.<br/>
+    <a href="/resources/upload" class="cc-btn cc-btn-sm cc-btn-primary" style="margin-top:0.75rem;">+ Upload First Resource</a>
   </div>
   {% endif %}
 </div>
 
-<!-- ── SECTION 2: Marketplace Listings ── -->
+<!-- SECTION 2: Marketplace Listings -->
 <div class="dashboard-section" id="sec-listings">
   <div class="section-header">
     <div class="section-title">
-      🛒 My Marketplace Listings
-      <span style="font-size:0.85rem;color:#57606a;font-weight:400">({{ listings | length }})</span>
+      My Marketplace Listings
+      <span class="cc-badge cc-badge-neutral cc-mono">{{ listings | length }}</span>
     </div>
-    <a href="/listings/new" class="btn-sm btn-primary">+ Post New Item</a>
+    <a href="/listings/new" class="cc-btn cc-btn-sm cc-btn-primary">+ Post New Item</a>
   </div>
 
   {% if listings %}
@@ -347,7 +370,7 @@
               {{ item.category | title }} · Posted {{ item.created_at[:10] if item.created_at else "—" }}
             </div>
           </td>
-          <td>
+          <td class="cc-mono">
             {% if item.listing_type == 'free' %}
               <strong style="color:#166534">Free</strong>
             {% elif item.listing_type == 'exchange' %}
@@ -358,20 +381,17 @@
           </td>
           <td>{{ item.condition | replace('_', ' ') | title }}</td>
           <td>
-            <strong>{{ item.contact_count }}</strong>
-            <span style="font-size:0.75rem;color:#57606a;">reveals</span>
+            <strong class="cc-mono">{{ item.contact_count }}</strong>
+            <span style="font-size:0.76rem;color:var(--cc-text-muted);">reveals</span>
           </td>
           <td>
-            <span class="badge badge-{{ item.status }}" id="listing-badge-{{ item.id }}">
-              {{ item.status }}
-            </span>
+            <span class="badge badge-{{ item.status }}" id="listing-badge-{{ item.id }}">{{ item.status }}</span>
           </td>
           <td>
             <div class="actions-cell">
-              <a href="/listings/{{ item.id }}" class="btn-sm">View</a>
+              <a href="/listings/{{ item.id }}" class="cc-btn cc-btn-sm">View</a>
               {% if item.status == 'active' %}
-              <button class="btn-sm btn-red" id="btn-sold-{{ item.id }}"
-                      onclick="markListingSold({{ item.id }})">Mark Sold</button>
+              <button class="cc-btn cc-btn-sm cc-btn-danger" id="btn-sold-{{ item.id }}" onclick="markListingSold({{ item.id }})">Mark Sold</button>
               {% endif %}
             </div>
           </td>
@@ -382,29 +402,23 @@
   </div>
   {% else %}
   <div class="empty-box">
-    You don't have any items listed in the marketplace.<br/>
-    Sell or exchange spare microcontrollers, sensors, kits, or textbooks.
-    <div style="margin-top:0.75rem;">
-      <a href="/listings/new" class="btn-sm btn-primary">+ List an Item</a>
-    </div>
+    You don't have any active marketplace items listed.<br/>
+    <a href="/listings/new" class="cc-btn cc-btn-sm cc-btn-primary" style="margin-top:0.75rem;">+ List an Item</a>
   </div>
   {% endif %}
 </div>
 
-<!-- ── SECTION 3: Project & Hackathon Teams ── -->
+<!-- SECTION 3: Project & Hackathon Teams -->
 <div class="dashboard-section" id="sec-teams">
   <div class="section-header">
     <div class="section-title">
-      👥 Project &amp; Hackathon Teams
-      <span style="font-size:0.85rem;color:#57606a;font-weight:400">
-        ({{ (teams_posted | length) + (teams_joined | length) }})
-      </span>
+      Project &amp; Hackathon Teams
+      <span class="cc-badge cc-badge-neutral cc-mono">{{ (teams_posted | length) + (teams_joined | length) }}</span>
     </div>
-    <a href="/projects/new" class="btn-sm btn-primary">+ Post a Team</a>
+    <a href="/projects/new" class="cc-btn cc-btn-sm cc-btn-primary">+ Post a Team</a>
   </div>
 
-  <!-- Teams posted / owned by user -->
-  <div class="sub-heading">Teams You Lead / Created ({{ teams_posted | length }})</div>
+  <div class="sub-heading">Teams You Lead ({{ teams_posted | length }})</div>
   {% if teams_posted %}
   <div style="overflow-x:auto;">
     <table class="data-table">
@@ -412,7 +426,7 @@
         <tr>
           <th>Team Project</th>
           <th>Type</th>
-          <th>Slots Recruited</th>
+          <th>Slots Filled</th>
           <th>Status</th>
           <th>Deadline</th>
           <th>Actions</th>
@@ -426,13 +440,11 @@
             <div class="table-meta">Team size: {{ tp.team_size }} · Posted {{ tp.created_at[:10] if tp.created_at else "—" }}</div>
           </td>
           <td><span class="badge badge-type">{{ tp.post_type }}</span></td>
-          <td>
-            <strong>{{ tp.total_filled }} / {{ tp.total_slots }}</strong> slots filled
-          </td>
+          <td class="cc-mono"><strong>{{ tp.total_filled }} / {{ tp.total_slots }}</strong></td>
           <td><span class="badge badge-{{ tp.status }}">{{ tp.status }}</span></td>
-          <td style="color:#57606a;">{{ tp.join_by or "Open" }}</td>
+          <td style="color:var(--cc-text-muted);">{{ tp.join_by or "Open" }}</td>
           <td>
-            <a href="/projects/{{ tp.id }}" class="btn-sm btn-primary">Manage Requests</a>
+            <a href="/projects/{{ tp.id }}" class="cc-btn cc-btn-sm cc-btn-primary">Manage Requests</a>
           </td>
         </tr>
         {% endfor %}
@@ -441,12 +453,10 @@
   </div>
   {% else %}
   <div class="empty-box" style="padding:1.5rem;">
-    You haven't posted any team openings yet.
-    <a href="/projects/new">Post a team</a> to recruit teammates.
+    You haven't posted any team openings yet. <a href="/projects/new">Post a team</a>.
   </div>
   {% endif %}
 
-  <!-- Teams user has joined -->
   <div class="sub-heading">Teams You Have Joined ({{ teams_joined | length }})</div>
   {% if teams_joined %}
   <div style="overflow-x:auto;">
@@ -458,20 +468,18 @@
           <th>Your Role</th>
           <th>Team Lead</th>
           <th>Status</th>
-          <th>Joined Date</th>
+          <th>Joined</th>
         </tr>
       </thead>
       <tbody>
         {% for tj in teams_joined %}
         <tr>
-          <td class="title-cell">
-            <a href="/projects/{{ tj.post_id }}">{{ tj.title }}</a>
-          </td>
+          <td class="title-cell"><a href="/projects/{{ tj.post_id }}">{{ tj.title }}</a></td>
           <td><span class="badge badge-type">{{ tj.post_type }}</span></td>
           <td><strong>{{ tj.role_name }}</strong></td>
           <td>{{ tj.owner_name }}</td>
           <td><span class="badge badge-{{ tj.status }}">{{ tj.status }}</span></td>
-          <td style="color:#57606a;">{{ tj.joined_at[:10] if tj.joined_at else "—" }}</td>
+          <td style="color:var(--cc-text-muted);">{{ tj.joined_at[:10] if tj.joined_at else "—" }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -479,27 +487,21 @@
   </div>
   {% else %}
   <div class="empty-box" style="padding:1.5rem;">
-    You haven't joined any project teams yet.
-    Browse <a href="/search?category=projects">open projects on search</a> to find a team.
+    You haven't joined any project teams yet. <a href="/search?category=projects">Find a team</a>.
   </div>
   {% endif %}
 </div>
 
-<!-- ── SECTION 4: Team Join Requests ── -->
+<!-- SECTION 4: Join Requests -->
 <div class="dashboard-section" id="sec-requests">
   <div class="section-header">
     <div class="section-title">
-      ✉️ Join Requests
-      <span style="font-size:0.85rem;color:#57606a;font-weight:400">
-        ({{ (incoming_requests | length) + (outgoing_requests | length) }})
-      </span>
+      Team Join Requests
+      <span class="cc-badge cc-badge-neutral cc-mono">{{ (incoming_requests | length) + (outgoing_requests | length) }}</span>
     </div>
   </div>
 
-  <!-- 4a. Incoming requests (people wanting to join your teams) -->
-  <div class="sub-heading">
-    Incoming Requests for Your Teams ({{ incoming_requests | length }})
-  </div>
+  <div class="sub-heading">Incoming Requests for Your Teams ({{ incoming_requests | length }})</div>
   {% if incoming_requests %}
   <div style="overflow-x:auto;">
     <table class="data-table">
@@ -507,7 +509,7 @@
         <tr>
           <th>Project &amp; Role</th>
           <th>Applicant</th>
-          <th>Applicant Note</th>
+          <th>Note</th>
           <th>Status</th>
           <th>Actions</th>
         </tr>
@@ -523,21 +525,15 @@
             <strong>{{ req.requester_name }}</strong>
             <div class="table-meta">{{ req.requester_email }}</div>
           </td>
-          <td style="max-width:240px;font-size:0.84rem;color:#475569;">
-            {{ req.note or "—" }}
-          </td>
-          <td>
-            <span class="badge badge-{{ req.status }}" id="req-badge-{{ req.id }}">
-              {{ req.status }}
-            </span>
-          </td>
+          <td style="max-width:240px;font-size:0.84rem;color:var(--cc-text-secondary);">{{ req.note or "—" }}</td>
+          <td><span class="badge badge-{{ req.status }}" id="req-badge-{{ req.id }}">{{ req.status }}</span></td>
           <td>
             <div class="actions-cell" id="req-actions-{{ req.id }}">
               {% if req.status == 'pending' %}
-              <button class="btn-sm btn-green" onclick="decideRequest({{ req.id }}, 'accept')">✓ Accept</button>
-              <button class="btn-sm btn-red" onclick="decideRequest({{ req.id }}, 'reject')">✗ Reject</button>
+              <button class="cc-btn cc-btn-sm cc-btn-success" onclick="decideRequest({{ req.id }}, 'accept')">✓ Accept</button>
+              <button class="cc-btn cc-btn-sm cc-btn-danger" onclick="decideRequest({{ req.id }}, 'reject')">✗ Reject</button>
               {% else %}
-              <span style="font-size:0.75rem;color:#57606a;">Decided</span>
+              <span style="font-size:0.75rem;color:var(--cc-text-muted);">Decided</span>
               {% endif %}
             </div>
           </td>
@@ -547,15 +543,10 @@
     </table>
   </div>
   {% else %}
-  <div class="empty-box" style="padding:1.5rem;">
-    No incoming join requests right now.
-  </div>
+  <div class="empty-box" style="padding:1.5rem;">No incoming join requests right now.</div>
   {% endif %}
 
-  <!-- 4b. Outgoing requests (requests you submitted) -->
-  <div class="sub-heading">
-    Your Outgoing Applications ({{ outgoing_requests | length }})
-  </div>
+  <div class="sub-heading">Your Outgoing Applications ({{ outgoing_requests | length }})</div>
   {% if outgoing_requests %}
   <div style="overflow-x:auto;">
     <table class="data-table">
@@ -576,20 +567,14 @@
             <div class="table-meta">Applied for: <strong>{{ req.role_name }}</strong></div>
           </td>
           <td>{{ req.owner_name }}</td>
-          <td style="max-width:240px;font-size:0.84rem;color:#475569;">
-            {{ req.note or "—" }}
-          </td>
-          <td>
-            <span class="badge badge-{{ req.status }}" id="out-badge-{{ req.id }}">
-              {{ req.status }}
-            </span>
-          </td>
+          <td style="max-width:240px;font-size:0.84rem;color:var(--cc-text-secondary);">{{ req.note or "—" }}</td>
+          <td><span class="badge badge-{{ req.status }}" id="out-badge-{{ req.id }}">{{ req.status }}</span></td>
           <td>
             <div class="actions-cell" id="out-actions-{{ req.id }}">
               {% if req.status == 'pending' %}
-              <button class="btn-sm btn-red" onclick="withdrawRequest({{ req.id }})">Withdraw</button>
+              <button class="cc-btn cc-btn-sm cc-btn-danger" onclick="withdrawRequest({{ req.id }})">Withdraw</button>
               {% else %}
-              <span style="font-size:0.75rem;color:#57606a;">Completed</span>
+              <span style="font-size:0.75rem;color:var(--cc-text-muted);">Completed</span>
               {% endif %}
             </div>
           </td>
@@ -600,16 +585,29 @@
   </div>
   {% else %}
   <div class="empty-box" style="padding:1.5rem;">
-    You haven't submitted any join requests.
-    <a href="/search?category=projects">Find a team to join</a>.
+    You haven't submitted any join requests. <a href="/search?category=projects">Browse projects</a>.
   </div>
   {% endif %}
 </div>
 
-<!-- Toast notification popup -->
-<div id="toast-msg"></div>
+<div id="toast-msg" class="cc-toast"></div>
+{% endblock %}
 
+{% block scripts %}
 <script>
+  function switchDashTab(secId, btn) {
+    var tabs = document.querySelectorAll(".dash-tab");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+    if (btn) btn.classList.add("active");
+
+    var secs = ["sec-resources", "sec-listings", "sec-teams", "sec-requests"];
+    for (var j = 0; j < secs.length; j++) {
+      var el = document.getElementById(secs[j]);
+      if (!el) continue;
+      el.style.display = (secId === "all" || secId === secs[j]) ? "block" : "none";
+    }
+  }
+
   function showToast(msg) {
     var t = document.getElementById("toast-msg");
     t.textContent = msg;
@@ -617,10 +615,9 @@
     setTimeout(function() { t.style.display = "none"; }, 3000);
   }
 
-  /* §8.2: Owner accepts or rejects incoming request */
   function decideRequest(reqId, action) {
     var actDiv = document.getElementById("req-actions-" + reqId);
-    if (actDiv) actDiv.innerHTML = '<span style="font-size:0.75rem;color:#57606a;">Updating…</span>';
+    if (actDiv) actDiv.innerHTML = '<span style="font-size:0.75rem;color:var(--cc-text-muted);">Updating…</span>';
 
     fetch("/api/requests/" + reqId, {
       method: "PATCH",
@@ -636,28 +633,25 @@
           badge.className = "badge badge-" + (res.b.status || "accepted");
         }
         if (actDiv) {
-          actDiv.innerHTML = '<span style="font-size:0.78rem;font-weight:600;color:' + (action === 'accept' ? '#166534' : '#991b1b') + ';">' + (action === 'accept' ? '✓ Accepted' : '✗ Rejected') + '</span>';
+          actDiv.innerHTML = '<span style="font-size:0.78rem;font-weight:700;color:' + (action === 'accept' ? '#166534' : '#991b1b') + ';">' + (action === 'accept' ? '✓ Accepted' : '✗ Rejected') + '</span>';
         }
         showToast("Request " + (action === 'accept' ? 'accepted! Member added.' : 'rejected.'));
       } else {
         var msg = (res.b.detail && res.b.detail.message) || "Action failed.";
         showToast(msg);
         if (actDiv) {
-          actDiv.innerHTML = '<button class="btn-sm btn-green" onclick="decideRequest(' + reqId + ', \'accept\')">✓ Accept</button> ' +
-                             '<button class="btn-sm btn-red" onclick="decideRequest(' + reqId + ', \'reject\')">✗ Reject</button>';
+          actDiv.innerHTML = '<button class="cc-btn cc-btn-sm cc-btn-success" onclick="decideRequest(' + reqId + ', \'accept\')">✓ Accept</button> ' +
+                             '<button class="cc-btn cc-btn-sm cc-btn-danger" onclick="decideRequest(' + reqId + ', \'reject\')">✗ Reject</button>';
         }
       }
     })
-    .catch(function() {
-      showToast("Network error.");
-    });
+    .catch(function() { showToast("Network error."); });
   }
 
-  /* §8.2: Requester withdraws their outgoing request */
   function withdrawRequest(reqId) {
     if (!confirm("Are you sure you want to withdraw this application?")) return;
     var actDiv = document.getElementById("out-actions-" + reqId);
-    if (actDiv) actDiv.innerHTML = '<span style="font-size:0.75rem;color:#57606a;">Withdrawing…</span>';
+    if (actDiv) actDiv.innerHTML = '<span style="font-size:0.75rem;color:var(--cc-text-muted);">Withdrawing…</span>';
 
     fetch("/api/requests/" + reqId, {
       method: "PATCH",
@@ -672,24 +666,17 @@
           badge.textContent = "withdrawn";
           badge.className = "badge badge-withdrawn";
         }
-        if (actDiv) {
-          actDiv.innerHTML = '<span style="font-size:0.78rem;color:#6b7280;">Withdrawn</span>';
-        }
+        if (actDiv) actDiv.innerHTML = '<span style="font-size:0.78rem;color:var(--cc-text-muted);">Withdrawn</span>';
         showToast("Application withdrawn.");
       } else {
         var msg = (res.b.detail && res.b.detail.message) || "Could not withdraw request.";
         showToast(msg);
-        if (actDiv) {
-          actDiv.innerHTML = '<button class="btn-sm btn-red" onclick="withdrawRequest(' + reqId + ')">Withdraw</button>';
-        }
+        if (actDiv) actDiv.innerHTML = '<button class="cc-btn cc-btn-sm cc-btn-danger" onclick="withdrawRequest(' + reqId + ')">Withdraw</button>';
       }
     })
-    .catch(function() {
-      showToast("Network error.");
-    });
+    .catch(function() { showToast("Network error."); });
   }
 
-  /* §7.2: Seller marks their listing as sold */
   function markListingSold(listingId) {
     if (!confirm("Mark this listing as sold? It will be removed from active search.")) return;
     var btn = document.getElementById("btn-sold-" + listingId);

@@ -3,6 +3,8 @@ data/
 __pycache__/
 *.pyc
 .venv/
+venv/
 spool/
 _bench_index_dir.txt
 results/
+dtsi/

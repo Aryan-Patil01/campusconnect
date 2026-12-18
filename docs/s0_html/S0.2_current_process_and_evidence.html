@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S0.2 — Current Process and Evidence of Need | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 8px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 18px 0;
+  font-size: 13px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 9px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.b-high { background: #fee2e2; color: #991b1b; }
+.b-med  { background: #fef3c7; color: #92400e; }
+.b-low  { background: #dcfce7; color: #166534; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S0 · PROBLEM DEFINITION &amp; NEED IDENTIFICATION · S0.2</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S0.2: Current Process and Evidence of Need</h1>
+      <p>AS-IS fragmented workflow breakdown, process bottlenecks, evidence of need, and prioritized CampusConnect TO-BE solution.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Artefact / Project</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Theme</strong>Multiprocessing Search Engine &amp; Persistent Index</div>
+        <div class="meta-item"><strong>Team Members</strong>1. Namrata S · 2. Aryan P · 3. Laviza M · 4. Vikas B</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+      </div>
+    </header>
+
+    
+<h2>1. Current Process (AS-IS) — Narrative Summary</h2>
+<p>
+  Today, students navigate four disconnected silos depending on what they need. Academic notes and lab manuals reside in personal Google Drives and WhatsApp batch groups; spare electronics (ESP32, Arduino, sensors) are traded through Telegram/WhatsApp word-of-mouth; hackathon team vacancies are posted ad-hoc inside Discord/class chats; and workshops or competitions are scattered across physical notice boards, college email, and Instagram. Because no unified search index or relevance ranking connects these channels, students repeatedly run manual searches across multiple apps, encounter outdated/broken links, and miss active opportunities.
+</p>
+
+<h2>2. Step-by-Step AS-IS Workflow Table</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:7%">Step</th>
+      <th style="width:18%">Actor / Role</th>
+      <th style="width:27%">Action Performed</th>
+      <th style="width:22%">Tool / System Used</th>
+      <th style="width:26%">Pain Point Observed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1</strong></td><td>Junior Student</td><td>Searches for notes, lab reports, and PYQs</td><td>Google Drive, WhatsApp</td><td>Resources scattered across folders and old chat threads</td></tr>
+    <tr><td><strong>2</strong></td><td>Senior Student</td><td>Shares academic files with juniors</td><td>WhatsApp, Google Drive</td><td>Older uploads become unreachable or hard to rediscover later</td></tr>
+    <tr><td><strong>3</strong></td><td>Student</td><td>Searches for spare electronic components</td><td>WhatsApp, Telegram, Word of Mouth</td><td>No centralized searchable marketplace with price/college filters</td></tr>
+    <tr><td><strong>4</strong></td><td>Project / Hackathon Student</td><td>Looks for teammates with matching skills</td><td>WhatsApp, Discord, Class Groups</td><td>Skill requirements get buried under unrelated conversation</td></tr>
+    <tr><td><strong>5</strong></td><td>Team Lead</td><td>Posts team vacancy message</td><td>WhatsApp, Discord</td><td>Difficult to filter applicants or prevent duplicate slot claims</td></tr>
+    <tr><td><strong>6</strong></td><td>Student</td><td>Looks for workshops, hackathons &amp; events</td><td>Notice Boards, Email, Instagram</td><td>Important deadlines missed once posts scroll out of attention</td></tr>
+    <tr><td><strong>7</strong></td><td>Admin / Club Coordinator</td><td>Publishes events &amp; tech announcements</td><td>Posters, Email, Social Media</td><td>Manual duplicate posting with no central searchable archive</td></tr>
+    <tr><td><strong>8</strong></td><td>Student</td><td>Repeats searches across separate apps</td><td>Multiple disconnected platforms</td><td>Time loss, zero relevance ranking, missed campus connections</td></tr>
+  </tbody>
+</table>
+
+<h2>3. AS-IS Workflow Diagram (Current Fragmented Process)</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="470" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="330" y="14" width="240" height="28" rx="14" fill="#1e3a5f"/>
+    <text x="450" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">AS-IS: Current Workflow</text>
+
+    <rect x="275" y="54" width="350" height="42" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="450" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Student identifies required campus information</text>
+    <text x="450" y="88" text-anchor="middle" font-size="9.5" fill="#475569">(academic notes, hardware components, project teammates, or events)</text>
+
+    <rect x="295" y="110" width="310" height="36" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.4"/>
+    <text x="450" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#4c1d95">What type of information does the student need?</text>
+
+    <!-- 4 Categories -->
+    <rect x="25" y="168" width="195" height="48" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <text x="122" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Notes / Reports</text>
+    <text x="122" y="205" text-anchor="middle" font-size="9.5" fill="#475569">(Academic resources)</text>
+
+    <rect x="242" y="168" width="195" height="48" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+    <text x="339" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Components</text>
+    <text x="339" y="205" text-anchor="middle" font-size="9.5" fill="#475569">(Spare hardware, books)</text>
+
+    <rect x="462" y="168" width="195" height="48" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="559" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Teammates</text>
+    <text x="559" y="205" text-anchor="middle" font-size="9.5" fill="#475569">(Projects / Hackathons)</text>
+
+    <rect x="680" y="168" width="195" height="48" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="777" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#9f1239">Events / Opportunities</text>
+    <text x="777" y="205" text-anchor="middle" font-size="9.5" fill="#475569">(Workshops, Hackathons)</text>
+
+    <!-- Tools Row -->
+    <rect x="25" y="232" width="195" height="42" rx="6" fill="#ffffff" stroke="#10b981"/>
+    <text x="122" y="251" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Google Drive / WhatsApp</text>
+    <text x="122" y="265" text-anchor="middle" font-size="9" fill="#475569">Access locks &amp; buried links</text>
+
+    <rect x="242" y="232" width="195" height="42" rx="6" fill="#ffffff" stroke="#f59e0b"/>
+    <text x="339" y="251" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">WhatsApp / Telegram / Chats</text>
+    <text x="339" y="265" text-anchor="middle" font-size="9" fill="#475569">No price or status filter</text>
+
+    <rect x="462" y="232" width="195" height="42" rx="6" fill="#ffffff" stroke="#3b82f6"/>
+    <text x="559" y="251" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Class Groups / Discord</text>
+    <text x="559" y="265" text-anchor="middle" font-size="9" fill="#475569">Random mismatched replies</text>
+
+    <rect x="680" y="232" width="195" height="42" rx="6" fill="#ffffff" stroke="#f43f5e"/>
+    <text x="777" y="251" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Notice Board / Email / IG</text>
+    <text x="777" y="265" text-anchor="middle" font-size="9" fill="#475569">Ephemeral &amp; unindexed</text>
+
+    <!-- Bottom convergence -->
+    <rect x="210" y="294" width="480" height="36" rx="7" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="450" y="316" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">Student searches each source separately across multiple apps</text>
+
+    <rect x="210" y="342" width="480" height="36" rx="7" fill="#ffedd5" stroke="#ea580c"/>
+    <text x="450" y="364" text-anchor="middle" font-size="11" font-weight="700" fill="#7c2d12">Information stays scattered · High search time · No unified ranking</text>
+
+    <rect x="240" y="394" width="420" height="44" rx="8" fill="#b91c1c"/>
+    <text x="450" y="414" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Current Problem: No Unified Campus-Wide Search</text>
+    <text x="450" y="429" text-anchor="middle" font-size="9.5" fill="#fecaca">Solved by CampusConnect TO-BE multi-process search pipeline</text>
+
+    <!-- Connecting Arrows -->
+    <line x1="450" y1="96" x2="450" y2="110" stroke="#334155" stroke-width="1.4" marker-end="url(#arr2)"/>
+    <path d="M 450 146 L 450 156 L 122 156 L 122 168" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <path d="M 450 156 L 339 156 L 339 168" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <path d="M 450 156 L 559 156 L 559 168" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <path d="M 450 156 L 777 156 L 777 168" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+
+    <line x1="122" y1="216" x2="122" y2="232" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <line x1="339" y1="216" x2="339" y2="232" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <line x1="559" y1="216" x2="559" y2="232" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <line x1="777" y1="216" x2="777" y2="232" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+
+    <path d="M 122 274 L 122 284 L 777 284 L 777 274" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <line x1="339" y1="274" x2="339" y2="284" stroke="#334155" stroke-width="1.3"/>
+    <line x1="559" y1="274" x2="559" y2="284" stroke="#334155" stroke-width="1.3"/>
+    <line x1="450" y1="284" x2="450" y2="294" stroke="#334155" stroke-width="1.4" marker-end="url(#arr2)"/>
+    <line x1="450" y1="330" x2="450" y2="342" stroke="#334155" stroke-width="1.4" marker-end="url(#arr2)"/>
+    <line x1="450" y1="378" x2="450" y2="394" stroke="#334155" stroke-width="1.4" marker-end="url(#arr2)"/>
+  </svg>
+  <div class="diagram-caption">Figure 1: AS-IS Workflow illustrating how four separate information silos force repetitive student searches.</div>
+</div>
+
+<h2>4. Evidence of Need &amp; Underlying Needs Table</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Observed Problem</th>
+      <th>Evidence / Source</th>
+      <th>Underlying Need</th>
+      <th>Linked Stakeholder(s)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Academic resources scattered across Google Drives &amp; batch chats</td><td>AS-IS workflow observation &amp; student interviews</td><td>Easy access to centralized, indexed academic notes &amp; manuals</td><td>Junior Students, Senior Students</td></tr>
+    <tr><td>Spare components traded through disconnected messaging groups</td><td>AS-IS workflow observation</td><td>Searchable campus marketplace with price/college filters</td><td>Marketplace Users, Students</td></tr>
+    <tr><td>Project &amp; hackathon team openings buried inside chat threads</td><td>AS-IS workflow observation</td><td>Structured team posts with role slots &amp; safe join requests</td><td>Project Students, Team Leads</td></tr>
+    <tr><td>Events announced ephemerally via posters, email, &amp; social feeds</td><td>AS-IS workflow observation</td><td>Centralized, persistent, searchable event &amp; opportunity feed</td><td>Students, Admins, Club Coordinators</td></tr>
+    <tr><td>Students must search multiple platforms separately</td><td>Workflow bottleneck analysis</td><td>Single unified query interface returning all categories together</td><td>All Student Users, Guests</td></tr>
+    <tr><td>Results are chronological rather than relevance-ordered</td><td>Workflow bottleneck analysis</td><td>Per-category relevance ranking (BM25F weighting &amp; status factor)</td><td>All Student Users</td></tr>
+  </tbody>
+</table>
+
+<h2>5. Prioritized Needs &amp; Proposed TO-BE Pipeline</h2>
+<table>
+  <thead>
+    <tr><th style="width:10%">Priority</th><th style="width:32%">Underlying Need</th><th>Justification</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><span class="badge b-high">1</span></td><td><strong>Unified search across campus information</strong></td><td>Core pain point: eliminates searching 4+ disconnected apps manually.</td></tr>
+    <tr><td><span class="badge b-high">2</span></td><td><strong>Centralized academic resources hub</strong></td><td>Most frequent daily student need; notes &amp; PYQs quickly get lost in chats.</td></tr>
+    <tr><td><span class="badge b-med">3</span></td><td><strong>Team &amp; hackathon teammate discovery</strong></td><td>Matches students to open project roles while preventing double-claiming.</td></tr>
+    <tr><td><span class="badge b-med">4</span></td><td><strong>Campus component marketplace</strong></td><td>Helps students find affordable hardware (ESP32, sensors, books) locally.</td></tr>
+    <tr><td><span class="badge b-low">5</span></td><td><strong>Official event &amp; opportunity feed</strong></td><td>Ensures workshops, hackathons, and deadlines remain searchable.</td></tr>
+    <tr><td><span class="badge b-low">6</span></td><td><strong>Relevant, ranked results</strong></td><td>BM25F scoring surfaces title &amp; tag matches immediately at the top.</td></tr>
+  </tbody>
+</table>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 900 185" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr2b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#0f766e"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="185" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="450" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">Proposed TO-BE Search Flow in CampusConnect (Replacing Fragmented Silos)</text>
+
+    <rect x="20" y="55" width="150" height="72" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="95" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Single Search Bar</text>
+    <text x="95" y="100" text-anchor="middle" font-size="9.5" fill="#475569">Query e.g. "ESP32"</text>
+    <text x="95" y="114" text-anchor="middle" font-size="9" fill="#0f766e">GET /api/search</text>
+
+    <rect x="205" y="55" width="155" height="72" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="282" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">P4 Search Service</text>
+    <text x="282" y="97" text-anchor="middle" font-size="9.5" fill="#475569">Tokenize · Postings Lookup</text>
+    <text x="282" y="112" text-anchor="middle" font-size="9.5" fill="#475569">Facet Filters (College/Price)</text>
+
+    <rect x="395" y="55" width="155" height="72" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+    <text x="472" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">P5 Ranking (BM25F)</text>
+    <text x="472" y="97" text-anchor="middle" font-size="9.5" fill="#475569">Title 3x · Tags 2x · Body 1x</text>
+    <text x="472" y="112" text-anchor="middle" font-size="9.5" fill="#475569">Per-Category Top-K Sort</text>
+
+    <rect x="585" y="45" width="145" height="92" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="657" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Grouped Results</text>
+    <text x="657" y="85" text-anchor="middle" font-size="9.5" fill="#334155">R: Academic Resources</text>
+    <text x="657" y="99" text-anchor="middle" font-size="9.5" fill="#334155">M: Marketplace Items</text>
+    <text x="657" y="113" text-anchor="middle" font-size="9.5" fill="#334155">P: Project Teams</text>
+    <text x="657" y="127" text-anchor="middle" font-size="9.5" fill="#334155">E: Campus Events</text>
+
+    <rect x="755" y="55" width="125" height="72" rx="8" fill="#fff1f2" stroke="#dc2626" stroke-width="1.4"/>
+    <text x="817" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">P6 External Web</text>
+    <text x="817" y="97" text-anchor="middle" font-size="9" fill="#475569">YouTube Tutorials</text>
+    <text x="817" y="111" text-anchor="middle" font-size="9" fill="#475569">(Cached + Fallback)</text>
+
+    <line x1="170" y1="91" x2="205" y2="91" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr2b)"/>
+    <line x1="360" y1="91" x2="395" y2="91" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr2b)"/>
+    <line x1="550" y1="91" x2="585" y2="91" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr2b)"/>
+    <path d="M 95 127 L 95 158 L 817 158 L 817 127" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr2b)"/>
+    <text x="456" y="152" text-anchor="middle" font-size="9" fill="#991b1b">Isolated Non-Blocking Call (GET /api/web)</text>
+  </svg>
+  <div class="diagram-caption">Figure 2: TO-BE CampusConnect Unified Search Workflow eliminating repeated manual searches.</div>
+</div>
+
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Stage S0 Review Deliverable · S0.2</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

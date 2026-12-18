@@ -88,8 +88,9 @@ async def new_project_page(request: Request):
     with get_connection() as conn:
         colleges = _colleges(conn)
     return _TEMPLATES.TemplateResponse(
+        request,
         "project_new.html",
-        {"request": request, "colleges": colleges},
+        {"colleges": colleges},
     )
 
 
@@ -101,25 +102,56 @@ async def project_page(request: Request, project_id: int):
     Passes the post dict (including roles[]) and the pending join_requests
     list to the template.  The template decides what to show based on
     session state (owner vs member vs guest).
-
-    Mirrors listings.py listing_page exactly.
     """
+    current_user_id = request.session.get("user_id")
+    college_label = None
     with get_connection() as conn:
         post = teams_repo.get_post(conn, project_id)
         if post is None or post.get("status") == "removed":
             raise _not_found()
         # Fetch pending requests so the owner can accept/reject them
         join_requests = teams_repo.list_requests_for_post(conn, project_id)
+        owner_row = conn.execute(
+            "SELECT name FROM users WHERE id = ?", (post["owner_id"],)
+        ).fetchone()
+        owner_name = owner_row["name"] if owner_row else "Team Lead"
+        req_ids = sorted({int(jr["requester_id"]) for jr in join_requests})
+        req_users = {}
+        if req_ids:
+            placeholders = ",".join("?" * len(req_ids))
+            req_users = {
+                r["id"]: dict(r)
+                for r in conn.execute(
+                    f"SELECT id, name, email FROM users WHERE id IN ({placeholders})",
+                    req_ids,
+                ).fetchall()
+            }
+        for jr in join_requests:
+            u = req_users.get(jr["requester_id"], {})
+            jr["requester_name"] = u.get("name", f"Student #{jr['requester_id']}")
+            jr["requester_email"] = u.get("email", "")
+        if post.get("college_id"):
+            c = conn.execute(
+                "SELECT name, short_name FROM colleges WHERE id = ?",
+                (post["college_id"],),
+            ).fetchone()
+            if c is not None:
+                college_label = (
+                    f"{c['name']} ({c['short_name']})"
+                    if c["name"] != c["short_name"]
+                    else c["short_name"]
+                )
 
     return _TEMPLATES.TemplateResponse(
+        request,
         "project.html",
         {
-            "request":       request,
-            "post":          post,
-            "join_requests": join_requests,
-            # Pass owner_id so the template can reveal the requests panel
-            # without an extra round-trip.
-            "owner_id":      post["owner_id"],
+            "post":            post,
+            "join_requests":   join_requests,
+            "owner_id":        post["owner_id"],
+            "owner_name":      owner_name,
+            "current_user_id": int(current_user_id) if current_user_id else None,
+            "college_label":   college_label,
         },
     )
 

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S0.1 — Users and Problem We Investigated | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 8px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 18px 0;
+  font-size: 13px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 9px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.b-high { background: #fee2e2; color: #991b1b; }
+.b-med  { background: #fef3c7; color: #92400e; }
+.b-low  { background: #dcfce7; color: #166534; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S0 · PROBLEM DEFINITION &amp; NEED IDENTIFICATION · S0.1</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S0.1: Users and Problem We Investigated</h1>
+      <p>Problem framing, affected user groups, primary/secondary stakeholder analysis, and measurable CampusConnect goals.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Artefact / Project</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Theme</strong>Multiprocessing Search Engine &amp; Persistent Index</div>
+        <div class="meta-item"><strong>Team Members</strong>1. Namrata S · 2. Aryan P · 3. Laviza M · 4. Vikas B</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+      </div>
+    </header>
+
+    
+<h2>1. Project Identity &amp; Order of Work</h2>
+<table>
+  <thead>
+    <tr><th style="width:28%">Field</th><th>Recorded Detail</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Team No.</strong></td><td>04</td></tr>
+    <tr><td><strong>Theme</strong></td><td>Multiprocessing Search Engine and Persistent Index</td></tr>
+    <tr><td><strong>Artefact Name</strong></td><td>Multi-Process Search Engine with Persistent Index — <strong>CampusConnect</strong></td></tr>
+    <tr><td><strong>Team Members</strong></td><td>1. Namrata S &nbsp;·&nbsp; 2. Aryan P &nbsp;·&nbsp; 3. Laviza M &nbsp;·&nbsp; 4. Vikas B</td></tr>
+    <tr><td><strong>Guide Name</strong></td><td>Manasi S</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Existing Problem &amp; Current Situation</h2>
+<div class="callout">
+  Students currently have to search for different types of campus information in different places. Academic notes and reports are stored in personal Google Drives and batch chats, spare electronic components are found through word-of-mouth and messaging groups, hackathon/project teammates are sought through random group messages, and events are announced through posters, emails, and social media. <strong>There is no single platform that allows students to search all these campus categories together.</strong>
+</div>
+
+<h3>Why the Existing Approach Is Inadequate</h3>
+<ul>
+  <li><strong>Fragmented channels:</strong> Information is split across WhatsApp, Telegram, Discord, personal Google Drives, notice boards, emails, and Instagram/social media.</li>
+  <li><strong>Repeated manual effort:</strong> Students perform separate searches across apps for notes, hardware, teammates, and events instead of running one unified query.</li>
+  <li><strong>Loss of visibility over time:</strong> Chat messages scroll out of view, shared drive links lose access permissions, and physical/social event posters disappear from attention.</li>
+  <li><strong>No relevance ranking:</strong> Messaging apps provide chronological keyword matches with zero field weighting (title vs. body), length normalization, or open/closed availability ranking.</li>
+</ul>
+
+<h2>3. Problem &amp; Stakeholder Ecosystem Diagram</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="360" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="450" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2942">CampusConnect S0.1 — Stakeholders, Fragmented Pain Points &amp; Unified Need</text>
+
+    <!-- Primary Stakeholders -->
+    <rect x="20" y="45" width="245" height="295" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="142" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Primary Stakeholders</text>
+
+    <rect x="34" y="80" width="217" height="44" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="142" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Junior &amp; Senior Students</text>
+    <text x="142" y="114" text-anchor="middle" font-size="9.5" fill="#475569">Find / share notes, manuals &amp; PYQs (Influence: H/M)</text>
+
+    <rect x="34" y="134" width="217" height="44" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="142" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Project &amp; Hackathon Students</text>
+    <text x="142" y="168" text-anchor="middle" font-size="9.5" fill="#475569">Discover active project roles (Influence: H)</text>
+
+    <rect x="34" y="188" width="217" height="44" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="142" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Team Leads (Post Owners)</text>
+    <text x="142" y="222" text-anchor="middle" font-size="9.5" fill="#475569">Manage roles &amp; avoid duplicate claims (Influence: H)</text>
+
+    <rect x="34" y="242" width="217" height="44" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="142" y="261" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Marketplace Users</text>
+    <text x="142" y="276" text-anchor="middle" font-size="9.5" fill="#475569">List &amp; search spare hardware/books (Influence: M)</text>
+
+    <!-- Secondary Stakeholders -->
+    <rect x="34" y="294" width="217" height="36" rx="6" fill="#f5f3ff" stroke="#a78bfa"/>
+    <text x="142" y="311" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">Secondary: Admins, Faculty, Guests</text>
+    <text x="142" y="324" text-anchor="middle" font-size="9" fill="#475569">Official events, moderation &amp; browsing (H / M / L)</text>
+
+    <!-- Core Pain Points -->
+    <rect x="325" y="65" width="250" height="250" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+    <text x="450" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">Observed Problems</text>
+
+    <rect x="340" y="102" width="220" height="40" rx="6" fill="#ffffff" stroke="#fda4af"/>
+    <text x="450" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Scattered Chats &amp; Drives</text>
+    <text x="450" y="134" text-anchor="middle" font-size="9.5" fill="#475569">Resources buried &amp; access restricted</text>
+
+    <rect x="340" y="152" width="220" height="40" rx="6" fill="#ffffff" stroke="#fda4af"/>
+    <text x="450" y="170" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Unsearchable Word-of-Mouth</text>
+    <text x="450" y="184" text-anchor="middle" font-size="9.5" fill="#475569">No centralized component marketplace</text>
+
+    <rect x="340" y="202" width="220" height="40" rx="6" fill="#ffffff" stroke="#fda4af"/>
+    <text x="450" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Random Team Messages</text>
+    <text x="450" y="234" text-anchor="middle" font-size="9.5" fill="#475569">Skill mismatch &amp; duplicate slot claims</text>
+
+    <rect x="340" y="252" width="220" height="40" rx="6" fill="#ffffff" stroke="#fda4af"/>
+    <text x="450" y="270" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Zero Relevance Ranking</text>
+    <text x="450" y="284" text-anchor="middle" font-size="9.5" fill="#475569">Multiple manual searches required</text>
+
+    <!-- Objectives -->
+    <rect x="635" y="65" width="245" height="250" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="757" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">CampusConnect Goals</text>
+
+    <rect x="650" y="102" width="215" height="40" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text x="757" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">1. Unified Grouped Search</text>
+    <text x="757" y="134" text-anchor="middle" font-size="9.5" fill="#475569">Resources, Marketplace, Teams, Events</text>
+
+    <rect x="650" y="152" width="215" height="40" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text x="757" y="170" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">2. Fast Persistent Index</text>
+    <text x="757" y="184" text-anchor="middle" font-size="9.5" fill="#475569">Sub-100ms query target · WAL recovery</text>
+
+    <rect x="650" y="202" width="215" height="40" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text x="757" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">3. Seconds-to-Index Uploads</text>
+    <text x="757" y="234" text-anchor="middle" font-size="9.5" fill="#475569">Delta segments flushed incrementally</text>
+
+    <rect x="650" y="252" width="215" height="40" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text x="757" y="270" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">4. Race-Safe Transactions</text>
+    <text x="757" y="284" text-anchor="middle" font-size="9.5" fill="#475569">Atomic slot locking &amp; sold tombstones</text>
+
+    <!-- Arrows -->
+    <line x1="265" y1="190" x2="325" y2="190" stroke="#334155" stroke-width="1.8" marker-end="url(#arr1)"/>
+    <line x1="575" y1="190" x2="635" y2="190" stroke="#334155" stroke-width="1.8" marker-end="url(#arr1)"/>
+  </svg>
+  <div class="diagram-caption">Figure 1: Mapping of Primary/Secondary Stakeholders to Observed Problems and Measurable Project Goals.</div>
+</div>
+
+<h2>4. Complete Stakeholder Analysis Table</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Stakeholder</th>
+      <th>Role / Description</th>
+      <th>Needs &amp; Expectations</th>
+      <th>Current Pain Points</th>
+      <th>Influence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Junior Students</strong></td>
+      <td>Search for notes, reports, components, teammates, and opportunities</td>
+      <td>Fast, easy access to relevant campus information in one place</td>
+      <td>Information is scattered across chats, drives, and notices</td>
+      <td><span class="badge b-high">High (H)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Senior Students</strong></td>
+      <td>Share academic resources, project knowledge, and opportunities</td>
+      <td>Simple upload workflow to publish and share verified resources</td>
+      <td>Resources are shared only inside isolated batch chats or groups</td>
+      <td><span class="badge b-med">Medium (M)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Project / Hackathon Students</strong></td>
+      <td>Students seeking project teammates or hackathon vacancies</td>
+      <td>Find suitable teammates and open roles quickly by skills</td>
+      <td>Team requirements are buried in unindexed chat feeds</td>
+      <td><span class="badge b-high">High (H)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Team Leads</strong></td>
+      <td>Students creating teams and recruiting members</td>
+      <td>Post structured role requirements and manage join requests safely</td>
+      <td>Hard to reach matching students and prevent duplicate slot claims</td>
+      <td><span class="badge b-high">High (H)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Marketplace Users</strong></td>
+      <td>Students buying, selling, or swapping spare lab components</td>
+      <td>Easy item listing, price/college filtering, and seller contact reveal</td>
+      <td>Components found mostly via word-of-mouth or spammy group chats</td>
+      <td><span class="badge b-med">Medium (M)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Admins / Club Coordinators</strong></td>
+      <td>Manage campus events, announcements, and reported content</td>
+      <td>Structured console to publish events and moderate abuse/copyright reports</td>
+      <td>Announcements get lost across physical posters, email, and social media</td>
+      <td><span class="badge b-high">High (H)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Faculty</strong></td>
+      <td>Browse student activities, academic material, and technical events</td>
+      <td>Clear, organized visibility of verified campus resources and events</td>
+      <td>Material dispersed across multiple student-managed platforms</td>
+      <td><span class="badge b-med">Medium (M)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Guests / Visitors</strong></td>
+      <td>Browse publicly searchable campus listings and events</td>
+      <td>Direct guest search access without mandatory sign-up</td>
+      <td>No centralized campus-focused search engine exists</td>
+      <td><span class="badge b-low">Low (L)</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="cards-2">
+  <div class="card">
+    <h4>Primary vs. Secondary Classification</h4>
+    <ul>
+      <li><strong>Primary Stakeholders:</strong> Junior Students, Senior Students, Project/Hackathon Students, Team Leads, Marketplace Users.</li>
+      <li><strong>Secondary Stakeholders:</strong> Admins / Club Coordinators, Faculty, Guests / Visitors.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Core Problem Statement &amp; Key Insight</h4>
+    <p><em>"Students currently have to search for academic resources, spare components, project teammates, and campus opportunities across separate and unsearchable sources, making information difficult to find and causing time loss and missed opportunities."</em></p>
+  </div>
+</div>
+
+<h2>5. Measurable Project Objectives</h2>
+<ol>
+  <li>Provide <strong>unified grouped search</strong> across Academic Resources, Marketplace, Team Finder, and Admin Events Feed.</li>
+  <li>Make newly uploaded resources searchable within seconds via incremental background delta-segment indexing.</li>
+  <li>Achieve responsive search latency under <strong>100 ms</strong> for approximately 20,000 documents (verified via multi-corpus benchmarks).</li>
+  <li>Maintain a <strong>persistent search index</strong> on disk that survives restarts and recovers safely from crashes via WAL replay without data loss.</li>
+  <li>Prevent duplicate claiming of the same team role slot or sold marketplace listing using atomic database transactions.</li>
+</ol>
+
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Stage S0 Review Deliverable · S0.1</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

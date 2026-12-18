@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S1.4 — Acceptance Criteria per Requirement | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17.5px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+h4 {
+  color: var(--navy);
+  font-size: 13.5px;
+  margin: 12px 0 6px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.cards-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 6px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+.kpi-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 2px 0 4px 0;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 8px 0 16px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px 0;
+  font-size: 12.8px;
+}
+.table-wrap table {
+  margin: 0;
+}
+table.matrix {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 10.6px;
+}
+table.matrix th,
+table.matrix td {
+  padding: 5.5px 6px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+table.matrix code {
+  font-size: 10px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 8px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 7.5px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.b-mand { background: #dbeafe; color: #1e40af; }
+.b-chal { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11.8px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.engine-card {
+  border: 1.5px solid var(--navy-mid);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin: 18px 0;
+  background: #ffffff;
+}
+.engine-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 12px;
+}
+.engine-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--navy);
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S1 · FUNCTIONAL REQUIREMENTS ENGINEERING · S1.4</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S1.4: Acceptance Criteria per Requirement</h1>
+      <p>Pass/fail acceptance criteria and executable Test &amp; Review Register (TC-01 to TC-17, R-01, R-02) backing 411 passing checks.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+        <div class="meta-item"><strong>Team Engines</strong>E1 Vikas B · E2 Laviza M · E3 Namrata S · E4 Aryan P</div>
+        <div class="meta-item"><strong>Verification Suite</strong>411 Passing Automated Pytest Checks</div>
+      </div>
+    </header>
+    
+<div class="callout good">
+  <strong>Objective Exit Criteria:</strong> Every requirement in CampusConnect is accepted only when backed by repeatable automated assertions (<code>python -m pytest -q</code> &rarr; <strong>411 passed</strong>), boundary/exception checks, and empirical benchmarks.
+</div>
+
+
+<div class="diagram-box">
+  <svg viewBox="0 0 900 215" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrS14" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="215" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="450" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2942">S1.4 Continuous Verification Gate: Requirements → Test Register → Automated Proof</text>
+
+    <rect x="25" y="48" width="185" height="142" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="117" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">Requirements (25)</text>
+    <text x="117" y="96" text-anchor="middle" font-size="10" fill="#334155">FR-01 to FR-15 (15)</text>
+    <text x="117" y="114" text-anchor="middle" font-size="10" fill="#334155">NFR-01 to NFR-10 (10)</text>
+    <text x="117" y="138" text-anchor="middle" font-size="9.5" fill="#1e40af">Every Req defines explicit</text>
+    <text x="117" y="152" text-anchor="middle" font-size="9.5" fill="#1e40af">Normal / Boundary / Fault rules</text>
+
+    <rect x="250" y="48" width="215" height="142" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+    <text x="357" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Test Register (TC-01–17)</text>
+    <text x="357" y="96" text-anchor="middle" font-size="10" fill="#334155">Unit: Scoring, Tokenizer, Segment</text>
+    <text x="357" y="114" text-anchor="middle" font-size="10" fill="#334155">Race: BEGIN IMMEDIATE Threads</text>
+    <text x="357" y="132" text-anchor="middle" font-size="10" fill="#334155">Crash: WAL Replay &amp; Worker Kill</text>
+    <text x="357" y="150" text-anchor="middle" font-size="10" fill="#334155">API / RBAC / External Circuit</text>
+
+    <rect x="505" y="48" width="185" height="142" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+    <text x="597" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">Baselines &amp; Reviews</text>
+    <text x="597" y="96" text-anchor="middle" font-size="10" fill="#334155">Method A vs B vs C</text>
+    <text x="597" y="114" text-anchor="middle" font-size="10" fill="#334155">1k / 5k / 20k Corpora</text>
+    <text x="597" y="138" text-anchor="middle" font-size="9.5" fill="#5b21b6">R-01 Architecture Contract</text>
+    <text x="597" y="152" text-anchor="middle" font-size="9.5" fill="#5b21b6">R-02 RTM &amp; Security Gate</text>
+
+    <rect x="730" y="48" width="145" height="142" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="802" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Gate Result</text>
+    <text x="802" y="106" text-anchor="middle" font-size="17" font-weight="800" fill="#115e59">411 Passed</text>
+    <text x="802" y="128" text-anchor="middle" font-size="10" fill="#134e4a">0 Failed · 0 Skipped</text>
+    <text x="802" y="152" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">100% Accepted</text>
+
+    <line x1="210" y1="119" x2="250" y2="119" stroke="#334155" stroke-width="1.8" marker-end="url(#arrS14)"/>
+    <line x1="465" y1="119" x2="505" y2="119" stroke="#334155" stroke-width="1.8" marker-end="url(#arrS14)"/>
+    <line x1="690" y1="119" x2="730" y2="119" stroke="#334155" stroke-width="1.8" marker-end="url(#arrS14)"/>
+  </svg>
+  <div class="diagram-caption">Figure 1: Verification pipeline linking all 25 requirements to executable test cases, benchmarks, and architecture/security reviews.</div>
+</div>
+
+
+<h2>1. Acceptance Criteria Sheet (FR-01 to FR-15 &amp; NFR-01 to NFR-10)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:14%">Requirement ID</th>
+      <th style="width:56%">Pass / Fail Acceptance Criteria</th>
+      <th style="width:30%">Test / Verification Method</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>FR-01</strong></td><td>Querying <code>"ESP32"</code> returns grouped items across <code>resources</code>, <code>marketplace</code>, <code>projects</code>, and <code>events</code> whenever matching live docs exist.</td><td>API &amp; pipeline tests (<code>test_api_search.py</code>, <code>test_search_pipeline.py</code>)</td></tr>
+    <tr><td><strong>FR-02</strong></td><td>Hyphenated/mixed-case queries (<code>"ESP-32"</code>, <code>"esp32"</code>) normalize identically and return matching docs; <code>/api/suggest</code> returns prefix hits.</td><td>Tokenizer &amp; search tests (<code>test_tokenizer.py</code>, <code>test_search_service.py</code>)</td></tr>
+    <tr><td><strong>FR-03</strong></td><td>Filtering by <code>college</code>, <code>semester</code>, or <code>price_max</code> narrows candidates without altering raw BM25F scores (collection stats computed pre-filter).</td><td>Filter &amp; invariant tests (<code>test_search_service.py</code>)</td></tr>
+    <tr><td><strong>FR-04</strong></td><td>Worked spec cases reproduce <code>R-012 = 4.945</code> and <code>E-005 = 6.371</code> (<code>&plusmn;0.002</code>); closed team posts receive <code>0.5&times;</code> multiplier.</td><td>BM25F unit suite (<code>test_scoring.py</code>)</td></tr>
+    <tr><td><strong>FR-05</strong></td><td><code>SegmentWriter</code> writes sorted <code>terms.jsonl</code>, packed <code>&lt;IHHH</code> <code>postings.bin</code>, <code>docs.jsonl</code>, and <code>segment.meta.json</code>; <code>merge_segments</code> compacts tombstones.</td><td>Segment &amp; indexer tests (<code>test_segment.py</code>, <code>test_indexer.py</code>)</td></tr>
+    <tr><td><strong>FR-06</strong></td><td>Simulated crashes before/after segment rename or manifest swap recover all committed docs via WAL replay; incomplete segments are cleaned up.</td><td>Crash recovery suite (<code>test_crash_recovery.py</code>)</td></tr>
+    <tr><td><strong>FR-07</strong></td><td>Valid <code>&lt;= 20 MB</code> files pass magic-byte check, reject <code>409</code> on duplicate SHA-256, store under UUID path, and transition <code>queued -&gt; indexed</code> via <code>P2</code>/<code>P3</code>.</td><td>Upload &amp; polling BVA tests (<code>test_resources.py</code>, <code>test_resource_polling.py</code>)</td></tr>
+    <tr><td><strong>FR-08</strong></td><td>Only <code>seller_id</code> can edit or mark listing <code>"sold"</code>; <code>"sold"</code> deletes from index; <code>/contact</code> requires login and records <code>contact_events</code>.</td><td>Marketplace tests (<code>test_listings.py</code>, <code>test_listing_and_project_ui.py</code>)</td></tr>
+    <tr><td><strong>FR-09</strong></td><td>Only <code>owner_id</code> can accept/reject; accepting fills role slot atomically inside <code>BEGIN IMMEDIATE</code> and closes post on last slot; concurrent accept gets <code>409</code>.</td><td>Team &amp; concurrency race tests (<code>test_teams.py</code>, <code>test_race_accept.py</code>)</td></tr>
+    <tr><td><strong>FR-10</strong></td><td>Unauthenticated writes return <code>401</code>; non-owner/student admin calls return <code>403</code>; registration enforces <code>len &gt;= 8</code> and forces <code>'student'</code> role.</td><td>Auth &amp; RBAC verification tests (<code>test_admin_system_status.py</code>)</td></tr>
+    <tr><td><strong>FR-11</strong></td><td><code>python run_all.py</code> starts <code>P0–P6</code> healthy; killing a worker or search process triggers automatic respawn &amp; <code>"Index recovered"</code> without losing queued jobs.</td><td>Supervisor &amp; live kill-and-recover check (<code>test_c2.py</code>, <code>test_ipc.py</code>)</td></tr>
+    <tr><td><strong>FR-12</strong></td><td>Interrupted <code>processing</code> jobs are reset to <code>pending</code> and retried (<code>attempts</code> incremented) on worker crash/restart.</td><td>Durable job tests (<code>test_jobs.py</code>, <code>test_worker.py</code>)</td></tr>
+    <tr><td><strong>FR-13</strong></td><td>Course codes (<code>"CS301"</code>) &amp; <code>&lt; 4</code> char single tokens skipped; 3 errors open 300s circuit; valid hit caches 24h in <code>web_cache</code>; fallback link always available.</td><td>External process tests (<code>test_external_process.py</code>) + live API check</td></tr>
+    <tr><td><strong>FR-14</strong></td><td>Admin publishes/unpublishes events (<code>E-</code>), actioned reports hide &amp; tombstone targets, <code>/dashboard</code> shows user-scoped records, <code>/api/admin/commit</code> flushes segments.</td><td>Admin &amp; UI verification (<code>test_events.py</code>, <code>test_admin_system_status.py</code>)</td></tr>
+    <tr><td><strong>FR-15</strong></td><td>Benchmark script confirms identical result sets between baseline A (<code>full_scan</code>) and C (<code>inverted_index</code>) before timing 1k/5k/20k corpora.</td><td>Automated benchmark (<code>python manage.py benchmark --quick</code>)</td></tr>
+    <tr><td><strong>NFR-01 – NFR-10</strong></td><td>All 411 tests pass (<code>pytest -q</code>), 0 double-bookings occur, 0 API SQL f-strings exist, and RTM maps 100% requirements to evidence.</td><td>Full <code>pytest</code> suite (<code>411 passed</code>) + Security Gate</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Test Case &amp; Verification Register (TC-01 to TC-17, R-01, R-02)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:22%">Test / Review ID</th>
+      <th style="width:55%">Scenario (Normal / Boundary / Exception)</th>
+      <th style="width:23%">Requirements &amp; Engine</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>TC-01</strong> (<code>test_scoring.py</code>)</td><td>Normal: single/multi-term BM25F scores reproduce <code>R-012 = 4.945</code>, <code>E-005 = 6.371</code>. Boundary: <code>df_t=0</code>, <code>N=0</code>, <code>avgdl=0</code> return safe values without division errors.</td><td><code>FR-04</code>, <code>NFR-01</code> &middot; <code>E1</code></td></tr>
+    <tr><td><strong>TC-02</strong> (<code>test_tokenizer.py</code>)</td><td>Normal/Boundary: <code>"ESP-32"</code> &amp; <code>"esp32"</code> normalize identically; stop words dropped; length 1 tokens handled cleanly.</td><td><code>FR-02</code> &middot; <code>E1</code></td></tr>
+    <tr><td><strong>TC-03</strong> (<code>test_search_service.py</code>)</td><td>Normal: multi-segment lookup applies newest-segment-wins &amp; drops tombstones; college/semester/price_max filters preserve pre-filter <code>df_cat</code>.</td><td><code>FR-01</code>, <code>FR-03</code>, <code>FR-05</code> &middot; <code>E1</code></td></tr>
+    <tr><td><strong>TC-04</strong> (<code>test_search_service.py</code>)</td><td>Exception: <code>ranking_conn=None</code> (<code>P5</code> down) degrades gracefully to <code>status="partial"</code> unranked candidates.</td><td><code>FR-11</code>, <code>NFR-07</code> &middot; <code>E1, E3</code></td></tr>
+    <tr><td><strong>TC-05</strong> (<code>test_segment.py</code>, <code>test_indexer.py</code>)</td><td>Normal/Boundary: binary <code>&lt;IHHH</code> pack/unpack, TF cap at <code>65535</code> (<code>uint16</code>), K-way <code>merge_segments</code> strips stale copies and tombstones.</td><td><code>FR-05</code> &middot; <code>E1</code></td></tr>
+    <tr><td><strong>TC-06</strong> (<code>test_crash_recovery.py</code>)</td><td>Exception: simulated crashes mid-segment write, before/after rename, and manifest swap recover 100% of committed docs via WAL.</td><td><code>FR-06</code>, <code>NFR-05</code> &middot; <code>E1, E3</code></td></tr>
+    <tr><td><strong>TC-07</strong> (<code>test_resources.py</code>)</td><td>Boundary/Security: <code>0 B</code> &amp; <code>20 MB + 1 B</code> rejected (<code>422</code>), <code>20 MB</code> <code>%PDF</code> accepted; spoofed magic bytes rejected; duplicate SHA-256 returns <code>409</code>.</td><td><code>FR-07</code>, <code>NFR-03</code> &middot; <code>E1, E2, E4</code></td></tr>
+    <tr><td><strong>TC-08</strong> (<code>test_listings.py</code>)</td><td>Normal/Security: seller updates price &amp; marks <code>"sold"</code> (enqueues <code>'M'</code> delete job); non-owner edit denied (<code>403</code>); contact reveal requires auth.</td><td><code>FR-08</code>, <code>NFR-06</code> &middot; <code>E2, E4</code></td></tr>
+    <tr><td><strong>TC-09</strong> (<code>test_race_accept.py</code>)</td><td>Concurrency/Boundary: two threads concurrently accept two requests for the final remaining role slot (<code>BEGIN IMMEDIATE</code>) &mdash; 1 succeeds, 1 gets conflict, <code>filled == slots</code>.</td><td><code>FR-09</code>, <code>NFR-02</code> &middot; <code>E2</code></td></tr>
+    <tr><td><strong>TC-10</strong> (<code>test_teams.py</code>)</td><td>Normal/Exception: duplicate pending request rejected (<code>409</code>); self-request blocked (<code>409</code>); post auto-closes when <code>SUM(slots - filled) == 0</code>.</td><td><code>FR-09</code> &middot; <code>E2, E4</code></td></tr>
+    <tr><td><strong>TC-11</strong> (<code>test_external_process.py</code>)</td><td>Boundary/Exception: <code>"CS301"</code> and <code>&lt; 4</code>-char single token skipped; 3 failures in <code>300s</code> or <code>403 quotaExceeded</code> trips circuit breaker; 24h <code>web_cache</code> serves hits.</td><td><code>FR-13</code>, <code>NFR-07</code> &middot; <code>E4</code></td></tr>
+    <tr><td><strong>TC-12</strong> (<code>test_api_search.py</code>)</td><td>Integration/Exception: <code>P1</code> serializes IPC via <code>_search_lock</code>, retries once on socket reset, maps <code>P4</code> outage to <code>503 search_unavailable</code>.</td><td><code>FR-01</code>, <code>FR-11</code> &middot; <code>E3, E4</code></td></tr>
+    <tr><td><strong>TC-13</strong> (<code>test_search_pipeline.py</code>)</td><td>Integration: upload/add &rarr; <code>P2</code> worker extract &rarr; spool JSON &rarr; <code>P3</code> delta commit &rarr; <code>P4</code> reload &rarr; item appears in <code>/api/search</code>.</td><td><code>FR-01</code>, <code>FR-07</code>, <code>FR-12</code> &middot; <code>E1–E4</code></td></tr>
+    <tr><td><strong>TC-14</strong> (<code>test_c1.py</code>, <code>test_c4.py</code>)</td><td>Concurrency: 50 concurrent reader threads execute <code>handle_search()</code> safely while <code>IndexSnapshot</code> swaps atomically without locks.</td><td><code>FR-05</code>, <code>FR-11</code>, <code>NFR-05</code> &middot; <code>E1, E3</code></td></tr>
+    <tr><td><strong>TC-15</strong> (<code>test_c2.py</code>, <code>test_jobs.py</code>)</td><td>Concurrency/Recovery: killed worker loses 0 jobs; <code>index_jobs</code> marks interrupted <code>processing</code> job back to <code>pending</code> and retries (<code>attempts+1</code>).</td><td><code>FR-12</code>, <code>NFR-05</code> &middot; <code>E2, E3</code></td></tr>
+    <tr><td><strong>TC-16</strong> (<code>test_admin_system_status.py</code>, <code>test_events.py</code>)</td><td>Security/Admin: student blocked from <code>/admin/*</code> (<code>403</code>/<code>303</code>); admin publishes events, actions reports (hides item), inspects heartbeats, triggers <code>/commit</code>.</td><td><code>FR-10</code>, <code>FR-14</code>, <code>NFR-06</code> &middot; <code>E2, E4</code></td></tr>
+    <tr><td><strong>TC-17</strong> (<code>manage.py benchmark</code>, <code>test_search_quality.py</code>)</td><td>Performance/Quality: verifies identical document sets across A &amp; C, records 1k/5k/20k latencies (<code>results/benchmark.csv</code>), confirms title matches outrank body matches.</td><td><code>FR-15</code>, <code>NFR-04</code>, <code>NFR-01</code> &middot; <code>E1, E2</code></td></tr>
+    <tr><td><strong>R-01</strong></td><td>Architecture Review: confirms each of the 4 engines owns clear input/output boundaries and frozen IPC/API contracts (<code>docs/api_contracts.md</code>).</td><td><code>NFR-08</code> &middot; All Engines</td></tr>
+    <tr><td><strong>R-02</strong></td><td>RTM &amp; Security Review: confirms 100% traceability from S0 needs to <code>411</code> passing pytest checks and completed <code>REV-1</code>.</td><td><code>NFR-09</code>, <code>NFR-06</code> &middot; <code>E2, E4</code></td></tr>
+  </tbody>
+</table>
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Gate 1 / Stage S1 Review Deliverable · S1.4</span>
+      <span>Theme: Multiprocessing Search Engine and Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

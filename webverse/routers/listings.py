@@ -140,34 +140,78 @@ def _store_photo(file: UploadFile, raw: bytes) -> pathlib.Path:
 # Page routes (HTML)
 # ---------------------------------------------------------------------------
 
+def _college_label(conn, college_id: int | None) -> str | None:
+    if not college_id:
+        return None
+    c = conn.execute(
+        "SELECT name, short_name FROM colleges WHERE id = ?", (college_id,)
+    ).fetchone()
+    if c is None:
+        return str(college_id)
+    return f"{c['name']} ({c['short_name']})" if c["name"] != c["short_name"] else c["short_name"]
+
+
 @router.get("/listings/new", include_in_schema=False)
 async def new_listing_page(request: Request):
     """Render the create-listing form."""
     with get_connection() as conn:
         colleges = _colleges(conn)
     return _TEMPLATES.TemplateResponse(
+        request,
         "listing_new.html",
-        {"request": request, "colleges": colleges},
+        {"colleges": colleges},
     )
 
 
 @router.get("/listings/{listing_id}", include_in_schema=False)
 async def listing_page(request: Request, listing_id: int):
     """Render the listing detail page."""
+    current_user_id = request.session.get("user_id")
+    prior_contact = None
     with get_connection() as conn:
         row = lst_repo.get(conn, listing_id)
         if row is None or row.get("status") == "removed":
             raise _not_found()
         contact_count = lst_repo.contact_count(conn, listing_id)
+        college_label = _college_label(conn, row.get("college_id"))
+        seller_row = conn.execute(
+            "SELECT name FROM users WHERE id = ?", (row["seller_id"],)
+        ).fetchone()
+        seller_name = seller_row["name"] if seller_row else "Student Seller"
+        similar_listings = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT l.id, l.title, l.category, l.listing_type, l.price_inr, l.condition, "
+                "l.photo_path IS NOT NULL AS has_photo, c.short_name AS college "
+                "FROM listings l LEFT JOIN colleges c ON c.id = l.college_id "
+                "WHERE l.status = 'active' AND l.id != ? AND l.category = ? "
+                "ORDER BY l.id DESC LIMIT 3",
+                (listing_id, row["category"]),
+            ).fetchall()
+        ]
+        if current_user_id and int(current_user_id) != row["seller_id"]:
+            seen = conn.execute(
+                "SELECT 1 FROM contact_events WHERE listing_id = ? AND buyer_id = ?",
+                (listing_id, int(current_user_id)),
+            ).fetchone()
+            if seen:
+                prior_contact = {
+                    "contact_method":    row.get("contact_method"),
+                    "contact_value":     row.get("contact_value"),
+                    "suggested_message": f"Hi, is the {row['title']!r} still available?",
+                }
     return _TEMPLATES.TemplateResponse(
+        request,
         "listing.html",
         {
-            "request":       request,
-            "listing":       _listing_to_api(row),
-            "contact_count": contact_count,
-            # Pass seller_id so the template can hide "Contact Seller" for the
-            # seller themselves (JS will also gate on login status).
-            "seller_id":     row["seller_id"],
+            "listing":          _listing_to_api(row),
+            "contact_count":    contact_count,
+            "seller_id":        row["seller_id"],
+            "seller_name":      seller_name,
+            "similar_listings": similar_listings,
+            "current_user_id":  int(current_user_id) if current_user_id else None,
+            "college_label":    college_label,
+            "prior_contact":    prior_contact,
         },
     )
 

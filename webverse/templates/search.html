@@ -4,284 +4,782 @@
 
 {% block head %}
 <style>
-  /* ── Search bar ── */
+  /* ── Search Console Header ── */
+  .search-console {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-lg);
+    padding: 1.4rem 1.55rem 1.2rem;
+    box-shadow: var(--cc-shadow-sm);
+    margin-bottom: 1.4rem;
+  }
+
+  .search-console-top {
+    margin-bottom: 0.9rem;
+  }
+
+  .search-console-top h1 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: var(--cc-text);
+    letter-spacing: -0.02em;
+  }
+
+  .search-console-top .sub {
+    font-size: 0.85rem;
+    color: var(--cc-text-muted);
+    margin-top: 0.12rem;
+  }
+
+  /* ── Unified Search Bar & Autocomplete ── */
   .search-bar {
     display: flex;
-    gap: 0.5rem;
-    align-items: center;
+    gap: 0.6rem;
+    align-items: stretch;
     margin-bottom: 1rem;
   }
-  .search-bar input[type="text"] {
-    flex: 1;
-    padding: 0.6rem 0.9rem;
-    font-size: 1rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 4px;
-    outline: none;
-  }
-  .search-bar input[type="text"]:focus { border-color: #3b82d4; }
-  .search-bar button {
-    padding: 0.6rem 1.2rem;
-    background: #3b82d4;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    font-size: 1rem;
-    cursor: pointer;
-  }
-  .search-bar button:hover { background: #2563b0; }
 
-  /* ── Filter row ── */
+  .search-input-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-leading-icon {
+    position: absolute;
+    left: 0.95rem;
+    color: var(--cc-text-subtle);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .search-bar input[type="text"] {
+    width: 100%;
+    padding: 0.72rem 2.4rem 0.72rem 2.75rem;
+    font-size: 0.98rem;
+    font-family: inherit;
+    color: var(--cc-text);
+    border: 1.5px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    outline: none;
+    background: var(--cc-surface);
+    transition: border-color var(--cc-transition), box-shadow var(--cc-transition);
+  }
+
+  .search-bar input[type="text"]:focus {
+    border-color: var(--cc-primary);
+    box-shadow: var(--cc-ring);
+  }
+
+  .search-bar input[type="text"].has-suggestions {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-color: var(--cc-primary);
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 0.65rem;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: var(--cc-bg-subtle);
+    color: var(--cc-text-muted);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+
+  .search-clear-btn:hover { background: var(--cc-border); color: var(--cc-text); }
+
+  .suggest-box {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--cc-surface);
+    border: 1.5px solid var(--cc-primary);
+    border-top: 1px solid var(--cc-border);
+    border-radius: 0 0 var(--cc-radius-md) var(--cc-radius-md);
+    box-shadow: var(--cc-shadow-lg);
+    overflow: hidden;
+  }
+
+  .suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.62rem 1rem;
+    cursor: pointer;
+    font-size: 0.94rem;
+    color: var(--cc-text);
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.08s;
+  }
+
+  .suggest-item:last-child { border-bottom: none; }
+  .suggest-item:hover,
+  .suggest-item.active { background: var(--cc-primary-soft); }
+
+  .suggest-icon { flex-shrink: 0; width: 16px; height: 16px; color: var(--cc-text-subtle); }
+
+  .suggest-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--cc-text);
+  }
+
+  .suggest-label strong { font-weight: 700; color: var(--cc-primary-dark); }
+
+  .suggest-kind {
+    flex-shrink: 0;
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: #ffffff;
+    border-radius: var(--cc-radius-full);
+    padding: 0.12rem 0.55rem;
+    text-transform: capitalize;
+    letter-spacing: 0.02em;
+  }
+
+  .suggest-kind-topic       { background: #4338ca; }
+  .suggest-kind-resource    { background: #0284c7; }
+  .suggest-kind-marketplace { background: #d97706; }
+  .suggest-kind-project     { background: #059669; }
+  .suggest-kind-event       { background: #6d28d9; }
+
+  .search-submit-btn {
+    padding: 0 1.45rem;
+    border: none;
+    border-radius: var(--cc-radius-md);
+    background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    transition: filter var(--cc-transition);
+  }
+
+  .search-submit-btn:hover { filter: brightness(1.06); }
+
+  /* ── Category Tabs & Filters ── */
+  .controls-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .cat-tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+
+  .cat-tab {
+    padding: 0.38rem 0.85rem;
+    border-radius: var(--cc-radius-full);
+    border: 1px solid var(--cc-border);
+    background: var(--cc-bg-subtle);
+    color: var(--cc-text-secondary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--cc-transition);
+  }
+
+  .cat-tab:hover { background: #e2e8f0; color: var(--cc-text); }
+  .cat-tab.active { background: var(--cc-primary); border-color: var(--cc-primary); color: #ffffff; }
+
   .filters {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    font-size: 0.88rem;
-  }
-  .filters label { color: #57606a; margin-right: 0.2rem; }
-  .filters select, .filters input[type="number"] {
-    padding: 0.3rem 0.5rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 4px;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
   }
 
-  /* ── Result groups ── */
-  .group { margin-bottom: 2rem; }
-  .group-heading {
-    font-size: 0.9rem;
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--cc-bg-subtle);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    padding: 0.22rem 0.55rem;
+  }
+
+  .filter-chip label { color: var(--cc-text-muted); font-weight: 600; font-size: 0.77rem; }
+
+  .filter-chip select,
+  .filter-chip input[type="number"] {
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.83rem;
     font-weight: 600;
-    color: #57606a;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    border-bottom: 1px solid #e5e7eb;
-    padding-bottom: 0.3rem;
-    margin-bottom: 0.75rem;
+    color: var(--cc-text);
+    outline: none;
+    padding: 0.15rem 0.2rem;
   }
 
-  .result-item {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 4px;
-    padding: 0.75rem 1rem;
-    margin-bottom: 0.5rem;
-  }
-  .result-item .title { font-weight: 600; margin-bottom: 0.15rem; }
-  .result-item .meta  { font-size: 0.82rem; color: #57606a; }
-  .result-item .snippet { font-size: 0.88rem; margin-top: 0.25rem; }
-  .result-item .actions {
-    margin-top: 0.4rem;
-    display: flex;
-    gap: 0.5rem;
-  }
-  .result-item .actions button {
-    padding: 0.25rem 0.6rem;
+  .filter-reset-link {
+    background: none;
+    border: none;
+    font-family: inherit;
     font-size: 0.8rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 3px;
-    background: #f7f8fa;
-    cursor: pointer;
-    color: #1f2328;
-  }
-  .result-item .actions button:hover { background: #e5e7eb; }
-
-  /* ── Web section ── */
-  .web-group {
-    border-top: 2px solid #e5e7eb;
-    padding-top: 1rem;
-    margin-top: 1rem;
-    font-size: 0.88rem;
-  }
-  .web-group .web-heading {
-    font-size: 0.85rem;
     font-weight: 600;
-    color: #57606a;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-bottom: 0.5rem;
+    color: var(--cc-primary);
+    cursor: pointer;
+    padding: 0.2rem 0.4rem;
+    display: none;
   }
-  .web-group .web-item { margin-bottom: 0.4rem; }
-  .web-group .web-item a { color: #3b82d4; text-decoration: none; }
-  .web-group .web-item a:hover { text-decoration: underline; }
+  .filter-reset-link:hover { text-decoration: underline; }
 
-  /* ── Status messages ── */
-  #status-msg {
-    font-size: 0.88rem;
-    color: #57606a;
+  /* ── Status Bar ── */
+  .status-row {
     margin-bottom: 1rem;
-    min-height: 1.4em;
+    min-height: 1.5em;
+  }
+
+  #status-msg {
+    font-size: 0.89rem;
+    font-weight: 600;
+    color: var(--cc-text-muted);
+  }
+
+  /* ── Pre-Search Discovery Panel ── */
+  .discover-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .discover-card {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--cc-shadow-xs);
+  }
+
+  .discover-card h2 { font-size: 1rem; font-weight: 700; color: var(--cc-text); margin-bottom: 0.3rem; }
+  .discover-card p  { font-size: 0.83rem; color: var(--cc-text-muted); margin-bottom: 0.9rem; }
+
+  .topic-cloud { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .topic-btn {
+    padding: 0.38rem 0.85rem;
+    border-radius: var(--cc-radius-full);
+    border: 1px solid var(--cc-border);
+    background: var(--cc-bg-subtle);
+    color: var(--cc-text-secondary);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--cc-transition);
+  }
+
+  .topic-btn:hover {
+    border-color: var(--cc-primary);
+    background: var(--cc-primary-soft);
+    color: var(--cc-primary);
+  }
+
+  .college-badges { display: flex; flex-direction: column; gap: 0.45rem; }
+
+  .college-filter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.52rem 0.8rem;
+    border-radius: var(--cc-radius-xs);
+    background: var(--cc-bg-subtle);
+    border: 1px solid var(--cc-border);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color var(--cc-transition);
+  }
+  .college-filter-row:hover { border-color: var(--cc-primary-border); }
+
+  /* ── Result Groups & Cards ── */
+  .results-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid var(--cc-border);
+  }
+
+  .group-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--cc-text);
+  }
+
+  .group-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gi-res { background: var(--cc-res-bg); color: var(--cc-res-color); }
+  .gi-mkt { background: var(--cc-mkt-bg); color: var(--cc-mkt-color); }
+  .gi-prj { background: var(--cc-prj-bg); color: var(--cc-prj-color); }
+  .gi-evt { background: var(--cc-evt-bg); color: var(--cc-evt-color); }
+
+  .items-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+
+  .result-card {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    padding: 1.15rem 1.3rem;
+    box-shadow: var(--cc-shadow-xs);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.15rem;
+    transition: transform var(--cc-transition), box-shadow var(--cc-transition), border-color var(--cc-transition);
+  }
+
+  .result-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--cc-shadow-md);
+    border-color: var(--cc-border-strong);
+  }
+
+  .result-body { flex: 1; min-width: 0; }
+
+  .result-title {
+    font-size: 1.03rem;
+    font-weight: 700;
+    color: var(--cc-text);
+    margin-bottom: 0.35rem;
+    line-height: 1.35;
+  }
+
+  .result-title a { color: var(--cc-text); text-decoration: none; }
+  .result-title a:hover { color: var(--cc-primary); }
+
+  .result-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--cc-text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .result-snippet {
+    font-size: 0.88rem;
+    color: var(--cc-text-secondary);
+    line-height: 1.55;
+  }
+
+  .result-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .price-tag {
+    font-family: var(--cc-font-display);
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--cc-text);
+  }
+
+  /* ── Web Section ── */
+  .web-group {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    padding: 1.3rem 1.45rem;
+    margin-top: 0.5rem;
+    box-shadow: var(--cc-shadow-xs);
+  }
+
+  .web-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--cc-text);
+    margin-bottom: 0.9rem;
+  }
+
+  .web-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .web-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    background: var(--cc-bg-subtle);
+    text-decoration: none;
+    color: var(--cc-text);
+    transition: border-color var(--cc-transition), background var(--cc-transition);
+  }
+
+  .web-card:hover { border-color: var(--cc-primary-border); background: var(--cc-surface); }
+
+  .web-thumb {
+    width: 84px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--cc-border);
+    flex-shrink: 0;
+  }
+
+  .web-fallback-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .web-card-title { font-size: 0.86rem; font-weight: 600; color: var(--cc-text); line-height: 1.35; }
+
+  .yt-attribution {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    font-size: 0.78rem;
+    color: var(--cc-text-muted);
+  }
+
+  .yt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.14rem 0.5rem;
+    border-radius: 5px;
+    background: var(--cc-bg-subtle);
+    border: 1px solid var(--cc-border);
+    color: var(--cc-text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .yt-play-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 12px;
+    border-radius: 3px;
+    background: #ff0000;
+    color: #ffffff;
+    font-size: 0.56rem;
+    line-height: 1;
+  }
+
+  /* ── Empty State ── */
+  .empty-state {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-lg);
+    padding: 3rem 1.5rem;
+    text-align: center;
+    box-shadow: var(--cc-shadow-xs);
+  }
+
+  .empty-icon-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--cc-bg-subtle);
+    color: var(--cc-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.9rem;
+  }
+
+  .empty-state h3 { font-size: 1.08rem; font-weight: 700; color: var(--cc-text); margin-bottom: 0.4rem; }
+  .empty-state p  { font-size: 0.9rem; color: var(--cc-text-muted); max-width: 460px; margin: 0 auto 1.15rem; }
+
+  .skeleton-wrap { display: none; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .skeleton-card { background: var(--cc-surface); border: 1px solid var(--cc-border); border-radius: var(--cc-radius-md); padding: 1.15rem 1.25rem; }
+
+  @media (max-width: 720px) {
+    .result-card { flex-direction: column; align-items: stretch; }
+    .result-side { flex-direction: row; align-items: center; justify-content: space-between; }
+  }
+
+  @media (max-width: 640px) {
+    .search-console { padding: 1rem; }
+    .search-bar { flex-direction: column; }
+    .search-submit-btn { padding: 0.72rem; }
+    .filter-chip { flex: 1 1 calc(50% - 0.5rem); }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<form id="search-form" autocomplete="off" onsubmit="return false;">
-  <div class="search-bar">
-    <input id="q" type="text" name="q" placeholder="e.g. ESP32, OpenCV, IoT workshop…"
-           value="{{ request.query_params.get('q', '') }}" autofocus />
-    <button type="submit" onclick="doSearch()">Search</button>
+<section class="search-console">
+  <div class="search-console-top">
+    <h1>Search Campus</h1>
+    <div class="sub">Explore lecture notes, marketplace items, project teams, and campus events.</div>
   </div>
-  <div class="filters">
-    <span>
-      <label for="f-category">Category</label>
-      <select id="f-category" name="category">
-        <option value="">All</option>
-        <option value="resources">Resources</option>
-        <option value="marketplace">Marketplace</option>
-        <option value="projects">Projects</option>
-        <option value="events">Events</option>
-      </select>
-    </span>
-    <span>
-      <label for="f-college">College</label>
-      <select id="f-college" name="college">
-        <option value="">All colleges</option>
-        {% for col in colleges %}
-        <option value="{{ col.short_name }}">{{ col.name }} ({{ col.short_name }})</option>
-        {% endfor %}
-      </select>
-    </span>
-    <span>
-      <label for="f-semester">Semester</label>
-      <select id="f-semester" name="semester">
-        <option value="">Any</option>
-        {% for s in range(1, 9) %}
-        <option value="{{ s }}">Sem {{ s }}</option>
-        {% endfor %}
-      </select>
-    </span>
-    <span>
-      <label for="f-price">Price ≤ ₹</label>
-      <input id="f-price" type="number" name="price_max" min="0" placeholder="—" style="width:6rem" />
-    </span>
+
+  <form id="search-form" autocomplete="off" onsubmit="return false;">
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <svg class="search-leading-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="q" type="text" name="q"
+               placeholder="e.g. ESP32, OpenCV, DBMS notes, multimeter, IoT workshop…"
+               value="{{ request.query_params.get('q', '') }}"
+               role="combobox" aria-autocomplete="list" aria-expanded="false"
+               aria-controls="suggest-box" {% if not request.query_params.get('q') %}autofocus{% endif %} />
+        <button type="button" id="clear-q-btn" class="search-clear-btn" onclick="clearSearchInput()" title="Clear search">×</button>
+        <div id="suggest-box" class="suggest-box" role="listbox" style="display:none"></div>
+      </div>
+      <button type="submit" class="search-submit-btn" onclick="doSearch()">Search</button>
+    </div>
+
+    <div class="controls-row">
+      <div class="cat-tabs" role="tablist" aria-label="Filter by category">
+        <button type="button" class="cat-tab active" data-cat="" onclick="selectCatTab('')">All</button>
+        <button type="button" class="cat-tab" data-cat="resources" onclick="selectCatTab('resources')">Resources</button>
+        <button type="button" class="cat-tab" data-cat="marketplace" onclick="selectCatTab('marketplace')">Marketplace</button>
+        <button type="button" class="cat-tab" data-cat="projects" onclick="selectCatTab('projects')">Projects</button>
+        <button type="button" class="cat-tab" data-cat="events" onclick="selectCatTab('events')">Events</button>
+      </div>
+
+      <div class="filters">
+        <input type="hidden" id="f-category" name="category" value="" />
+        <span class="filter-chip">
+          <label for="f-college">College</label>
+          <select id="f-college" name="college" onchange="onFilterChange()">
+            <option value="">All colleges</option>
+            {% for col in colleges %}
+            <option value="{{ col.short_name }}">{{ col.short_name }} — {{ col.name }}</option>
+            {% endfor %}
+          </select>
+        </span>
+        <span class="filter-chip">
+          <label for="f-semester">Semester</label>
+          <select id="f-semester" name="semester" onchange="onFilterChange()">
+            <option value="">Any</option>
+            {% for s in range(1, 9) %}
+            <option value="{{ s }}">Sem {{ s }}</option>
+            {% endfor %}
+          </select>
+        </span>
+        <span class="filter-chip">
+          <label for="f-price">Max ₹</label>
+          <input id="f-price" type="number" name="price_max" min="0" placeholder="Any" style="width:4.5rem" onchange="onFilterChange()" />
+        </span>
+        <button type="button" id="filter-reset-btn" class="filter-reset-link" onclick="clearFiltersAndSearch()">Reset</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<div class="status-row">
+  <div id="status-msg"></div>
+</div>
+
+<div id="error-banner" class="flash error" style="display:none;justify-content:space-between;" role="alert">
+  <span id="error-text"></span>
+  <button type="button" class="cc-btn cc-btn-sm cc-btn-danger" onclick="doSearch()">Retry</button>
+</div>
+
+<!-- Loading Skeletons -->
+<div id="loading-skeleton" class="skeleton-wrap" aria-hidden="true">
+  <div class="skeleton-card">
+    <div class="cc-skeleton" style="height:18px;width:48%;margin-bottom:10px;"></div>
+    <div class="cc-skeleton" style="height:13px;width:28%;margin-bottom:10px;"></div>
+    <div class="cc-skeleton" style="height:14px;width:85%;"></div>
   </div>
-</form>
-
-<div id="status-msg"></div>
-
-<!-- §5.5 four labelled groups -->
-<div id="group-resources" class="group" style="display:none">
-  <div class="group-heading">📚 Academic Resources (<span class="count">0</span>)</div>
-  <div class="items"></div>
-</div>
-
-<div id="group-marketplace" class="group" style="display:none">
-  <div class="group-heading">🛒 Marketplace (<span class="count">0</span>)</div>
-  <div class="items"></div>
-</div>
-
-<div id="group-projects" class="group" style="display:none">
-  <div class="group-heading" style="display:flex;align-items:center;justify-content:space-between;">
-    <span>👥 Projects &amp; Teams (<span class="count">0</span>)</span>
-    {# §16.1 WebVerse: discoverable "Post a Team" entry point from search results #}
-    <a href="/projects/new"
-       style="font-size:.82rem;font-weight:600;color:#3b82d4;text-decoration:none;">
-      + Post a Team
-    </a>
+  <div class="skeleton-card">
+    <div class="cc-skeleton" style="height:18px;width:62%;margin-bottom:10px;"></div>
+    <div class="cc-skeleton" style="height:13px;width:32%;margin-bottom:10px;"></div>
+    <div class="cc-skeleton" style="height:14px;width:78%;"></div>
   </div>
-  <div class="items"></div>
 </div>
 
-<div id="group-events" class="group" style="display:none">
-  <div class="group-heading">📅 Events &amp; Tech Content (<span class="count">0</span>)</div>
-  <div class="items"></div>
+<!-- Empty State -->
+<div id="empty-state" class="empty-state" style="display:none">
+  <div class="empty-icon-circle" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+  </div>
+  <h3 id="empty-title">No results found</h3>
+  <p>Try broader keywords, check spelling, or clear active filters to search across all campus categories.</p>
+  <button id="clear-filters-btn" class="cc-btn cc-btn-primary cc-btn-sm" type="button" onclick="clearFiltersAndSearch()" style="display:none">
+    Clear filters &amp; retry
+  </button>
 </div>
 
-<!-- §5.5 web section — separate fetch, not part of campus results -->
-<div id="group-web" class="web-group" style="display:none">
-  <div class="web-heading">🌐 Web Recommendations · Powered by YouTube (external, not part of CampusConnect)</div>
-  <div id="web-items"></div>
+<!-- Pre-Search Discovery Panel -->
+<div id="discover-panel" class="discover-panel">
+  <div class="discover-card">
+    <h2>Popular Topics Across Campus</h2>
+    <p>Click any topic to explore matching notes, marketplace items, and teams.</p>
+    <div class="topic-cloud">
+      {% set topics = popular_topics if popular_topics is defined else ["esp32", "dbms", "opencv", "operating systems", "arduino", "python", "mqtt", "robotics"] %}
+      {% for t in topics %}
+      <button type="button" class="topic-btn" onclick="quickSearch('{{ t }}')">{{ t }}</button>
+      {% endfor %}
+    </div>
+    <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--cc-border);display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <a href="/resources/upload" class="cc-btn cc-btn-sm">+ Share Notes</a>
+      <a href="/listings/new" class="cc-btn cc-btn-sm">+ List Item</a>
+      <a href="/projects/new" class="cc-btn cc-btn-sm">+ Post Team</a>
+    </div>
+  </div>
+
+  <div class="discover-card">
+    <h2>Browse by Partner Campus</h2>
+    <p>Filter search results to your college or browse across all campuses.</p>
+    <div class="college-badges">
+      {% for col in colleges %}
+      <div class="college-filter-row" onclick="applyCollegeQuick('{{ col.short_name }}')">
+        <span style="font-weight:600;color:var(--cc-text);">{{ col.name }}</span>
+        <span class="cc-badge cc-badge-neutral">{{ col.short_name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Grouped Results -->
+<div class="results-shell">
+  <div id="group-resources" class="group" style="display:none">
+    <div class="group-header">
+      <div class="group-title-wrap">
+        <span class="group-icon gi-res" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </span>
+        <span>Academic Resources (<span class="count">0</span>)</span>
+      </div>
+      <a href="/resources/upload" class="cc-btn cc-btn-sm">+ Share Notes</a>
+    </div>
+    <div class="items items-grid"></div>
+  </div>
+
+  <div id="group-marketplace" class="group" style="display:none">
+    <div class="group-header">
+      <div class="group-title-wrap">
+        <span class="group-icon gi-mkt" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+          </svg>
+        </span>
+        <span>Student Marketplace (<span class="count">0</span>)</span>
+      </div>
+      <a href="/listings/new" class="cc-btn cc-btn-sm">+ List Item</a>
+    </div>
+    <div class="items items-grid"></div>
+  </div>
+
+  <div id="group-projects" class="group" style="display:none">
+    <div class="group-header">
+      <div class="group-title-wrap">
+        <span class="group-icon gi-prj" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+          </svg>
+        </span>
+        <span>Projects &amp; Teams (<span class="count">0</span>)</span>
+      </div>
+      <a href="/projects/new" class="cc-btn cc-btn-sm cc-btn-primary">+ Post a Team</a>
+    </div>
+    <div class="items items-grid"></div>
+  </div>
+
+  <div id="group-events" class="group" style="display:none">
+    <div class="group-header">
+      <div class="group-title-wrap">
+        <span class="group-icon gi-evt" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span>Events &amp; Tech Updates (<span class="count">0</span>)</span>
+      </div>
+    </div>
+    <div class="items items-grid"></div>
+  </div>
+
+  <!-- External Web Video Tutorials -->
+  <div id="group-web" class="web-group" style="display:none">
+    <div class="web-heading">
+      <span>Related Video Tutorials</span>
+      <span style="font-size:0.77rem;font-weight:500;color:var(--cc-text-muted);">External learning suggestions</span>
+    </div>
+    <div id="web-items" class="web-grid"></div>
+    <div class="yt-attribution">
+      <span>Powered by</span>
+      <a class="yt-badge" href="https://www.youtube.com" target="_blank" rel="noopener">
+        <span class="yt-play-icon" aria-hidden="true">&#9654;</span>
+        <span>YouTube</span>
+      </a>
+    </div>
+  </div>
 </div>
 
 <script>
-  // ── helpers ──────────────────────────────────────────────────────────────
-
   function qs(id) { return document.getElementById(id); }
 
   function setStatus(msg) { qs("status-msg").textContent = msg; }
-
-  function hideAllGroups() {
-    ["resources", "marketplace", "projects", "events"].forEach(function(g) {
-      qs("group-" + g).style.display = "none";
-      qs("group-" + g).querySelector(".items").innerHTML = "";
-      qs("group-" + g).querySelector(".count").textContent = "0";
-    });
-    qs("group-web").style.display = "none";
-    qs("web-items").innerHTML = "";
-  }
-
-  // ── render helpers ───────────────────────────────────────────────────────
-
-  function renderResource(item) {
-    var id   = item.source_id || item.id || "";
-    var href = id ? "/resources/" + id : "#";
-    return '<div class="result-item">'
-      + '<div class="title"><a href="' + escHtml(href) + '" style="color:#1f2328;text-decoration:none;">'
-      + escHtml(item.title || item.doc_id)
-      + '</a></div>'
-      + '<div class="meta">'
-      + (item.college ? escHtml(item.college) + ' · ' : '')
-      + (item.semester ? 'Sem ' + item.semester + ' · ' : '')
-      + 'score ' + (item.score || 0).toFixed(3)
-      + '</div>'
-      + (item.snippet ? '<div class="snippet">' + escHtml(item.snippet) + '</div>' : '')
-      + '<div class="actions">'
-      + (id ? '<a href="' + escHtml(href) + '" style="text-decoration:none;"><button>View Resource</button></a>' : '')
-      + '</div>'
-      + '</div>';
-  }
-
-  function renderMarketplace(item) {
-    var id   = item.source_id || item.id || "";
-    var href = id ? "/listings/" + id : "#";
-    return '<div class="result-item">'
-      + '<div class="title"><a href="' + escHtml(href) + '" style="color:#1f2328;text-decoration:none;">'
-      + escHtml(item.title || item.doc_id)
-      + '</a></div>'
-      + '<div class="meta">'
-      + (item.price_inr != null ? '₹' + item.price_inr + ' · ' : '')
-      + (item.college ? escHtml(item.college) : '')
-      + '</div>'
-      + '<div class="actions">'
-      + (id ? '<a href="' + escHtml(href) + '" style="text-decoration:none;"><button>Contact Seller</button></a>' : '')
-      + '</div>'
-      + '</div>';
-  }
-
-  function renderProject(item) {
-    /* §16.1: title links to /projects/{id}; Request to Join goes there too */
-    var id    = item.source_id || item.id || "";
-    var href  = id ? "/projects/" + id : "#";
-    return '<div class="result-item">'
-      + '<div class="title"><a href="' + escHtml(href) + '" style="color:#1f2328;text-decoration:none;">'
-      + escHtml(item.title || item.doc_id)
-      + '</a></div>'
-      + '<div class="meta">'
-      + (item.post_type ? escHtml(item.post_type) + ' · ' : '')
-      + (item.status ? escHtml(item.status) : '')
-      + '</div>'
-      + (item.snippet ? '<div class="snippet">' + escHtml(item.snippet) + '</div>' : '')
-      + '<div class="actions">'
-      + (id ? '<a href="' + escHtml(href) + '" style="text-decoration:none;">'
-           + '<button>View &amp; Request to Join</button></a>' : '')
-      + '</div>'
-      + '</div>';
-  }
-
-  function renderEvent(item) {
-    return '<div class="result-item">'
-      + '<div class="title">' + escHtml(item.title || item.doc_id) + '</div>'
-      + '<div class="meta">'
-      + (item.event_date ? escHtml(item.event_date) : '')
-      + '</div>'
-      + '</div>';
-  }
-
-  function renderWebItem(item) {
-    return '<div class="web-item">• <a href="' + escHtml(item.url || '#') + '" target="_blank" rel="noopener">'
-      + escHtml(item.title || item.url) + '</a></div>';
-  }
 
   function escHtml(s) {
     return String(s)
@@ -291,7 +789,183 @@
       .replace(/"/g, "&quot;");
   }
 
-  // ── render a group ───────────────────────────────────────────────────────
+  function updateClearBtn() {
+    var btn = qs("clear-q-btn");
+    if (btn) btn.style.display = qs("q").value ? "inline-flex" : "none";
+  }
+
+  function clearSearchInput() {
+    qs("q").value = "";
+    updateClearBtn();
+    hideSuggestions();
+    hideAllGroups();
+    qs("discover-panel").style.display = "grid";
+    setStatus("");
+    qs("q").focus();
+  }
+
+  function selectCatTab(cat) {
+    qs("f-category").value = cat;
+    var tabs = document.querySelectorAll(".cat-tab");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle("active", tabs[i].getAttribute("data-cat") === cat);
+    }
+    syncResetBtn();
+    if (qs("q").value.trim()) doSearch();
+  }
+
+  function onFilterChange() {
+    syncResetBtn();
+    if (qs("q").value.trim()) doSearch();
+  }
+
+  function quickSearch(term) {
+    qs("q").value = term;
+    updateClearBtn();
+    doSearch();
+  }
+
+  function applyCollegeQuick(shortName) {
+    qs("f-college").value = shortName;
+    syncResetBtn();
+    if (!qs("q").value.trim()) {
+      qs("q").value = "esp32";
+      updateClearBtn();
+    }
+    doSearch();
+  }
+
+  function hasActiveFilters() {
+    return Boolean(
+      qs("f-category").value || qs("f-college").value || qs("f-semester").value || qs("f-price").value
+    );
+  }
+
+  function syncResetBtn() {
+    var b = qs("filter-reset-btn");
+    if (b) b.style.display = hasActiveFilters() ? "inline-block" : "none";
+  }
+
+  function clearFiltersAndSearch() {
+    qs("f-category").value = "";
+    qs("f-college").value = "";
+    qs("f-semester").value = "";
+    qs("f-price").value = "";
+    selectCatTab("");
+    if (qs("q").value.trim()) doSearch();
+  }
+
+  function hideAllGroups() {
+    ["resources", "marketplace", "projects", "events"].forEach(function(g) {
+      qs("group-" + g).style.display = "none";
+      qs("group-" + g).querySelector(".items").innerHTML = "";
+      qs("group-" + g).querySelector(".count").textContent = "0";
+    });
+    qs("group-web").style.display = "none";
+    qs("web-items").innerHTML = "";
+    qs("empty-state").style.display = "none";
+    qs("error-banner").style.display = "none";
+  }
+
+  function itemSourceId(item) {
+    if (item.source_id) return item.source_id;
+    if (item.id) return item.id;
+    if (item.doc_id && item.doc_id.indexOf("-") !== -1) {
+      var parsed = parseInt(item.doc_id.split("-")[1], 10);
+      if (!isNaN(parsed)) return parsed;
+    }
+    return "";
+  }
+
+  function renderResource(item) {
+    var id   = itemSourceId(item);
+    var href = id ? "/resources/" + id : "#";
+    return '<div class="result-card">'
+      + '<div class="result-body">'
+      + '<div class="result-title"><a href="' + escHtml(href) + '">' + escHtml(item.title || "Academic Resource") + '</a></div>'
+      + '<div class="result-meta">'
+      + (item.college ? '<span class="cc-badge cc-badge-neutral">' + escHtml(item.college) + '</span>' : '')
+      + (item.semester ? '<span class="cc-badge cc-badge-primary">Semester ' + escHtml(item.semester) + '</span>' : '')
+      + '</div>'
+      + (item.snippet ? '<div class="result-snippet">' + escHtml(item.snippet) + '</div>' : '')
+      + '</div>'
+      + '<div class="result-side">'
+      + (id ? '<a class="cc-btn cc-btn-sm" href="' + escHtml(href) + '">View Notes →</a>' : '')
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderMarketplace(item) {
+    var id   = itemSourceId(item);
+    var href = id ? "/listings/" + id : "#";
+    var priceHtml = (item.price_inr != null && item.price_inr > 0)
+      ? '<span class="price-tag">₹' + escHtml(item.price_inr) + '</span>'
+      : '<span class="cc-badge cc-badge-success">Free / Swap</span>';
+    return '<div class="result-card">'
+      + '<div class="result-body">'
+      + '<div class="result-title"><a href="' + escHtml(href) + '">' + escHtml(item.title || "Marketplace Item") + '</a></div>'
+      + '<div class="result-meta">'
+      + (item.college ? '<span class="cc-badge cc-badge-neutral">' + escHtml(item.college) + '</span>' : '')
+      + '<span class="cc-badge cc-badge-amber">Marketplace</span>'
+      + '</div>'
+      + '</div>'
+      + '<div class="result-side">'
+      + priceHtml
+      + (id ? '<a class="cc-btn cc-btn-sm" href="' + escHtml(href) + '">View Listing →</a>' : '')
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderProject(item) {
+    var id   = itemSourceId(item);
+    var href = id ? "/projects/" + id : "#";
+    var statusBadge = item.status === "open"
+      ? '<span class="cc-badge cc-badge-success">Open</span>'
+      : '<span class="cc-badge cc-badge-neutral">' + escHtml(item.status || "closed") + '</span>';
+    return '<div class="result-card">'
+      + '<div class="result-body">'
+      + '<div class="result-title"><a href="' + escHtml(href) + '">' + escHtml(item.title || "Project Team") + '</a></div>'
+      + '<div class="result-meta">'
+      + statusBadge
+      + (item.post_type ? '<span class="cc-badge cc-badge-primary">' + escHtml(item.post_type) + '</span>' : '')
+      + '</div>'
+      + (item.snippet ? '<div class="result-snippet">' + escHtml(item.snippet) + '</div>' : '')
+      + '</div>'
+      + '<div class="result-side">'
+      + (id ? '<a class="cc-btn cc-btn-sm cc-btn-primary" href="' + escHtml(href) + '">View Team →</a>' : '')
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderEvent(item) {
+    var safeLink = (item.link && /^https?:\/\//i.test(item.link)) ? item.link : "";
+    var titleHtml = safeLink
+      ? '<a href="' + escHtml(safeLink) + '" target="_blank" rel="noopener">' + escHtml(item.title || "Campus Event") + '</a>'
+      : escHtml(item.title || "Campus Event");
+    return '<div class="result-card">'
+      + '<div class="result-body">'
+      + '<div class="result-title">' + titleHtml + '</div>'
+      + '<div class="result-meta">'
+      + (item.post_type ? '<span class="cc-badge cc-badge-violet">' + escHtml(String(item.post_type).replace(/_/g, " ")) + '</span>' : '')
+      + (item.event_date ? '<span class="cc-badge cc-badge-neutral">' + escHtml(item.event_date) + '</span>' : '')
+      + '</div>'
+      + (item.snippet ? '<div class="result-snippet">' + escHtml(item.snippet) + '</div>' : '')
+      + '</div>'
+      + '<div class="result-side">'
+      + (safeLink ? '<a class="cc-btn cc-btn-sm" href="' + escHtml(safeLink) + '" target="_blank" rel="noopener">Open Link ↗</a>' : '')
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderWebItem(item) {
+    var visual = item.thumb
+      ? '<img class="web-thumb" src="' + escHtml(item.thumb) + '" alt="" loading="lazy" />'
+      : '<span class="web-fallback-icon" aria-hidden="true">&#9654;</span>';
+    return '<a class="web-card" href="' + escHtml(item.url || "#") + '" target="_blank" rel="noopener">'
+      + visual
+      + '<div class="web-card-title">' + escHtml(item.title || item.url) + '</div>'
+      + '</a>';
+  }
 
   var RENDERERS = {
     resources:   renderResource,
@@ -315,8 +989,6 @@
     container.style.display = "";
   }
 
-  // ── main search ──────────────────────────────────────────────────────────
-
   function buildSearchUrl(q) {
     var params = new URLSearchParams({ q: q });
     var cat = qs("f-category").value;
@@ -330,33 +1002,71 @@
     return "/api/search?" + params.toString();
   }
 
+  function showErrorBanner(msg) {
+    setStatus("");
+    qs("error-text").textContent = msg;
+    qs("error-banner").style.display = "flex";
+  }
+
   function doSearch() {
+    hideSuggestions();
     var q = qs("q").value.trim();
-    if (!q) return;
+    if (!q) {
+      hideAllGroups();
+      qs("discover-panel").style.display = "grid";
+      setStatus("Enter a keyword to search across resources, marketplace, teams, and events.");
+      return;
+    }
+
+    qs("discover-panel").style.display = "none";
     hideAllGroups();
+    qs("loading-skeleton").style.display = "flex";
     setStatus("Searching…");
 
-    // Internal results
     fetch(buildSearchUrl(q))
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (data.error) {
-          setStatus("Search unavailable — " + (data.error.message || "try again shortly."));
+      .then(function(r) {
+        return r.json().catch(function() {
+          throw new Error("invalid_response");
+        }).then(function(data) {
+          return { ok: r.ok, status: r.status, data: data };
+        });
+      })
+      .then(function(res) {
+        qs("loading-skeleton").style.display = "none";
+        var data = res.data || {};
+        if (!res.ok || data.error) {
+          var errCode = data.error && data.error.code;
+          if (res.status === 503 || errCode === "search_unavailable") {
+            showErrorBanner("Search service is starting up — please try again in a moment.");
+          } else {
+            showErrorBanner((data.error && data.error.message) || "Search temporarily unavailable.");
+          }
           return;
         }
         var groups = data.groups || {};
         var any = false;
+        var totalHits = 0;
         ["resources", "marketplace", "projects", "events"].forEach(function(key) {
-          if (groups[key]) { renderGroup(key, groups[key]); any = true; }
+          if (groups[key] && (groups[key].total || 0) > 0) {
+            renderGroup(key, groups[key]);
+            totalHits += groups[key].total || 0;
+            any = true;
+          }
         });
-        var took = data.took_ms != null ? " (" + data.took_ms + " ms)" : "";
-        setStatus(any ? 'Results for "' + q + '"' + took : 'No results found for "' + q + '".');
+        if (any) {
+          setStatus('Showing ' + totalHits + ' results for "' + q + '"');
+        } else {
+          setStatus('No results found for "' + q + '".');
+          qs("empty-title").textContent = 'No results found for "' + q + '"';
+          qs("clear-filters-btn").style.display = hasActiveFilters() ? "inline-flex" : "none";
+          qs("empty-state").style.display = "block";
+        }
       })
       .catch(function() {
-        setStatus("Search service temporarily unavailable.");
+        qs("loading-skeleton").style.display = "none";
+        showErrorBanner("Search service is starting up — please try again in a moment.");
       });
 
-    // External results — separate call (§5.5, §10.2)
     fetch("/api/web?" + new URLSearchParams({ q: q }).toString())
       .then(function(r) { return r.json(); })
       .then(function(data) {
@@ -366,24 +1076,192 @@
           html += renderWebItem(data.items[i]);
         }
         qs("web-items").innerHTML = html;
-        qs("group-web").style.display = "";
+        qs("group-web").style.display = "block";
       })
-      .catch(function() { /* silent — web section is optional */ });
+      .catch(function() {});
   }
 
-  // ── auto-search if ?q= is already in the URL ─────────────────────────────
+  // ── Search-bar autocomplete suggestions ──────────────────────────────────
+  var _suggestItems = [];
+  var _suggestActive = -1;
+  var _suggestTimer = null;
+  var _suggestSeq = 0;
+
+  function hideSuggestions() {
+    _suggestItems = [];
+    _suggestActive = -1;
+    var box = qs("suggest-box");
+    var inp = qs("q");
+    if (box) { box.style.display = "none"; box.innerHTML = ""; }
+    if (inp) {
+      inp.classList.remove("has-suggestions");
+      inp.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function formatSuggestLabel(text, rawQuery) {
+    var q = rawQuery.trim();
+    var tl = text.toLowerCase();
+    var ql = q.toLowerCase();
+    if (!ql) return escHtml(text);
+    if (tl.indexOf(ql) === 0) {
+      var head = text.slice(0, ql.length);
+      var tail = text.slice(ql.length);
+      return escHtml(head) + (tail ? "<strong>" + escHtml(tail) + "</strong>" : "");
+    }
+    var idx = tl.indexOf(ql);
+    if (idx > 0) {
+      return escHtml(text.slice(0, idx))
+        + "<strong>" + escHtml(text.slice(idx, idx + ql.length)) + "</strong>"
+        + escHtml(text.slice(idx + ql.length));
+    }
+    return "<strong>" + escHtml(text) + "</strong>";
+  }
+
+  function renderSuggestions(items, rawQuery) {
+    var box = qs("suggest-box");
+    var inp = qs("q");
+    _suggestItems = items || [];
+    _suggestActive = -1;
+    if (!box || _suggestItems.length === 0) {
+      hideSuggestions();
+      return;
+    }
+    var kindMeta = {
+      topic:       { label: "suggestion", cls: "suggest-kind-topic",       icon: '<path d="M21 21l-4.35-4.35M11 19A8 8 0 1 0 11 3a8 8 0 0 0 0 16z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>' },
+      resource:    { label: "resource",   cls: "suggest-kind-resource",    icon: '<path d="M4 2h12l4 4v16H4V2zM8 10h8M8 14h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>' },
+      marketplace: { label: "item",       cls: "suggest-kind-marketplace", icon: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" stroke="currentColor" stroke-width="2" fill="none"/><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2"/>' },
+      project:     { label: "project",    cls: "suggest-kind-project",     icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" stroke-width="2"/>' },
+      event:       { label: "event",      cls: "suggest-kind-event",       icon: '<rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="2"/><line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2"/><line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/>' }
+    };
+    var html = "";
+    for (var i = 0; i < _suggestItems.length; i++) {
+      var it = _suggestItems[i];
+      var km = kindMeta[it.kind] || kindMeta.topic;
+      var svgIcon = '<svg class="suggest-icon" viewBox="0 0 24 24" aria-hidden="true">' + km.icon + '</svg>';
+      html += '<div class="suggest-item" role="option" data-idx="' + i + '">'
+        + svgIcon
+        + '<span class="suggest-label">' + formatSuggestLabel(it.text, rawQuery) + '</span>'
+        + '<span class="suggest-kind ' + km.cls + '">' + escHtml(km.label) + '</span>'
+        + '</div>';
+    }
+    box.innerHTML = html;
+    box.style.display = "block";
+    if (inp) {
+      inp.classList.add("has-suggestions");
+      inp.setAttribute("aria-expanded", "true");
+    }
+
+    var rows = box.querySelectorAll(".suggest-item");
+    for (var j = 0; j < rows.length; j++) {
+      (function(idx) {
+        rows[idx].addEventListener("mousedown", function(ev) {
+          ev.preventDefault();
+          selectSuggestion(idx);
+        });
+      })(j);
+    }
+  }
+
+  function selectSuggestion(idx) {
+    if (idx < 0 || idx >= _suggestItems.length) return;
+    qs("q").value = _suggestItems[idx].text;
+    updateClearBtn();
+    hideSuggestions();
+    doSearch();
+  }
+
+  function setActiveSuggestion(nextIdx) {
+    var box = qs("suggest-box");
+    if (!box || _suggestItems.length === 0) return;
+    if (nextIdx < 0) nextIdx = _suggestItems.length - 1;
+    if (nextIdx >= _suggestItems.length) nextIdx = 0;
+    _suggestActive = nextIdx;
+    var rows = box.querySelectorAll(".suggest-item");
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].classList.toggle("active", i === _suggestActive);
+    }
+  }
+
+  function fetchSuggestions() {
+    var val = qs("q").value;
+    if (!val.trim()) {
+      hideSuggestions();
+      return;
+    }
+    var seq = ++_suggestSeq;
+    fetch("/api/suggest?" + new URLSearchParams({ q: val, limit: "7" }).toString())
+      .then(function(r) { return r.ok ? r.json() : { suggestions: [] }; })
+      .then(function(data) {
+        if (seq !== _suggestSeq) return;
+        if (document.activeElement !== qs("q")) return;
+        renderSuggestions(data.suggestions || [], val);
+      })
+      .catch(function() {});
+  }
+
   (function() {
     var params = new URLSearchParams(window.location.search);
+    var cat = params.get("category");
+    if (cat) selectCatTab(cat);
+    var col = params.get("college");
+    if (col) qs("f-college").value = col;
+    var sem = params.get("semester");
+    if (sem) qs("f-semester").value = sem;
     var q = params.get("q");
+    updateClearBtn();
+    syncResetBtn();
     if (q) {
       qs("q").value = q;
+      updateClearBtn();
       doSearch();
     }
   })();
 
-  // ── submit on Enter ───────────────────────────────────────────────────────
+  var _suppressFocusSuggest = Boolean(new URLSearchParams(window.location.search).get("q"));
+
+  qs("q").addEventListener("input", function() {
+    _suppressFocusSuggest = false;
+    updateClearBtn();
+    clearTimeout(_suggestTimer);
+    if (!qs("q").value.trim()) {
+      hideSuggestions();
+      return;
+    }
+    _suggestTimer = setTimeout(fetchSuggestions, 80);
+  });
+
+  qs("q").addEventListener("pointerdown", function() {
+    _suppressFocusSuggest = false;
+  });
+
+  qs("q").addEventListener("focus", function() {
+    if (_suppressFocusSuggest) return;
+    if (qs("q").value.trim()) fetchSuggestions();
+  });
+
+  qs("q").addEventListener("blur", function() {
+    setTimeout(hideSuggestions, 120);
+  });
+
   qs("q").addEventListener("keydown", function(e) {
-    if (e.key === "Enter") doSearch();
+    if (e.key === "ArrowDown" && _suggestItems.length > 0) {
+      e.preventDefault();
+      setActiveSuggestion(_suggestActive + 1);
+    } else if (e.key === "ArrowUp" && _suggestItems.length > 0) {
+      e.preventDefault();
+      setActiveSuggestion(_suggestActive === -1 ? _suggestItems.length - 1 : _suggestActive - 1);
+    } else if (e.key === "Escape") {
+      hideSuggestions();
+    } else if (e.key === "Enter") {
+      if (_suggestActive >= 0 && _suggestActive < _suggestItems.length) {
+        e.preventDefault();
+        selectSuggestion(_suggestActive);
+      } else {
+        hideSuggestions();
+        doSearch();
+      }
+    }
   });
 </script>
 {% endblock %}

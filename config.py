@@ -10,10 +10,19 @@ In production, override SECRET_KEY via an environment variable or a .env file.
 import os
 import pathlib
 
+ROOT = pathlib.Path(__file__).resolve().parent
+
+# Load .env automatically so secrets and keys apply consistently across all
+# processes (P0-P6 and standalone uvicorn).
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+except ImportError:
+    pass
+
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-ROOT = pathlib.Path(__file__).resolve().parent
 
 DB_PATH     = ROOT / "data" / "campus.db"
 STORAGE_DIR = ROOT / "data" / "storage"

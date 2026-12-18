@@ -32,8 +32,10 @@ CampusConnect maps core Computer Science subjects directly to dedicated engines,
 | **WebVerse** | Web Technology | FastAPI application, Jinja2 SSR templates, RESTful API endpoints, session management. | FastAPI, Starlette, Jinja2, Uvicorn |
 | **DataVault** | Database Management (DBMS) | SQLite with WAL mode, relational schema (14 tables), transactions, seed datasets, benchmark baselines. | SQLite3, WAL mode |
 | **ProcessCore** | Operating Systems | 7-process orchestration, supervisor liveness monitoring, IPC pipes & sockets, shared-memory heartbeats. | `multiprocessing`, IPC, shared memory |
-| **DocMind** | Information Retrieval & DMS | Document text extraction, custom tokenizer & stemmer, inverted index writer/reader, segment merge, BM25F-lite ranker. | Python, `pypdf`, `python-docx`, `python-pptx` |
-| **DevFlow** | Software Engineering | Automated test suite (376 tests), benchmarks, recovery verification, and project management CLI. | `pytest`, `manage.py` |
+| **DocMind / RankLogic** | DSA & Information Retrieval | Document text extraction, custom tokenizer & stemmer, inverted index writer/reader, segment merge, BM25F-lite ranker. | Python, `pypdf`, `python-docx`, `python-pptx` |
+| **DevFlow** | Software Engineering | Automated test suite (unit, concurrency, integration, recovery), benchmarks, recovery verification, and project management CLI. | `pytest`, `manage.py` |
+
+> **Presentation Note (`RankLogic` ↔ `DocMind`)**: Engine 2 is referred to as **RankLogic (DSA)** in the Gate 0/1 review slides and is implemented across `docmind/` (tokenization, text extraction, WAL, segments, recovery) and `processcore/scoring.py` / `processcore/ranking_service.py` (BM25F-lite scoring and ranking service).
 
 ### Multi-Process Pipeline
 
@@ -47,8 +49,8 @@ The runtime environment consists of 7 isolated OS processes coordinated by a sup
           ┌──────────────┬───────────┴───────────┬──────────────┐
           ▼              ▼                       ▼              ▼
    ┌─────────────┐ ┌─────────────┐        ┌─────────────┐ ┌─────────────┐
-   │ P1: Web/API │ │ P2, P3: Doc │        │ P4: Search  │ │ P6: Web/API │
-   │  (FastAPI)  │ │   Workers   │        │   Service   │ │  External   │
+   │ P1: Web/API │ │ P2: Doc     │        │ P4: Search  │ │ P6: Web/API │
+   │  (FastAPI)  │ │ Workers (×2)│        │   Service   │ │  External   │
    └──────┬──────┘ └──────┬──────┘        └──────┬──────┘ └─────────────┘
           │               │ spool                │ query
           │               ▼                      ▼
@@ -65,8 +67,8 @@ The runtime environment consists of 7 isolated OS processes coordinated by a sup
 
 1. **P0 (Supervisor)**: Launches child processes in dependency order, tracks liveness via a shared-memory heartbeat array, and restarts failed processes with exponential backoff.
 2. **P1 (Web/API Server)**: Serves user-facing HTML templates and JSON API routes via Uvicorn/FastAPI.
-3. **P2 & P3 (Document Extraction Workers)**: Extract text asynchronously from uploaded PDFs, slide decks, and documents without blocking the web server.
-4. **P3 (Single-Writer Indexer)**: Writes postings to disk segments with write-ahead logging (WAL) and atomic manifest swap.
+3. **P2 (Document Extraction Workers ×2)**: Extract text asynchronously from uploaded PDFs, slide decks, and documents without blocking the web server.
+4. **P3 (Single-Writer Indexer)**: Writes postings to disk segments with write-ahead logging (WAL), atomic manifest swap, and `/api/admin/commit` force-flush control.
 5. **P4 (Search Service)**: Tokenizes incoming search queries, loads immutable segment snapshots, gathers candidate documents, and applies filters.
 6. **P5 (Ranking Service)**: Scores candidates using BM25F-lite with per-category statistics and status decay factors.
 7. **P6 (External Search)**: Fetches external YouTube/web recommendations asynchronously with a local cache and timeout fallback.
@@ -145,7 +147,7 @@ Once started, open your browser at:
 
 ## 5. Running Tests
 
-The test suite covers unit tests, integration pipelines, concurrency transactions, and crash recovery:
+The test suite covers unit tests, integration pipelines, concurrency transactions, crash recovery, and search quality:
 
 ```bash
 # Run all tests
@@ -159,9 +161,10 @@ pytest tests/unit/
 pytest tests/integration/
 pytest tests/concurrency/
 pytest tests/recovery/
+pytest tests/quality/
 ```
 
-All **376 tests** pass with zero failures.
+All **410 tests** pass with zero failures.
 
 ---
 

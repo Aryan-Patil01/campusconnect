@@ -71,23 +71,19 @@ _PROCESS_NAMES = ["supervisor", "web_api", "worker_1", "worker_2",
 async def health():
     """
     Return the live process-status table (§17.4a).
-
-    Shape:
-      {
-        "uptime_s": 42.3,
-        "processes": [
-          {"name": "search",  "status": "unknown"},
-          ...
-        ]
-      }
-
-    When ProcessCore heartbeats are wired, "status" will be
-    "ok" | "stale" | "dead" | "unknown".
     """
+    from processcore import heartbeat
+
+    hb = heartbeat.get_shared_heartbeats()
+    if hb is not None:
+        processes = heartbeat.health_status(hb)
+    else:
+        processes = [
+            {"name": name, "status": "unknown", "alive": False, "last_beat_ms": None}
+            for name in _PROCESS_NAMES
+        ]
+
     return {
         "uptime_s": round(time.time() - _START_TIME, 1),
-        "processes": [
-            {"name": name, "status": "unknown"}
-            for name in _PROCESS_NAMES
-        ],
+        "processes": processes,
     }

@@ -4,80 +4,80 @@
 
 {% block head %}
 <style>
-  .login-card {
-    max-width: 400px;
-    margin: 4rem auto 0;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    padding: 2rem;
+  .admin-auth-card {
+    max-width: 430px;
+    margin: 2.5rem auto 0;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-top: 4px solid #0f172a;
+    border-radius: var(--cc-radius-lg);
+    padding: 2.15rem 2rem;
+    box-shadow: var(--cc-shadow-lg);
   }
-  .login-card h1 {
-    font-size: 1.25rem;
+
+  .admin-shield {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--cc-radius-full);
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 0.72rem;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+
+  .admin-auth-card h1 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--cc-text);
     margin-bottom: 0.25rem;
   }
-  .login-card .subtitle {
+
+  .admin-auth-card .subtitle {
     font-size: 0.88rem;
-    color: #57606a;
+    color: var(--cc-text-muted);
     margin-bottom: 1.5rem;
   }
-  .form-group { margin-bottom: 1rem; }
-  .form-group label {
-    display: block;
-    font-size: 0.88rem;
-    font-weight: 600;
-    margin-bottom: 0.3rem;
-    color: #1f2328;
-  }
-  .form-group input {
-    width: 100%;
-    padding: 0.55rem 0.75rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 4px;
-    font-size: 0.95rem;
-  }
-  .form-group input:focus {
-    outline: none;
-    border-color: #3b82d4;
-  }
-  .btn-primary {
-    width: 100%;
-    padding: 0.6rem;
-    background: #3b82d4;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 0.5rem;
-  }
-  .btn-primary:hover { background: #2563b0; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="login-card">
-  <h1>Admin Login</h1>
-  <p class="subtitle">CampusConnect administration panel</p>
+<div class="admin-auth-card">
+  <div class="admin-shield">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+    </svg>
+    <span>Restricted Console</span>
+  </div>
+  <h1>Administrator Sign In</h1>
+  <p class="subtitle">Sign in to manage campus events, announcements, and moderation reports.</p>
 
   {% if error %}
   <div class="flash error">{{ error }}</div>
   {% endif %}
 
   <form method="post" action="/admin/login">
-    <div class="form-group">
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" required autofocus
+    <div class="cc-field">
+      <label class="cc-label" for="email">Admin Email</label>
+      <input class="cc-input" type="email" id="email" name="email" required autofocus
              placeholder="admin@campusconnect" />
     </div>
-    <div class="form-group">
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" required
+    <div class="cc-field">
+      <label class="cc-label" for="password">Password</label>
+      <input class="cc-input" type="password" id="password" name="password" required
              placeholder="••••••••" />
     </div>
-    <button type="submit" class="btn-primary">Sign in</button>
+    <button type="submit" class="cc-btn cc-btn-primary cc-btn-lg cc-btn-block" style="margin-top:0.5rem;">
+      Sign In to Console
+    </button>
   </form>
+
+  <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--cc-border);text-align:center;font-size:0.83rem;color:var(--cc-text-muted);">
+    Not an administrator? <a href="/login" style="font-weight:600;text-decoration:none;">Go to Student Login</a>
+  </div>
 </div>
 {% endblock %}

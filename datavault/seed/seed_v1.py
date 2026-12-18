@@ -46,11 +46,12 @@ def run(conn) -> None:
         "SELECT id FROM resources WHERE title = 'SEED-V1-SENTINEL'"
     ).fetchone()
     if sentinel:
+        ensure_kle_tech(conn)
         print(
             "seed_v1 already applied (sentinel row found). "
-            "Drop and re-create the DB to re-seed."
+            "Ensured KLE Tech seed data is present."
         )
-        sys.exit(0)
+        return
 
     # ------------------------------------------------------------------
     # Resolve existing colleges and users
@@ -1507,6 +1508,8 @@ def run(conn) -> None:
     conn.commit()
     print(f"  events inserted: {len(event_rows)}")
 
+    ensure_kle_tech(conn)
+
     # ==================================================================
     # Summary
     # ==================================================================
@@ -1527,3 +1530,186 @@ def run(conn) -> None:
     print(f"  -----------------")
     print(f"  content total: {total}")
     print(f"  index_jobs  : {_count('index_jobs')} queued")
+
+
+def ensure_kle_tech(conn) -> None:
+    """
+    Idempotently add KLE Technological University (Belagavi Campus),
+    KLE Tech student accounts, and sample KLE Tech content across all four
+    categories (resources, marketplace, team posts, events).
+    """
+    existing_kle = conn.execute(
+        "SELECT id FROM colleges WHERE short_name = 'KLE'"
+    ).fetchone()
+    if existing_kle:
+        return
+
+    import bcrypt
+    from datavault.repos import resources, listings, teams, events as ev_repo
+
+    conn.execute(
+        "INSERT INTO colleges (name, short_name) VALUES (?, ?)",
+        ("KLE Technological University", "KLE"),
+    )
+    conn.commit()
+
+    kle_id = conn.execute(
+        "SELECT id FROM colleges WHERE short_name = 'KLE'"
+    ).fetchone()["id"]
+
+    _pw = bcrypt.hashpw(b"Password1!", bcrypt.gensalt(rounds=4)).decode()
+    kle_users = [
+        ("Aryan Patil",          "aryan@kletech.ac.in"),
+        ("Namrata Suryavanshi",  "namrata@kletech.ac.in"),
+        ("Vikas Betageri",       "vikas@kletech.ac.in"),
+        ("Laviza Maniyar",       "laviza@kletech.ac.in"),
+    ]
+    for name, email in kle_users:
+        exists = conn.execute(
+            "SELECT id FROM users WHERE email = ?", (email,)
+        ).fetchone()
+        if not exists:
+            conn.execute(
+                "INSERT INTO users (name, email, password_hash, role, college_id) "
+                "VALUES (?, ?, ?, 'student', ?)",
+                (name, email, _pw, kle_id),
+            )
+    conn.commit()
+
+    u = {
+        row["email"]: row["id"]
+        for row in conn.execute("SELECT id, email FROM users").fetchall()
+    }
+    aryan   = u["aryan@kletech.ac.in"]
+    namrata = u["namrata@kletech.ac.in"]
+    vikas   = u["vikas@kletech.ac.in"]
+    laviza  = u["laviza@kletech.ac.in"]
+    admin_row = conn.execute(
+        "SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1"
+    ).fetchone()
+    admin_id = admin_row["id"] if admin_row else aryan
+
+    def _sha(s: str) -> str:
+        return hashlib.sha256(s.encode()).hexdigest()
+
+    kle_resources = [
+        (namrata, "Operating Systems Process & IPC Lab Manual (KLE Tech)",
+         "Process lifecycle, pipes, shared memory heartbeats, and crash recovery labs.",
+         "lab-manual", "CS501", "Operating Systems", 5, "CSE",
+         "os, ipc, pipes, processcore, kle", "kle_os_ipc_manual.pdf"),
+        (vikas, "Data Structures & Inverted Indexing – Lecture Notes",
+         "Tokenization, postings lists, segment merge, and BM25F ranking notes.",
+         "notes", "CS402", "Data Structures & Algorithms", 4, "CSE",
+         "dsa, inverted-index, bm25, ranklogic, kle", "kle_dsa_index_notes.pdf"),
+        (laviza, "DBMS ACID Transactions & Normalization Guide",
+         "3NF schema design, SQLite WAL mode, and BEGIN IMMEDIATE concurrency safety.",
+         "notes", "CS503", "DBMS", 5, "CSE",
+         "dbms, sqlite, acid, normalization, kle", "kle_dbms_acid_notes.pdf"),
+        (aryan, "ESP32 & FreeRTOS Capstone Project Report (KLE Belagavi)",
+         "Multi-sensor IoT node built at KLE Tech Belagavi Campus with MQTT telemetry.",
+         "project-report", "CS601", "IoT", 6, "CSE",
+         "esp32, freertos, iot, mqtt, kle", "kle_esp32_capstone.pdf"),
+    ]
+    for idx, (uid, title, desc, rtype, code, subj, sem, dept, tags, fname) in enumerate(kle_resources):
+        resources.create(
+            conn,
+            uploader_id=uid,
+            title=title,
+            description=desc,
+            resource_type=rtype,
+            course_code=code,
+            subject=subj,
+            semester=sem,
+            department=dept,
+            college_id=kle_id,
+            tags=tags,
+            file_path=f"storage/resources/2026/kle_{idx:02d}_{fname}",
+            original_name=fname,
+            size_bytes=(idx + 1) * 48000,
+            sha256=_sha(f"v1-kle-resource-{idx}-{fname}"),
+        )
+
+    kle_listings = [
+        (aryan, "ESP32-WROOM-32 DevKit + Breadboard (KLE Belagavi)",
+         "Tested ESP32 board with USB cable and 830-point breadboard near KLE hostel.",
+         "microcontroller", "like_new", "sell", 350,
+         "esp32, devkit, iot, kle", "email", "aryan@kletech.ac.in"),
+        (vikas, "8-Channel USB Logic Analyzer (24MHz)",
+         "Works with PulseView for SPI, I2C, and UART debugging.",
+         "tool", "used", "sell", 450,
+         "logic-analyzer, spi, i2c, debug, kle", "email", "vikas@kletech.ac.in"),
+        (laviza, "Database System Concepts (Silberschatz) – 7th Ed",
+         "Clean copy, great for DBMS and Gate prep.",
+         "book", "like_new", "sell", 500,
+         "dbms, silberschatz, textbook, kle", "email", "laviza@kletech.ac.in"),
+    ]
+    for seller, title, desc, cat, cond, ltype, price, tags, method, val in kle_listings:
+        listings.create(
+            conn,
+            seller_id=seller,
+            title=title,
+            description=desc,
+            category=cat,
+            condition=cond,
+            listing_type=ltype,
+            price_inr=price,
+            college_id=kle_id,
+            tags=tags,
+            contact_method=method,
+            contact_value=val,
+        )
+
+    kle_teams = [
+        (aryan, "KLE Tech Campus Search & Indexing Engine",
+         "Building a multi-process campus search engine with WAL recovery and BM25F.",
+         "project", 4, "python, fastapi, sqlite, search, kle",
+         [{"role_name": "Systems / OS Dev", "skills": "python, multiprocessing, ipc", "slots": 1},
+          {"role_name": "Frontend Dev", "skills": "html, css, js", "slots": 1}]),
+        (namrata, "SIH 2026 – Low-Power LoRaWAN Flood Alert System",
+         "Smart Belagavi river-level monitoring node using ESP32 and LoRaWAN.",
+         "hackathon", 4, "esp32, lorawan, iot, hackathon, kle",
+         [{"role_name": "Embedded Dev", "skills": "esp32, c++", "slots": 1},
+          {"role_name": "Backend Dev", "skills": "fastapi, sqlite", "slots": 1}]),
+        (vikas, "Automated Lab Equipment Tracker (RFID + ESP32)",
+         "Track lab kits across CSE labs at KLE Tech using RC522 RFID and ESP32.",
+         "project", 3, "rfid, esp32, sqlite, kle",
+         [{"role_name": "Hardware Dev", "skills": "esp32, rfid", "slots": 1}]),
+    ]
+    for owner, title, desc, ptype, size, tags, roles in kle_teams:
+        teams.create_post(
+            conn,
+            owner_id=owner,
+            title=title,
+            description=desc,
+            post_type=ptype,
+            college_id=kle_id,
+            team_size=size,
+            tags=tags,
+            roles=roles,
+        )
+
+    kle_events = [
+        ("announcement", "KLE Tech CSE Mini-Project Gate 1 Review & Showcase",
+         "Department of CSE, KLE Technological University Belagavi Campus Gate 1 project review.",
+         "2026-11-28", "https://kletech.ac.in/cse/mini-project-showcase",
+         "kle, cse, gate1, showcase, belagavi"),
+        ("workshop", "KLE Belagavi IoT & Embedded Systems Bootcamp 2026",
+         "Hands-on ESP32, FreeRTOS, and sensor interfacing workshop hosted at KLE Tech.",
+         "2026-12-06", "https://kletech.ac.in/events/iot-bootcamp",
+         "kle, esp32, iot, workshop, belagavi"),
+    ]
+    for ptype, title, body, edate, link, tags in kle_events:
+        ev = ev_repo.create(
+            conn,
+            admin_id=admin_id,
+            post_type=ptype,
+            title=title,
+            body=body,
+            event_date=edate,
+            link=link,
+            tags=tags,
+        )
+        ev_repo.publish(conn, ev["id"])
+
+    conn.commit()
+    print("  KLE Tech seed data applied (1 college, 4 users, 12 content items).")

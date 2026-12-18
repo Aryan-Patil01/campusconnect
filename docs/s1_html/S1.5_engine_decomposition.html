@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S1.5 — Engine Decomposition and Requirements Mapping | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17.5px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+h4 {
+  color: var(--navy);
+  font-size: 13.5px;
+  margin: 12px 0 6px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.cards-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 6px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+.kpi-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 2px 0 4px 0;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 8px 0 16px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px 0;
+  font-size: 12.8px;
+}
+.table-wrap table {
+  margin: 0;
+}
+table.matrix {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 10.6px;
+}
+table.matrix th,
+table.matrix td {
+  padding: 5.5px 6px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+table.matrix code {
+  font-size: 10px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 8px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 7.5px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.b-mand { background: #dbeafe; color: #1e40af; }
+.b-chal { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11.8px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.engine-card {
+  border: 1.5px solid var(--navy-mid);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin: 18px 0;
+  background: #ffffff;
+}
+.engine-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 12px;
+}
+.engine-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--navy);
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S1 · FUNCTIONAL REQUIREMENTS ENGINEERING · S1.5</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S1.5: Engine Decomposition and Requirements Mapping</h1>
+      <p>Requirement clustering (C1–C4), 11-column Engine Decomposition Matrix (E1–E4), Requirements Traceability Matrix, and Engine Description Sheets.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+        <div class="meta-item"><strong>Team Engines</strong>E1 Vikas B · E2 Laviza M · E3 Namrata S · E4 Aryan P</div>
+        <div class="meta-item"><strong>Verification Suite</strong>411 Passing Automated Pytest Checks</div>
+      </div>
+    </header>
+    
+<h2>1. Common Team Information &amp; Engine Ownership Roster</h2>
+<table>
+  <thead>
+    <tr><th style="width:8%">Sl. No.</th><th style="width:16%">SRN</th><th style="width:24%">Student Name</th><th style="width:52%">Engine Owned</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><code>[Enter SRN]</code></td><td><strong>Vikas Betageri</strong></td><td><code>E1</code> &mdash; Indexing, Search &amp; BM25F Ranking (<code>DocMind / RankLogic</code>)</td></tr>
+    <tr><td>2</td><td><code>[Enter SRN]</code></td><td><strong>Laviza Maniyar</strong></td><td><code>E2</code> &mdash; Relational Data, Validation &amp; Traceability (<code>DataVault</code>)</td></tr>
+    <tr><td>3</td><td><code>[Enter SRN]</code></td><td><strong>Namrata Suryavanshi</strong></td><td><code>E3</code> &mdash; Multi-Process Orchestration &amp; IPC (<code>ProcessCore</code>)</td></tr>
+    <tr><td>4</td><td><code>[Enter SRN]</code></td><td><strong>Aryan Sunil Patil</strong></td><td><code>E4</code> &mdash; Web Interface, Auth &amp; External Integration (<code>WebVerse</code>)</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Requirement Clustering Sheet (C1–C4) &amp; Architecture Diagram</h2>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrS15" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="920" height="310" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="460" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2942">CampusConnect — 4-Engine Decomposition &amp; Strict Ownership Boundaries (E1–E4)</text>
+
+    <!-- E4 WebVerse Top-Left -->
+    <rect x="25" y="45" width="270" height="110" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <text x="160" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">E4 · WebVerse (Aryan Sunil Patil)</text>
+    <text x="160" y="83" text-anchor="middle" font-size="9.5" fill="#334155">Cluster C4 · FR-01, FR-10, FR-13, FR-14</text>
+    <text x="160" y="101" text-anchor="middle" font-size="9.5" fill="#475569">FastAPI (27 APIs) + 17 Jinja2 Templates</text>
+    <text x="160" y="117" text-anchor="middle" font-size="9.5" fill="#475569">bcrypt + Session RBAC + Upload Gate</text>
+    <text x="160" y="133" text-anchor="middle" font-size="9.5" fill="#991b1b">P6 YouTube API (2s timeout + Circuit Breaker)</text>
+
+    <!-- E3 ProcessCore Top-Right -->
+    <rect x="335" y="45" width="250" height="110" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+    <text x="460" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">E3 · ProcessCore (Namrata S.)</text>
+    <text x="460" y="83" text-anchor="middle" font-size="9.5" fill="#334155">Cluster C3 · FR-11, FR-12, NFR-04, NFR-05</text>
+    <text x="460" y="101" text-anchor="middle" font-size="9.5" fill="#475569">Supervisor P0 + Heartbeat Array</text>
+    <text x="460" y="117" text-anchor="middle" font-size="9.5" fill="#475569">Private Worker Pipes + Authkey TCP</text>
+    <text x="460" y="133" text-anchor="middle" font-size="9.5" fill="#475569">Single-Writer Lock + Auto-Respawn</text>
+
+    <!-- E1 DocMind / RankLogic Bottom-Right -->
+    <rect x="625" y="45" width="270" height="110" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+    <text x="760" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">E1 · DocMind / RankLogic (Vikas B.)</text>
+    <text x="760" y="83" text-anchor="middle" font-size="9.5" fill="#334155">Cluster C1 · FR-02–06, NFR-01</text>
+    <text x="760" y="101" text-anchor="middle" font-size="9.5" fill="#475569">PDF/DOCX/PPTX Extract &amp; Tokenizer</text>
+    <text x="760" y="117" text-anchor="middle" font-size="9.5" fill="#475569">&lt;IHHH Segments + wal.log + MANIFEST</text>
+    <text x="760" y="133" text-anchor="middle" font-size="9.5" fill="#475569">BM25F-lite (3/2/1, K1=1.2, B=0.75)</text>
+
+    <!-- E2 DataVault Bottom Center -->
+    <rect x="220" y="195" width="480" height="96" rx="8" fill="#f0fdfa" stroke="#047857" stroke-width="1.8"/>
+    <text x="460" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">E2 · DataVault &amp; Traceability (Laviza Maniyar)</text>
+    <text x="460" y="233" text-anchor="middle" font-size="9.5" fill="#334155">Cluster C2 · FR-07, FR-08, FR-09, FR-12, FR-15, NFR-02, NFR-03, NFR-09</text>
+    <text x="460" y="252" text-anchor="middle" font-size="9.5" fill="#475569">SQLite WAL (14 Tables) &middot; BEGIN IMMEDIATE + CHECK (filled &lt;= slots) &middot; SHA-256 Dedup</text>
+    <text x="460" y="269" text-anchor="middle" font-size="9.5" fill="#475569">index_jobs Durable Ledger &middot; web_cache &middot; Baselines A/B &amp; RTM Verification</text>
+
+    <!-- Inter-engine Arrows -->
+    <line x1="295" y1="90" x2="335" y2="90" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS15)"/>
+    <line x1="585" y1="90" x2="625" y2="90" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS15)"/>
+    <line x1="160" y1="155" x2="260" y2="195" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS15)"/>
+    <line x1="460" y1="155" x2="460" y2="195" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS15)"/>
+    <line x1="760" y1="155" x2="660" y2="195" stroke="#334155" stroke-width="1.5" marker-end="url(#arrS15)"/>
+  </svg>
+  <div class="diagram-caption">Figure 1: Modular decomposition into 4 specialized engines (E1–E4), mapping each student owner to isolated runtime interfaces and state.</div>
+</div>
+
+<table>
+  <thead>
+    <tr><th style="width:9%">Cluster</th><th style="width:23%">Responsibility Area</th><th style="width:22%">Requirement IDs</th><th style="width:28%">Common Technical Responsibility</th><th style="width:18%">Engine Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>C1</strong></td><td>Text extraction, inverted index &amp; BM25F ranking</td><td><code>FR-02</code>, <code>FR-03</code>, <code>FR-04</code>, <code>FR-05</code>, <code>FR-06</code>, <code>NFR-01</code></td><td>Extract text, normalize tokens, build immutable segments + WAL, reload snapshots, score candidates</td><td><strong>E1 &mdash; Vikas Betageri</strong></td></tr>
+    <tr><td><strong>C2</strong></td><td>Relational persistence, validation &amp; concurrency safety</td><td><code>FR-07</code>, <code>FR-08</code>, <code>FR-09</code>, <code>FR-12</code>, <code>FR-15</code>, <code>NFR-02</code>, <code>NFR-03</code>, <code>NFR-09</code></td><td>Maintain 14-table SQLite WAL schema, atomic <code>BEGIN IMMEDIATE</code> locks, durable job queue, benchmarks &amp; RTM</td><td><strong>E2 &mdash; Laviza Maniyar</strong></td></tr>
+    <tr><td><strong>C3</strong></td><td>Multi-process OS orchestration, IPC &amp; recovery</td><td><code>FR-11</code>, <code>FR-12</code>, <code>NFR-04</code>, <code>NFR-05</code>, <code>NFR-08</code></td><td>Supervise <code>P0–P6</code>, shared-memory heartbeats, pipes/sockets IPC, single-writer lock, crash respawn</td><td><strong>E3 &mdash; Namrata Suryavanshi</strong></td></tr>
+    <tr><td><strong>C4</strong></td><td>Web REST/SSR interface, RBAC &amp; YouTube API (<code>P6</code>)</td><td><code>FR-01</code>, <code>FR-10</code>, <code>FR-13</code>, <code>FR-14</code>, <code>NFR-06</code>, <code>NFR-07</code>, <code>NFR-10</code></td><td>HTTP routing, Jinja2 views, <code>bcrypt</code> + signed session RBAC, upload gate, isolated YouTube service</td><td><strong>E4 &mdash; Aryan Sunil Patil</strong></td></tr>
+  </tbody>
+</table>
+
+<h2>3. Engine Decomposition Matrix (E1–E4)</h2>
+<div class="table-wrap">
+  <table class="matrix">
+    <thead>
+      <tr>
+        <th style="width:5%">ID</th>
+        <th style="width:11%">Engine Name &amp; Owner</th>
+        <th style="width:5%">Cluster</th>
+        <th style="width:11%">Primary Technical Responsibility</th>
+        <th style="width:9%">Inputs</th>
+        <th style="width:9%">Outputs</th>
+        <th style="width:9%">State / Data Owned</th>
+        <th style="width:11%">Core Mechanism / Algorithm</th>
+        <th style="width:10%">Dependencies / Interface</th>
+        <th style="width:10%">Failure Cases / Recovery</th>
+        <th style="width:10%">Primary KPI</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>E1</strong></td>
+        <td><strong>Indexing, Search &amp; BM25F Ranking (<code>DocMind / RankLogic</code>)</strong><br/>Owner: <strong>Vikas Betageri</strong></td>
+        <td><code>C1</code></td>
+        <td>Tokenize docs/queries, maintain WAL-backed immutable binary index segments, merge segments, and score via BM25F-lite</td>
+        <td>Extracted text/spool files; query <code>q</code> + filters + <code>top_k</code>; manifest updates</td>
+        <td>On-disk segments (<code>&lt;IHHH</code> postings, <code>terms.jsonl</code>, <code>docs.jsonl</code>); grouped ranked <code>doc_id</code> + score</td>
+        <td>In-memory <code>IndexSnapshot</code> (<code>latest</code>, <code>readers</code>, category <code>N</code>/<code>avgdl</code>), WAL &amp; segments</td>
+        <td>Regex tokenizer + stemmer; sorted JSONL dictionary + <code>&lt;IHHH</code> binary postings; K-way merge; BM25F-lite (<code>3/2/1</code>, <code>K1=1.2</code>, <code>B=0.75</code>)</td>
+        <td>Receives spool files from <code>E3</code> workers; IPC queries from <code>E4</code>; hydrates IDs via <code>E2</code></td>
+        <td>Incomplete segment discarded on boot; <code>wal.log</code> replayed idempotently; <code>P5</code> down &rarr; unranked <code>partial</code></td>
+        <td><code>100%</code> worked BM25F score accuracy; <code>0</code> docs lost on crash (<code>411</code> suite)</td>
+      </tr>
+      <tr>
+        <td><strong>E2</strong></td>
+        <td><strong>Relational Data, Validation &amp; Traceability (<code>DataVault</code>)</strong><br/>Owner: <strong>Laviza Maniyar</strong></td>
+        <td><code>C2</code></td>
+        <td>Maintain 14-table relational truth in SQLite WAL, validate inputs, enforce SHA-256 uniqueness &amp; atomic <code>BEGIN IMMEDIATE</code> locks</td>
+        <td>Resource, listing &amp; team forms; join accept/reject calls; job state transitions; report actions</td>
+        <td>Persisted rows; hydrated display maps (<code>display.get_*</code>); conflict errors; benchmark CSV/PNG</td>
+        <td><code>data/campus.db</code> (14 tables: <code>users</code>, <code>resources</code>, <code>listings</code>, <code>team_*</code>, <code>events</code>, <code>reports</code>, <code>index_jobs</code>, <code>web_cache</code>)</td>
+        <td>SQLite <code>WAL</code> + <code>busy_timeout=5000</code>; parameterized <code>?</code> SQL; <code>BEGIN IMMEDIATE</code> + <code>CHECK (filled &lt;= slots)</code></td>
+        <td>Called by <code>E4</code> routers for CRUD &amp; display batching; polled by <code>E3</code> dispatcher for <code>index_jobs</code></td>
+        <td>Duplicate SHA-256/pending request &rarr; <code>ROLLBACK</code> + <code>409</code>; concurrent last-slot accept &rarr; <code>ROLLBACK</code> + conflict</td>
+        <td><code>0</code> double-booked slots (<code>test_race_accept.py</code>); <code>100%</code> RTM coverage</td>
+      </tr>
+      <tr>
+        <td><strong>E3</strong></td>
+        <td><strong>Multi-Process Orchestration &amp; IPC (<code>ProcessCore</code>)</strong><br/>Owner: <strong>Namrata Suryavanshi</strong></td>
+        <td><code>C3</code></td>
+        <td>Spawn and monitor <code>P0–P6</code>, manage private worker pipes, TCP IPC listeners (<code>6100–6102</code>), heartbeats, and auto-restart</td>
+        <td>Child entry points; shared-memory heartbeat array; <code>index_jobs</code>; IPC search/reload msgs</td>
+        <td>Live child PIDs &amp; <code>/health</code> status; dispatched pipe jobs; IPC request/reply routing</td>
+        <td>Process table, backoff counters, <code>multiprocessing.Array</code> heartbeats, pipe handles</td>
+        <td><code>multiprocessing</code> (<code>spawn</code>-safe), private <code>Pipe</code> per worker, <code>Listener</code>/<code>Client</code> authkey sockets, exponential backoff</td>
+        <td>Supervises <code>E4</code> (<code>P1</code>, <code>P6</code>), <code>E1</code> (<code>P3</code>, <code>P4</code>, <code>P5</code>), and <code>P2</code> workers; updates <code>E2</code> <code>index_jobs</code></td>
+        <td>Worker/Search crash &rarr; beat expires, requeues <code>processing</code> job to <code>pending</code>, respawns &amp; reloads snapshot</td>
+        <td><code>100%</code> worker/search job &amp; index recovery after forced kill</td>
+      </tr>
+      <tr>
+        <td><strong>E4</strong></td>
+        <td><strong>Web Interface, Auth &amp; External Integration (<code>WebVerse</code>)</strong><br/>Owner: <strong>Aryan Sunil Patil</strong></td>
+        <td><code>C4</code></td>
+        <td>Serve REST APIs &amp; HTML views, enforce <code>bcrypt</code> &amp; cookie RBAC, validate multipart uploads, and isolate YouTube (<code>P6</code>)</td>
+        <td>HTTP browser/Swagger requests; session cookies; <code>.env</code> secrets; <code>P4</code>/<code>P6</code> IPC replies</td>
+        <td>HTML SSR pages (<code>17</code> routes); JSON responses (<code>27</code> endpoints + <code>/health</code>); UUID uploaded files</td>
+        <td>Signed cookie session (<code>user_id</code>, <code>role</code>), locks, <code>P6</code> circuit breaker state</td>
+        <td>FastAPI + Jinja2; Starlette <code>SessionMiddleware</code>; <code>bcrypt</code> (12 rounds); magic-byte checks; 2s timeout + 24h cache + breaker</td>
+        <td>Authenticates against <code>E2</code> SQLite; sends IPC search/web requests over <code>E3</code> sockets to <code>E1</code>/<code>P6</code></td>
+        <td><code>P4</code> error &rarr; <code>503</code> + auto reconnect retry; YouTube timeout/403 quota &rarr; 300s breaker &amp; fallback link</td>
+        <td><code>100%</code> unauthorized requests blocked; <code>0</code> internal search impact on <code>P6</code> failure</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>4. Requirements Traceability Matrix (RTM) &amp; S0-to-S1 Mapping</h2>
+<table>
+  <thead>
+    <tr><th style="width:9%">Req ID</th><th style="width:15%">Source Need (S0)</th><th style="width:11%">Use Case</th><th style="width:18%">Owning Engine &amp; Owner</th><th style="width:16%">Design Ref (S2–S4)</th><th style="width:23%">Test / Evidence Ref (S6)</th><th style="width:8%">Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>FR-01</strong></td><td>Unified search across silos</td><td><code>UC-02</code></td><td><code>E1/E4</code> &mdash; Vikas &amp; Aryan</td><td><code>design.md</code> &sect;5.3, &sect;17.4a</td><td><code>test_api_search.py</code>, <code>test_search_pipeline.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-02</strong></td><td>Consistent query normalization</td><td><code>UC-02</code></td><td><code>E1</code> &mdash; Vikas Betageri</td><td><code>docmind/tokenizer.py</code></td><td><code>test_tokenizer.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-03</strong></td><td>College/sem/price filtering</td><td><code>UC-02</code></td><td><code>E1/E4</code> &mdash; Vikas Betageri</td><td><code>search_service.py</code> facets</td><td><code>test_search_service.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-04</strong></td><td>Relevance-ordered results</td><td><code>UC-02</code></td><td><code>E1</code> &mdash; Vikas Betageri</td><td><code>processcore/scoring.py</code></td><td><code>test_scoring.py</code>, <code>test_search_quality.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-05</strong></td><td>Custom persistent disk index</td><td><code>UC-10</code></td><td><code>E1</code> &mdash; Vikas Betageri</td><td><code>docmind/index/segment.py</code></td><td><code>test_segment.py</code>, <code>test_indexer.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-06</strong></td><td>Crash-safe index recovery</td><td><code>UC-10</code></td><td><code>E1/E3</code> &mdash; Vikas &amp; Namrata</td><td><code>wal.py</code>, <code>manifest.py</code>, <code>recovery.py</code></td><td><code>test_crash_recovery.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-07</strong></td><td>Centralized resource sharing</td><td><code>UC-03, UC-04</code></td><td><code>E1/E2/E4</code> &mdash; Vikas, Laviza, Aryan</td><td><code>docmind/storage.py</code>, <code>resources.py</code></td><td><code>test_resources.py</code>, <code>test_resource_polling.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-08</strong></td><td>Campus component marketplace</td><td><code>UC-05, UC-06</code></td><td><code>E2/E4</code> &mdash; Laviza &amp; Aryan</td><td><code>datavault/repos/listings.py</code></td><td><code>test_listings.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-09</strong></td><td>Teammate finder without races</td><td><code>UC-07, UC-08</code></td><td><code>E2</code> &mdash; Laviza Maniyar</td><td><code>datavault/repos/teams.py</code></td><td><code>test_teams.py</code>, <code>test_race_accept.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-10</strong></td><td>Role-based access &amp; privacy</td><td><code>UC-01, UC-09</code></td><td><code>E4/E2</code> &mdash; Aryan &amp; Laviza</td><td><code>auth.py</code>, <code>admin.py</code>, <code>app.py</code></td><td><code>test_listing_and_project_ui.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-11</strong></td><td>Non-blocking multi-process OS</td><td><code>UC-10</code></td><td><code>E3</code> &mdash; Namrata Suryavanshi</td><td><code>supervisor.py</code>, <code>ipc.py</code>, <code>heartbeat.py</code></td><td><code>test_ipc.py</code>, <code>test_c1.py</code>, <code>test_c2.py</code>, <code>test_c4.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-12</strong></td><td>Durable upload-to-index pipeline</td><td><code>UC-03, UC-10</code></td><td><code>E2/E3</code> &mdash; Laviza &amp; Namrata</td><td><code>repos/jobs.py</code>, <code>worker.py</code></td><td><code>test_jobs.py</code>, <code>test_worker.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-13</strong></td><td>Isolated YouTube recommendations</td><td><code>UC-12</code></td><td><code>E4</code> &mdash; Aryan Sunil Patil</td><td><code>webverse/external/external_process.py</code></td><td><code>test_external_process.py</code> + live API test</td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-14</strong></td><td>Student dashboard &amp; admin console</td><td><code>UC-09, UC-11</code></td><td><code>E4/E2</code> &mdash; Aryan &amp; Laviza</td><td><code>auth.py</code>, <code>admin.py</code>, <code>events.py</code></td><td><code>test_events.py</code>, <code>test_admin_system_status.py</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>FR-15</strong></td><td>Benchmark vs. baselines</td><td>All</td><td><code>E2/E1</code> &mdash; Laviza &amp; Vikas</td><td><code>manage.py benchmark</code>, <code>baselines/</code></td><td><code>results/benchmark.csv</code>, <code>benchmark.png</code></td><td><span class="badge b-pass">Verified</span></td></tr>
+    <tr><td><strong>NFR-01..10</strong></td><td>Correctness, ACID, latency, security</td><td>All</td><td><code>E1–E4</code> &mdash; All Owners</td><td><code>PROJECT_REPORT_AND_WORKBOOK.md</code></td><td>Full suite: <strong>411 passed</strong> (<code>pytest -q</code>)</td><td><span class="badge b-pass">Verified</span></td></tr>
+  </tbody>
+</table>
+
+<h2>5. Individual Engine Description Sheets (E1–E4)</h2>
+
+<div class="engine-card">
+  <div class="engine-head"><h3>ENGINE 01 &mdash; Indexing, Search &amp; BM25F Ranking Engine (<code>DocMind / RankLogic</code>)</h3><span class="badge b-purp">Owner: Vikas Betageri · SRN: [Enter SRN]</span></div>
+  <p><strong>Cluster &amp; Reqs:</strong> <code>C1</code> &mdash; <code>FR-02</code>, <code>FR-03</code>, <code>FR-04</code>, <code>FR-05</code>, <code>FR-06</code>, <code>NFR-01</code> (supports <code>FR-01</code>, <code>FR-07</code>, <code>FR-15</code>)</p>
+  <p><strong>A. Engine Purpose:</strong> Extracts text from uploaded campus documents, normalizes terms via deterministic tokenization and light stemming, stores postings in immutable WAL-backed binary disk segments, serves lock-free read-only index snapshots, and scores candidates per category using BM25F-lite.</p>
+  <p><strong>B. Responsibility &amp; Boundary:</strong> Owns tokenizer rules (<code>stopwords.txt</code>, <code>aliases.json</code>), <code>&lt;IHHH</code> binary segment format, <code>wal.log</code>, <code>MANIFEST.json</code>, <code>IndexSnapshot</code>, and <code>score_document</code>/<code>rank_candidates</code>. Does NOT own SQL transactions (<code>E2</code>), process spawning (<code>E3</code>), or HTTP/YouTube calls (<code>E4</code>).</p>
+  <p><strong>C. Inputs / Outputs / State:</strong> Inputs: raw document paths &amp; search messages &rarr; Outputs: spool dicts, segment dirs, grouped ranked <code>doc_id</code>s &rarr; State: disk segments (<code>data/index/segments/</code>), <code>wal.log</code>, and in-memory <code>IndexSnapshot</code>.</p>
+  <p><strong>D. Deliverables &amp; Primary KPI:</strong> <code>docmind/tokenizer.py</code>, <code>docmind/extract/*</code>, <code>docmind/index/*</code>, <code>processcore/scoring.py</code>. <strong>KPI:</strong> BM25F worked scores <code>4.945</code> &amp; <code>6.371</code> (&plusmn;0.002), <code>0</code> lost docs across crashes, rare-term 20k retrieval <code>&lt; 2 ms</code>.</p>
+</div>
+
+<div class="engine-card">
+  <div class="engine-head"><h3>ENGINE 02 &mdash; Relational Data, Validation &amp; Traceability Engine (<code>DataVault</code>)</h3><span class="badge b-teal">Owner: Laviza Maniyar · SRN: [Enter SRN]</span></div>
+  <p><strong>Cluster &amp; Reqs:</strong> <code>C2</code> &mdash; <code>FR-07</code>, <code>FR-08</code>, <code>FR-09</code>, <code>FR-12</code>, <code>FR-15</code>, <code>NFR-02</code>, <code>NFR-03</code>, <code>NFR-09</code></p>
+  <p><strong>A. Engine Purpose:</strong> Serves as the relational source of truth for users, academic resources, marketplace listings, project teams, events, moderation reports, and the durable <code>index_jobs</code> ledger, ensuring strict ACID invariants and test traceability.</p>
+  <p><strong>B. Responsibility &amp; Boundary:</strong> Owns <code>datavault/schema.sql</code> (14 tables), repository functions (<code>repos/</code>), seeders, and <code>full_scan</code>/<code>sqlite_like</code> baselines. Does NOT own binary inverted index files (<code>E1</code>), OS process supervision (<code>E3</code>), or HTTP cookies/YouTube calls (<code>E4</code>).</p>
+  <p><strong>C. Inputs / Outputs / State:</strong> Inputs: validated entity calls from <code>E4</code>, <code>doc_id</code> batches, job status transitions &rarr; Outputs: SQLite rows, conflict errors (<code>409</code>), display hydration maps, CSV/PNG benchmarks &rarr; State: <code>data/campus.db</code> (SQLite 3 WAL).</p>
+  <p><strong>D. Deliverables &amp; Primary KPI:</strong> <code>datavault/schema.sql</code>, <code>datavault/db.py</code>, <code>datavault/repos/*</code>, <code>datavault/baselines/*</code>, <code>manage.py</code>. <strong>KPI:</strong> <code>0</code> double-booked slots in <code>test_race_accept.py</code>, <code>100%</code> parameterized SQL, <code>100%</code> RTM traceability.</p>
+</div>
+
+<div class="engine-card">
+  <div class="engine-head"><h3>ENGINE 03 &mdash; Multi-Process Orchestration &amp; IPC Engine (<code>ProcessCore</code>)</h3><span class="badge b-warn">Owner: Namrata Suryavanshi · SRN: [Enter SRN]</span></div>
+  <p><strong>Cluster &amp; Reqs:</strong> <code>C3</code> &mdash; <code>FR-11</code>, <code>FR-12</code>, <code>NFR-04</code>, <code>NFR-05</code>, <code>NFR-08</code> (supports <code>FR-01</code>, <code>FR-06</code>)</p>
+  <p><strong>A. Engine Purpose:</strong> Coordinates 7 cooperating Windows <code>spawn</code>-safe OS processes (<code>P0–P6</code>), providing tailored IPC channels (private OS pipes, authenticated TCP request/reply sockets on <code>6100–6102</code>, shared-memory heartbeats) and fault-tolerant auto-restart.</p>
+  <p><strong>B. Responsibility &amp; Boundary:</strong> Owns <code>run_all.py</code>, <code>supervisor.py</code>, <code>ipc.py</code>, <code>heartbeat.py</code>, <code>worker.py</code>, and process service loops. Does NOT own BM25F scoring math (<code>E1</code>), relational schema design (<code>E2</code>), or HTTP routing/templates (<code>E4</code>).</p>
+  <p><strong>C. Inputs / Outputs / State:</strong> Inputs: child targets, <code>config.IPC_SECRET</code>, queued <code>index_jobs</code> &rarr; Outputs: <code>/health</code> telemetry, dispatched pipe jobs, socket replies, respawned PIDs &rarr; State: <code>multiprocessing.Array</code> heartbeats, PID registry, backoff counters.</p>
+  <p><strong>D. Deliverables &amp; Primary KPI:</strong> <code>run_all.py</code>, <code>processcore/supervisor.py</code>, <code>ipc.py</code>, <code>heartbeat.py</code>, <code>worker.py</code>, <code>indexer_process.py</code>. <strong>KPI:</strong> <code>100%</code> of interrupted worker jobs retried cleanly (<code>attempts+1</code>) and killed services auto-restarted.</p>
+</div>
+
+<div class="engine-card">
+  <div class="engine-head"><h3>ENGINE 04 &mdash; Web Interface, Auth &amp; External Integration Engine (<code>WebVerse</code>)</h3><span class="badge b-mand">Owner: Aryan Sunil Patil · SRN: [Enter SRN]</span></div>
+  <p><strong>Cluster &amp; Reqs:</strong> <code>C4</code> &mdash; <code>FR-01</code>, <code>FR-10</code>, <code>FR-13</code>, <code>FR-14</code>, <code>NFR-06</code>, <code>NFR-07</code>, <code>NFR-10</code></p>
+  <p><strong>A. Engine Purpose:</strong> Provides the public and authenticated browser/REST interface, <code>bcrypt</code> + signed session RBAC &amp; row ownership guards, upload gateway, Student Dashboard, Admin Console, and the failure-isolated YouTube Data API v3 service (<code>P6</code>).</p>
+  <p><strong>B. Responsibility &amp; Boundary:</strong> Owns <code>webverse/app.py</code>, 6 domain routers (27 APIs + <code>/health</code>), 17 HTML templates, and <code>external_process.py</code> (skip rules, 24h <code>web_cache</code>, circuit breaker). Does NOT own binary segments (<code>E1</code>), SQL internals (<code>E2</code>), or OS process supervision (<code>E3</code>).</p>
+  <p><strong>C. Inputs / Outputs / State:</strong> Inputs: HTTP requests, cookies, <code>.env</code> secrets, IPC replies &rarr; Outputs: HTML views, JSON API responses, safe fallback links &rarr; State: signed session payload, IPC client locks, <code>P6</code> circuit breaker state.</p>
+  <p><strong>D. Deliverables &amp; Primary KPI:</strong> <code>webverse/app.py</code>, <code>webverse/routers/*</code>, <code>webverse/templates/*</code>, <code>webverse/external/external_process.py</code>. <strong>KPI:</strong> <code>100%</code> unauthorized mutations blocked (<code>401/403</code>), <code>0 ms</code> search delay on YouTube outage, live Swagger <code>/docs</code>.</p>
+</div>
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Gate 1 / Stage S1 Review Deliverable · S1.5</span>
+      <span>Theme: Multiprocessing Search Engine and Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

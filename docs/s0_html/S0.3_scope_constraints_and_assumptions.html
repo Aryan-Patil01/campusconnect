@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S0.3 — Scope, Constraints and Assumptions | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 8px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 18px 0;
+  font-size: 13px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 9px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.b-high { background: #fee2e2; color: #991b1b; }
+.b-med  { background: #fef3c7; color: #92400e; }
+.b-low  { background: #dcfce7; color: #166534; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S0 · PROBLEM DEFINITION &amp; NEED IDENTIFICATION · S0.3</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S0.3: Scope, Constraints and Assumptions</h1>
+      <p>MVP vs. out-of-scope boundaries, planning assumptions, semester constraints, feasibility conclusion, and initial risk register.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Artefact / Project</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Theme</strong>Multiprocessing Search Engine &amp; Persistent Index</div>
+        <div class="meta-item"><strong>Team Members</strong>1. Namrata S · 2. Aryan P · 3. Laviza M · 4. Vikas B</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+      </div>
+    </header>
+
+    
+<h2>1. In-Scope Items</h2>
+<table>
+  <thead>
+    <tr><th style="width:8%">#</th><th style="width:48%">In-Scope Deliverable</th><th>Mapped System Module</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Unified grouped search across Resources, Marketplace, Team Finder, and Admin Events Feed</td><td><code>webverse/routers/search.py</code> &amp; <code>P4 Search</code></td></tr>
+    <tr><td>2</td><td>Resource upload with background text extraction from PDF, DOCX, PPTX, TXT, MD files</td><td><code>docmind/extract/</code> &amp; <code>P2 Workers</code></td></tr>
+    <tr><td>3</td><td>Custom persistent inverted index on disk (WAL, immutable binary segments, merge, crash recovery)</td><td><code>docmind/index/</code> &amp; <code>P3 Indexer</code></td></tr>
+    <tr><td>4</td><td>BM25F-style per-category ranking with field weights (3× title, 2× tags, 1× body) &amp; status factor</td><td><code>processcore/scoring.py</code> &amp; <code>P5 Ranking</code></td></tr>
+    <tr><td>5</td><td>Student Marketplace listing, privacy-gated contact reveal, and mark-as-sold (with index tombstone)</td><td><code>webverse/routers/listings.py</code></td></tr>
+    <tr><td>6</td><td>Team posting, role vacancy tracking, request-to-join, and atomic acceptance (<code>BEGIN IMMEDIATE</code>)</td><td><code>webverse/routers/projects.py</code> &amp; <code>datavault/repos/teams.py</code></td></tr>
+    <tr><td>7</td><td>Isolated external YouTube Data API v3 tutorial lookup with 24h SQLite cache &amp; circuit breaker</td><td><code>webverse/external/external_process.py</code> (<code>P6</code>)</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Out-of-Scope Items (Preventing Scope Creep)</h2>
+<table>
+  <thead>
+    <tr><th style="width:8%">#</th><th style="width:32%">Out-of-Scope Item</th><th>Reason for Exclusion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>OCR for scanned image-only PDFs</td><td>Only text-layer document extraction is planned; scanned PDFs fall back to <code>metadata_only</code> indexing by title/tags.</td></tr>
+    <tr><td>2</td><td>Semantic / AI vector / fuzzy search</td><td>Core objective requires building and benchmarking a deterministic custom inverted index &amp; BM25 ranking engine.</td></tr>
+    <tr><td>3</td><td>Personalized recommendations &amp; user analytics</td><td>Not required for unified campus search and introduces unnecessary data profiling complexity.</td></tr>
+    <tr><td>4</td><td>Payment gateway &amp; delivery logistics</td><td>Marketplace focuses on discovery and contact reveal; financial transactions remain offline between students.</td></tr>
+    <tr><td>5</td><td>In-app real-time chat or video calls</td><td>Direct communication happens via revealed email/phone/handle to keep architecture focused.</td></tr>
+    <tr><td>6</td><td>Distributed multi-machine sharding &amp; mobile apps</td><td>System targets a single-machine multi-process prototype demonstrable on one laptop.</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Scope Boundary &amp; System Architecture Diagram</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr3" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#1e3a5f"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="320" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="450" y="23" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2942">S0.3 — System Scope Boundary &amp; Bounded Multi-Process Architecture</text>
+
+    <!-- In-scope Architecture Box -->
+    <rect x="18" y="38" width="625" height="266" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <text x="330" y="57" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">IN SCOPE — Single-Machine CampusConnect Architecture (P0–P6)</text>
+
+    <rect x="185" y="68" width="290" height="36" rx="6" fill="#0f2942"/>
+    <text x="330" y="90" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">P0 Supervisor (Shared-Memory Heartbeats &amp; Restart)</text>
+
+    <rect x="36" y="122" width="175" height="62" rx="6" fill="#ffffff" stroke="#2563eb"/>
+    <text x="123" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">P1: FastAPI Web/API</text>
+    <text x="123" y="159" text-anchor="middle" font-size="9" fill="#475569">Auth · Upload · Dashboard</text>
+    <text x="123" y="173" text-anchor="middle" font-size="9" fill="#475569">Port 8000 · SSR + REST</text>
+
+    <rect x="242" y="122" width="175" height="62" rx="6" fill="#ffffff" stroke="#6d28d9"/>
+    <text x="329" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">P4 Search + P5 BM25F</text>
+    <text x="329" y="159" text-anchor="middle" font-size="9" fill="#475569">Snapshot Reader + Filters</text>
+    <text x="329" y="173" text-anchor="middle" font-size="9" fill="#475569">Ports 6100 &amp; 6101</text>
+
+    <rect x="448" y="122" width="175" height="62" rx="6" fill="#ffffff" stroke="#dc2626"/>
+    <text x="535" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">P6: External Web</text>
+    <text x="535" y="159" text-anchor="middle" font-size="9" fill="#475569">YouTube API (2s timeout)</text>
+    <text x="535" y="173" text-anchor="middle" font-size="9" fill="#475569">24h Cache + Fallback</text>
+
+    <rect x="36" y="214" width="175" height="70" rx="6" fill="#ecfdf5" stroke="#059669"/>
+    <text x="123" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">SQLite WAL (14 Tables)</text>
+    <text x="123" y="252" text-anchor="middle" font-size="9" fill="#475569">ACID · index_jobs Ledger</text>
+    <text x="123" y="266" text-anchor="middle" font-size="9" fill="#475569">Local UUID File Store</text>
+
+    <rect x="242" y="214" width="175" height="70" rx="6" fill="#fffbeb" stroke="#d97706"/>
+    <text x="329" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">P2 Workers (x2 Pipes)</text>
+    <text x="329" y="252" text-anchor="middle" font-size="9" fill="#475569">PDF / DOCX / PPTX Text</text>
+    <text x="329" y="266" text-anchor="middle" font-size="9" fill="#475569">Tokenize -&gt; Spool JSON</text>
+
+    <rect x="448" y="214" width="175" height="70" rx="6" fill="#fffbeb" stroke="#b45309"/>
+    <text x="535" y="236" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">P3 Single-Writer Indexer</text>
+    <text x="535" y="252" text-anchor="middle" font-size="9" fill="#475569">WAL + Binary Segments</text>
+    <text x="535" y="266" text-anchor="middle" font-size="9" fill="#475569">Atomic MANIFEST.json</text>
+
+    <!-- Out-of-Scope Box -->
+    <rect x="662" y="38" width="220" height="266" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="1.8" stroke-dasharray="6,3"/>
+    <text x="772" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9f1239">EXPLICITLY OUT OF SCOPE</text>
+    <rect x="678" y="75" width="188" height="32" rx="5" fill="#ffffff" stroke="#fda4af"/>
+    <text x="772" y="95" text-anchor="middle" font-size="10" fill="#881337">OCR for Scanned PDFs</text>
+    <rect x="678" y="116" width="188" height="32" rx="5" fill="#ffffff" stroke="#fda4af"/>
+    <text x="772" y="136" text-anchor="middle" font-size="10" fill="#881337">Semantic / AI Vector Search</text>
+    <rect x="678" y="157" width="188" height="32" rx="5" fill="#ffffff" stroke="#fda4af"/>
+    <text x="772" y="177" text-anchor="middle" font-size="10" fill="#881337">Payment Gateway &amp; Delivery</text>
+    <rect x="678" y="198" width="188" height="32" rx="5" fill="#ffffff" stroke="#fda4af"/>
+    <text x="772" y="218" text-anchor="middle" font-size="10" fill="#881337">In-App Live Chat / Video</text>
+    <rect x="678" y="239" width="188" height="32" rx="5" fill="#ffffff" stroke="#fda4af"/>
+    <text x="772" y="259" text-anchor="middle" font-size="10" fill="#881337">Cloud Shards / Mobile App</text>
+
+    <!-- Connectors -->
+    <line x1="211" y1="153" x2="242" y2="153" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arr3)"/>
+    <path d="M 190 122 L 190 112 L 535 112 L 535 122" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arr3)"/>
+    <line x1="123" y1="184" x2="123" y2="214" stroke="#1e3a5f" stroke-width="1.4" marker-end="url(#arr3)"/>
+    <line x1="211" y1="249" x2="242" y2="249" stroke="#1e3a5f" stroke-width="1.4" marker-end="url(#arr3)"/>
+    <line x1="417" y1="249" x2="448" y2="249" stroke="#1e3a5f" stroke-width="1.4" marker-end="url(#arr3)"/>
+    <path d="M 535 214 L 535 196 L 329 196 L 329 184" fill="none" stroke="#1e3a5f" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arr3)"/>
+  </svg>
+  <div class="diagram-caption">Figure 1: Bounded Scope Fence showing In-Scope 7-Process Architecture vs. Out-of-Scope Exclusions.</div>
+</div>
+
+<h2>4. Assumptions &amp; Constraints</h2>
+<div class="cards-2">
+  <div class="card">
+    <h4>Planning Assumptions</h4>
+    <ul>
+      <li>Team has working knowledge of Python, HTML/CSS/JS, SQL, and Git.</li>
+      <li>Prototype runs on a single laptop for demonstration using free, open-source software.</li>
+      <li>Uploaded PDF, DOCX, and PPTX documents contain extractable text layers.</li>
+      <li>Representative seeded campus data (~300 items across 4 categories) is available for testing and demo.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Project Constraints</h4>
+    <ul>
+      <li>Must complete full lifecycle (design, build, testing, benchmarking, defence) within 15 weeks.</li>
+      <li>Built by a 4-member student team (zero paid cloud hosting or external managed search clusters).</li>
+      <li>Custom inverted index built from scratch — Elasticsearch and SQLite FTS5 are forbidden in the main search path.</li>
+      <li>Local SQLite WAL file and single-writer index architecture used to guarantee deterministic crash recovery.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>5. Feasibility &amp; Initial Project Risk Register</h2>
+<table>
+  <thead>
+    <tr><th>Aspect</th><th>Assessment</th><th>Justification (Go With Modifications)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Technical</strong></td><td><span class="badge b-low">Feasible (with IR learning)</span></td><td>Python <code>multiprocessing</code>, SQLite WAL, FastAPI, custom binary postings, and BM25F scoring are self-contained and testable.</td></tr>
+    <tr><td><strong>Operational</strong></td><td><span class="badge b-low">Feasible</span></td><td>Matches real campus sharing flows; runs offline/locally on one laptop with zero external hardware setup.</td></tr>
+    <tr><td><strong>Time &amp; Resource</strong></td><td><span class="badge b-low">Feasible</span></td><td>Excluding OCR, payment gateways, semantic search, and chat keeps delivery cleanly achievable in 15 weeks.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout good">
+  <strong>Overall Feasibility Conclusion: GO WITH MODIFICATIONS.</strong> Technical, operational, time, and resource checks confirm viability provided scope remains frozen on core multi-process search, persistent indexing, SQLite ACID transactions, and automated verification.
+</div>
+
+<table>
+  <thead>
+    <tr><th>Risk ID</th><th>Risk Description</th><th>Category</th><th>L / I</th><th>Mitigation &amp; Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>R1</code></td><td>Scope creep from extra non-core features</td><td>Scope</td><td>H / H</td><td>Freeze core MVP scope early &nbsp;(<em>Owner: Aryan Patil</em>)</td></tr>
+    <tr><td><code>R2</code></td><td>Insufficient sample data weakens demo</td><td>Data</td><td>M / M</td><td>Build deterministic 300-item seed scripts &nbsp;(<em>Owner: Leviza</em>)</td></tr>
+    <tr><td><code>R3</code></td><td>Unfair ranking across disparate categories</td><td>Technical</td><td>M / H</td><td>Per-category N/avgdl BM25F stats &amp; tests &nbsp;(<em>Owner: Vikas Betageri</em>)</td></tr>
+    <tr><td><code>R4</code></td><td>Examiners challenge custom index claims</td><td>Technical</td><td>M / M</td><td>CLI inspector (<code>docmind.inspect</code>) + benchmarks &nbsp;(<em>Owner: Vikas Betageri</em>)</td></tr>
+    <tr><td><code>R5</code></td><td>Multiprocessing deadlocks, crashes, or zombies</td><td>OS / IPC</td><td>M / H</td><td>Single-writer <code>P3</code>, supervisor heartbeats, restart backoff &nbsp;(<em>Owner: Namrata S</em>)</td></tr>
+    <tr><td><code>R6</code></td><td>External YouTube API or malformed uploads crash system</td><td>Reliability</td><td>M / M</td><td>Isolated <code>P6</code> (2s timeout + fallback) + magic-byte checks &nbsp;(<em>Owner: Aryan Patil</em>)</td></tr>
+    <tr><td><code>R7</code></td><td>Fake listings, contact privacy, or copyright issues</td><td>Security</td><td>M / H</td><td>Login-gated contacts, reporting &amp; admin takedown &nbsp;(<em>Owner: Leviza</em>)</td></tr>
+    <tr><td><code>R8</code></td><td>Integration delays across engines</td><td>Schedule</td><td>M / H</td><td>Frozen contracts (<code>api_contracts.md</code>) &amp; CI pytest &nbsp;(<em>Owner: Everyone</em>)</td></tr>
+  </tbody>
+</table>
+
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Stage S0 Review Deliverable · S0.3</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

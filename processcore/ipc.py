@@ -77,9 +77,10 @@ from multiprocessing.connection import Listener, Client
 # ---------------------------------------------------------------------------
 # Default service addresses (host, port)
 # ---------------------------------------------------------------------------
-SERVER_ADDRESS  = ("127.0.0.1", 6100)   # P4 Search service
-RANKING_ADDRESS = ("127.0.0.1", 6101)   # P5 Ranking service
+SERVER_ADDRESS   = ("127.0.0.1", 6100)  # P4 Search service
+RANKING_ADDRESS  = ("127.0.0.1", 6101)  # P5 Ranking service
 EXTERNAL_ADDRESS = ("127.0.0.1", 6102)  # P6 External-search service
+INDEXER_ADDRESS  = ("127.0.0.1", 6103)  # P3 Indexer control/commit IPC
 
 
 # ---------------------------------------------------------------------------
@@ -206,3 +207,28 @@ def request(conn, msg: dict, *, timeout: float = 2.0) -> dict:
     """
     send_message(conn, msg)
     return recv_message(conn, timeout=timeout)
+
+
+def send_to_indexer(
+    msg: dict,
+    *,
+    address: tuple[str, int] | None = None,
+    authkey: bytes | None = None,
+    timeout: float = 2.0,
+) -> dict:
+    """
+    Send a one-shot control message (such as {"type": "commit"}) to P3 Indexer
+    and return its reply.
+    """
+    import config
+
+    addr = address or INDEXER_ADDRESS
+    key = authkey or make_authkey(config.IPC_SECRET)
+    conn = open_client(addr, key, timeout=timeout)
+    try:
+        return request(conn, msg, timeout=timeout)
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass

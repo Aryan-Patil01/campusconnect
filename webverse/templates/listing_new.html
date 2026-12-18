@@ -2,217 +2,230 @@
 
 {% block title %}List an Item — CampusConnect{% endblock %}
 
-{% block nav_extra %}
-<a href="/listings/new" style="color:#3b82d4;font-weight:600">Sell / List</a>
-{% endblock %}
-
 {% block head %}
 <style>
-  .page-heading { font-size:1.25rem; font-weight:700; margin-bottom:1.5rem; }
+  .page-header { margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--cc-text); letter-spacing: -0.02em; }
+  .page-header p  { font-size: 0.92rem; color: var(--cc-text-muted); margin-top: 0.25rem; }
 
-  .form-card {
-    background:#fff;
-    border:1px solid #e5e7eb;
-    border-radius:6px;
-    padding:1.75rem 2rem;
-    max-width:640px;
+  .rules-callout {
+    background: var(--cc-warning-bg);
+    border: 1px solid var(--cc-warning-border);
+    border-radius: var(--cc-radius-md);
+    padding: 0.95rem 1.15rem;
+    font-size: 0.85rem;
+    color: var(--cc-warning-text);
+    line-height: 1.55;
+    margin-bottom: 1.25rem;
   }
 
-  .field { margin-bottom:1.1rem; }
-  .field label {
-    display:block; font-size:.88rem; font-weight:600;
-    color:#1f2328; margin-bottom:.3rem;
+  .price-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
   }
-  .field .hint { font-size:.8rem; color:#57606a; margin-top:.2rem; }
-  .field input[type="text"],
-  .field input[type="number"],
-  .field select,
-  .field textarea {
-    width:100%; padding:.5rem .75rem;
-    border:1px solid #e5e7eb; border-radius:4px;
-    font-size:.9rem; font-family:inherit; color:#1f2328;
-    background:#fff; transition:border-color .15s;
+  .price-prefix {
+    position: absolute;
+    left: 0.85rem;
+    font-weight: 700;
+    color: var(--cc-text-muted);
+    pointer-events: none;
   }
-  .field input:focus,.field select:focus,.field textarea:focus {
-    outline:none; border-color:#3b82d4;
-  }
-  .field textarea { resize:vertical; min-height:80px; }
-  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
 
-  /* photo drop */
-  .dropzone {
-    border:2px dashed #e5e7eb; border-radius:6px;
-    padding:1.2rem 1rem; text-align:center; cursor:pointer;
-    background:#f7f8fa; position:relative; transition:border-color .15s,background .15s;
+  .photo-preview-box {
+    display: none;
+    margin-top: 0.85rem;
+    padding: 0.65rem;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    align-items: center;
+    gap: 0.85rem;
+    text-align: left;
+    position: relative;
+    z-index: 2;
   }
-  .dropzone:hover,.dropzone.dragover{border-color:#3b82d4;background:#eff6ff;}
-  .dropzone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
-  .dropzone .dz-label{font-size:.88rem;color:#57606a;pointer-events:none;}
-  .dropzone .dz-label strong{color:#3b82d4;}
-  .dropzone .dz-chosen{font-size:.85rem;color:#1f2328;margin-top:.35rem;font-weight:600;}
-
-  /* rules box */
-  .rules-box {
-    background:#fffbeb; border:1px solid #fde047;
-    border-radius:4px; padding:.65rem .9rem;
-    font-size:.82rem; color:#854d0e; margin-bottom:1.2rem;
-    line-height:1.55;
+  .photo-preview-box.visible { display: flex; }
+  .photo-preview-img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--cc-border);
   }
-  .rules-box strong { display:block; margin-bottom:.2rem; }
 
-  .btn-primary {
-    padding:.55rem 1.4rem; background:#3b82d4; color:#fff;
-    border:none; border-radius:4px; font-size:.95rem; font-weight:600;
-    cursor:pointer; transition:background .15s;
-  }
-  .btn-primary:hover{background:#2563b0;}
-  .btn-primary:disabled{background:#93c5fd;cursor:not-allowed;}
-
-  #status { margin-top:.75rem; font-size:.88rem; color:#57606a; min-height:1.4em; }
-  #status.error   { color:#991b1b; }
-  #status.success { color:#166534; }
-
-  .req { color:#dc2626; margin-left:.15rem; }
+  #status { margin-top: 0.8rem; font-size: 0.88rem; font-weight: 500; min-height: 1.4em; }
+  #status.error   { color: var(--cc-danger-text); }
+  #status.success { color: var(--cc-success-text); }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-heading">List an Item for Sale</div>
-
-<!-- §7.3 rules shown on the create form -->
-<div class="rules-box">
-  <strong>Marketplace rules (please read before listing)</strong>
-  Technical and academic items only (components, tools, books, kits).
-  No payment requests, bank details, or off-platform links inside descriptions.
-  Listings that violate these rules will be removed and your account may be warned.
+<div class="cc-breadcrumb">
+  <a href="/">Home</a> <span>›</span>
+  <a href="/search">Search</a> <span>›</span>
+  <span>Sell / List Item</span>
 </div>
 
-<div class="form-card">
-  <form id="listing-form" enctype="multipart/form-data" onsubmit="return false;">
+<div class="page-header">
+  <h1>List Hardware, Books, or Kits</h1>
+  <p>Reach verified students across every connected college without off-platform spam.</p>
+</div>
 
-    <!-- Title -->
-    <div class="field">
-      <label for="f-title">Title<span class="req">*</span></label>
-      <input id="f-title" name="title" type="text" maxlength="120"
-             placeholder="e.g. ESP32 DevKit V1 (30-pin) – Brand New" required />
-    </div>
+<div class="cc-split-layout">
+  <div class="cc-card cc-card-pad">
+    <form id="listing-form" enctype="multipart/form-data" onsubmit="return false;">
 
-    <!-- Category + Condition -->
-    <div class="field-row">
-      <div class="field">
-        <label for="f-category">Category<span class="req">*</span></label>
-        <select id="f-category" name="category" required>
-          <option value="">Select…</option>
-          <option value="microcontroller">Microcontroller</option>
-          <option value="sensor">Sensor</option>
-          <option value="module">Module</option>
-          <option value="kit">Kit</option>
-          <option value="tool">Tool</option>
-          <option value="book">Book</option>
-          <option value="other">Other</option>
-        </select>
+      <div class="cc-field">
+        <label class="cc-label" for="f-title">Item Title<span class="cc-req">*</span></label>
+        <input class="cc-input" id="f-title" name="title" type="text" maxlength="120"
+               placeholder="e.g. ESP32 DevKit V1 (30-pin) – Brand New" required />
       </div>
-      <div class="field">
-        <label for="f-condition">Condition<span class="req">*</span></label>
-        <select id="f-condition" name="condition" required>
-          <option value="">Select…</option>
-          <option value="new">New</option>
-          <option value="like_new">Like new</option>
-          <option value="used">Used</option>
-        </select>
-      </div>
-    </div>
 
-    <!-- Listing type + Price -->
-    <div class="field-row">
-      <div class="field">
-        <label for="f-type">Listing type<span class="req">*</span></label>
-        <select id="f-type" name="listing_type" required onchange="togglePrice()">
-          <option value="sell">Sell</option>
-          <option value="exchange">Exchange</option>
-          <option value="free">Free</option>
-        </select>
-      </div>
-      <div class="field" id="price-field">
-        <label for="f-price">Price (₹)<span class="req">*</span></label>
-        <input id="f-price" name="price_inr" type="number" min="0" value="0" />
-      </div>
-    </div>
-
-    <!-- College -->
-    <div class="field">
-      <label for="f-college">College<span class="req">*</span></label>
-      <select id="f-college" name="college_id" required>
-        <option value="">Select college…</option>
-        {% for c in colleges %}
-        <option value="{{ c.id }}">{{ c.name }} ({{ c.short_name }})</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <!-- Tags -->
-    <div class="field">
-      <label for="f-tags">Tags</label>
-      <input id="f-tags" name="tags" type="text" maxlength="500"
-             placeholder="esp32, microcontroller, breadboard" />
-      <div class="hint">Comma-separated. Used to improve search.</div>
-    </div>
-
-    <!-- Description -->
-    <div class="field">
-      <label for="f-desc">Description</label>
-      <textarea id="f-desc" name="description" maxlength="1000"
-                placeholder="Briefly describe the item, its condition and what's included."></textarea>
-    </div>
-
-    <!-- Contact method + value -->
-    <div class="field-row">
-      <div class="field">
-        <label for="f-cmethod">Contact via<span class="req">*</span></label>
-        <select id="f-cmethod" name="contact_method" required>
-          <option value="email">Email</option>
-          <option value="phone">Phone</option>
-          <option value="handle">Campus handle</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="f-cvalue">Contact value<span class="req">*</span></label>
-        <input id="f-cvalue" name="contact_value" type="text" maxlength="200"
-               placeholder="e.g. alice@sit.edu" required />
-        <div class="hint">Only shown to logged-in students.</div>
-      </div>
-    </div>
-
-    <!-- Photo -->
-    <div class="field">
-      <label>Photo <span style="font-weight:400;color:#57606a">(optional, ≤ 2 MB)</span></label>
-      <div class="dropzone" id="dz">
-        <input type="file" id="f-photo" name="photo"
-               accept=".jpg,.jpeg,.png,.gif,.webp"
-               onchange="onPhoto(this)" />
-        <div class="dz-label">
-          <strong>Click to choose</strong> or drag an image here<br/>
-          JPG, PNG, GIF, WebP · max 2 MB
+      <div class="cc-field-row">
+        <div class="cc-field">
+          <label class="cc-label" for="f-category">Category<span class="cc-req">*</span></label>
+          <select class="cc-select" id="f-category" name="category" required>
+            <option value="">Select…</option>
+            <option value="microcontroller">Microcontroller</option>
+            <option value="sensor">Sensor</option>
+            <option value="module">Module</option>
+            <option value="kit">Kit</option>
+            <option value="tool">Tool</option>
+            <option value="book">Book</option>
+            <option value="other">Other</option>
+          </select>
         </div>
-        <div class="dz-chosen" id="photo-name"></div>
+        <div class="cc-field">
+          <label class="cc-label" for="f-condition">Condition<span class="cc-req">*</span></label>
+          <select class="cc-select" id="f-condition" name="condition" required>
+            <option value="">Select…</option>
+            <option value="new">New</option>
+            <option value="like_new">Like new</option>
+            <option value="used">Used</option>
+          </select>
+        </div>
       </div>
+
+      <div class="cc-field-row">
+        <div class="cc-field">
+          <label class="cc-label" for="f-type">Listing type<span class="cc-req">*</span></label>
+          <select class="cc-select" id="f-type" name="listing_type" required onchange="togglePrice()">
+            <option value="sell">Sell</option>
+            <option value="exchange">Exchange</option>
+            <option value="free">Free</option>
+          </select>
+        </div>
+        <div class="cc-field" id="price-field">
+          <label class="cc-label" for="f-price">Price (INR)<span class="cc-req">*</span></label>
+          <div class="price-input-group">
+            <span class="price-prefix">₹</span>
+            <input class="cc-input" id="f-price" name="price_inr" type="number" min="0" value="0" style="padding-left:1.9rem;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-college">College<span class="cc-req">*</span></label>
+        <select class="cc-select" id="f-college" name="college_id" required>
+          <option value="">Select college…</option>
+          {% for c in colleges %}
+          <option value="{{ c.id }}">{{ c.name }} ({{ c.short_name }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-tags">Tags</label>
+        <input class="cc-input" id="f-tags" name="tags" type="text" maxlength="500"
+               placeholder="esp32, microcontroller, breadboard" />
+        <div class="cc-hint">Comma-separated keywords to help classmates discover this item.</div>
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-desc">Description</label>
+        <textarea class="cc-textarea" id="f-desc" name="description" maxlength="1000"
+                  placeholder="Describe item specs, accessories included, and campus pickup location…"></textarea>
+      </div>
+
+      <div class="cc-field-row">
+        <div class="cc-field">
+          <label class="cc-label" for="f-cmethod">Contact via<span class="cc-req">*</span></label>
+          <select class="cc-select" id="f-cmethod" name="contact_method" required>
+            <option value="email">Email</option>
+            <option value="phone">Phone</option>
+            <option value="handle">Campus handle</option>
+          </select>
+        </div>
+        <div class="cc-field">
+          <label class="cc-label" for="f-cvalue">Contact value<span class="cc-req">*</span></label>
+          <input class="cc-input" id="f-cvalue" name="contact_value" type="text" maxlength="200"
+                 placeholder="e.g. aryan@kletech.ac.in" required />
+          <div class="cc-hint">Hidden until a logged-in student clicks Contact Seller.</div>
+        </div>
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label">Photo <span style="font-weight:400;color:var(--cc-text-muted);">(optional, ≤ 2 MB)</span></label>
+        <div class="cc-dropzone" id="dz">
+          <input type="file" id="f-photo" name="photo"
+                 accept=".jpg,.jpeg,.png,.gif,.webp"
+                 onchange="onPhoto(this)" />
+          <div class="cc-dz-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </div>
+          <div style="font-size:0.89rem;color:var(--cc-text-secondary);pointer-events:none;">
+            <strong style="color:var(--cc-primary);">Click to upload</strong> or drag image here
+            <div style="font-size:0.78rem;color:var(--cc-text-muted);margin-top:0.2rem;">JPG, PNG, GIF, WebP · max 2 MB</div>
+          </div>
+          <div class="photo-preview-box" id="photo-preview-box">
+            <img id="photo-preview-img" class="photo-preview-img" src="" alt="Preview" />
+            <div>
+              <div id="photo-name" style="font-size:0.86rem;font-weight:700;color:var(--cc-text);"></div>
+              <div id="photo-size" style="font-size:0.76rem;color:var(--cc-text-muted);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.4rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <button class="cc-btn cc-btn-primary cc-btn-lg" id="submit-btn" type="button" onclick="doCreate()">
+          Post Listing
+        </button>
+        <a href="/search" class="cc-btn cc-btn-lg">Cancel</a>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <aside class="cc-sticky-side">
+    <div class="rules-callout">
+      <strong style="display:block;margin-bottom:0.35rem;font-size:0.9rem;">Marketplace Guidelines</strong>
+      Technical and academic items only (components, tools, books, lab kits).
+      No payment links, UPI QR codes, bank details, or off-platform URLs inside descriptions.
     </div>
 
-    <div style="margin-top:1.4rem;">
-      <button class="btn-primary" id="submit-btn" type="button" onclick="doCreate()">
-        Post Listing
-      </button>
+    <div class="cc-card cc-card-pad">
+      <div style="font-size:0.92rem;font-weight:700;color:var(--cc-text);margin-bottom:0.4rem;">Privacy First Contact Reveal</div>
+      <p style="font-size:0.82rem;color:var(--cc-text-muted);line-height:1.55;">
+        Your email/phone stays concealed from anonymous visitors. Only authenticated students see it after clicking <strong>Contact Seller</strong>, and every inquiry is logged.
+      </p>
     </div>
-    <div id="status"></div>
-  </form>
+  </aside>
 </div>
+{% endblock %}
 
+{% block scripts %}
 <script>
   function togglePrice() {
     var t = document.getElementById("f-type").value;
     var pf = document.getElementById("price-field");
-    pf.style.display = (t === "free") ? "none" : "";
-    if (t === "free") document.getElementById("f-price").value = "0";
+    pf.style.display = (t === "free" || t === "exchange") ? "none" : "";
+    if (t === "free" || t === "exchange") document.getElementById("f-price").value = "0";
   }
 
   var dz = document.getElementById("dz");
@@ -225,14 +238,30 @@
       onPhoto(document.getElementById("f-photo"));
     }
   });
+
   function onPhoto(input) {
-    document.getElementById("photo-name").textContent =
-      input.files.length ? input.files[0].name : "";
+    var box = document.getElementById("photo-preview-box");
+    if (!input.files.length) {
+      box.classList.remove("visible");
+      return;
+    }
+    var file = input.files[0];
+    document.getElementById("photo-name").textContent = file.name;
+    document.getElementById("photo-size").textContent = (file.size / 1024).toFixed(1) + " KB";
+    box.classList.add("visible");
+    if (window.FileReader) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        document.getElementById("photo-preview-img").src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
   }
 
   function setStatus(msg, cls) {
     var el = document.getElementById("status");
-    el.textContent = msg; el.className = cls || "";
+    el.textContent = msg;
+    el.className = cls || "";
   }
 
   function doCreate() {
@@ -240,19 +269,27 @@
     if (!form.reportValidity()) return;
     var btn = document.getElementById("submit-btn");
     btn.disabled = true;
-    setStatus("Posting…");
-    fetch("/api/listings", { method:"POST", body: new FormData(form) })
-      .then(function(r){ return r.json().then(function(b){ return {s:r.status,b:b}; }); })
+    setStatus("Publishing listing…");
+    fetch("/api/listings", { method: "POST", body: new FormData(form) })
+      .then(function(r){ return r.json().then(function(b){ return { s: r.status, b: b }; }); })
       .then(function(res){
         if (res.s === 201) {
           setStatus("Listed! Redirecting…", "success");
-          setTimeout(function(){ window.location.href = "/listings/" + res.b.id; }, 700);
+          setTimeout(function(){ window.location.href = "/listings/" + res.b.id; }, 650);
+        } else if (res.s === 401) {
+          setStatus("Please log in to create a listing.", "error");
+          setTimeout(function(){ window.location.href = "/login"; }, 1200);
+          btn.disabled = false;
         } else {
           var msg = (res.b.detail && res.b.detail.message) || "Failed to create listing.";
-          setStatus(msg, "error"); btn.disabled = false;
+          setStatus(msg, "error");
+          btn.disabled = false;
         }
       })
-      .catch(function(){ setStatus("Network error — please try again.", "error"); btn.disabled = false; });
+      .catch(function(){
+        setStatus("Network error — please try again.", "error");
+        btn.disabled = false;
+      });
   }
 </script>
 {% endblock %}

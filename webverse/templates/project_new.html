@@ -2,224 +2,241 @@
 
 {% block title %}Post a Team — CampusConnect{% endblock %}
 
-{% block nav_extra %}
-<a href="/projects/new" style="color:#3b82d4;font-weight:600">Post a Team</a>
-{% endblock %}
-
 {% block head %}
 <style>
-  .page-heading { font-size:1.25rem; font-weight:700; margin-bottom:1.5rem; }
+  .page-header { margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--cc-text); letter-spacing: -0.02em; }
+  .page-header p  { font-size: 0.92rem; color: var(--cc-text-muted); margin-top: 0.25rem; }
 
-  .form-card {
-    background:#fff;
-    border:1px solid #e5e7eb;
-    border-radius:6px;
-    padding:1.75rem 2rem;
-    max-width:660px;
-  }
-
-  .field { margin-bottom:1.1rem; }
-  .field label {
-    display:block; font-size:.88rem; font-weight:600;
-    color:#1f2328; margin-bottom:.3rem;
-  }
-  .field .hint { font-size:.8rem; color:#57606a; margin-top:.2rem; }
-  .field input[type="text"],
-  .field input[type="number"],
-  .field input[type="date"],
-  .field select,
-  .field textarea {
-    width:100%; padding:.5rem .75rem;
-    border:1px solid #e5e7eb; border-radius:4px;
-    font-size:.9rem; font-family:inherit; color:#1f2328;
-    background:#fff; transition:border-color .15s;
-  }
-  .field input:focus,.field select:focus,.field textarea:focus {
-    outline:none; border-color:#3b82d4;
-  }
-  .field textarea { resize:vertical; min-height:80px; }
-  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-
-  .req { color:#dc2626; margin-left:.15rem; }
-
-  /* ── Dynamic roles section ── */
-  .roles-heading {
-    font-size:.88rem; font-weight:600; color:#1f2328;
-    margin-bottom:.5rem;
-  }
   .role-card {
-    background:#f7f8fa; border:1px solid #e5e7eb; border-radius:4px;
-    padding:.75rem 1rem; margin-bottom:.6rem; position:relative;
+    background: var(--cc-surface-inset);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    padding: 0.95rem 1.05rem;
+    margin-bottom: 0.7rem;
+    position: relative;
   }
-  .role-card .role-fields { display:grid; grid-template-columns:2fr 2fr 1fr; gap:.6rem; }
-  .role-card .role-fields input {
-    width:100%; padding:.4rem .65rem;
-    border:1px solid #e5e7eb; border-radius:4px;
-    font-size:.88rem; font-family:inherit; color:#1f2328;
-    background:#fff; transition:border-color .15s;
+
+  .role-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
   }
-  .role-card .role-fields input:focus { outline:none; border-color:#3b82d4; }
-  .role-card .role-label {
-    font-size:.78rem; color:#57606a; margin-bottom:.25rem;
+
+  .role-fields {
+    display: grid;
+    grid-template-columns: 2fr 2fr 0.9fr;
+    gap: 0.65rem;
   }
+
+  .role-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--cc-text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .role-fields input {
+    width: 100%;
+    padding: 0.48rem 0.68rem;
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-xs);
+    font-size: 0.87rem;
+    font-family: inherit;
+    background: var(--cc-surface);
+    color: var(--cc-text);
+  }
+  .role-fields input:focus { outline: none; border-color: var(--cc-primary); box-shadow: var(--cc-ring); }
+
   .btn-remove-role {
-    position:absolute; top:.5rem; right:.6rem;
-    background:none; border:none; font-size:1rem; color:#dc2626;
-    cursor:pointer; line-height:1;
+    background: none;
+    border: none;
+    color: var(--cc-danger-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
   }
-  .btn-add-role {
-    font-size:.85rem; color:#3b82d4; background:none; border:none;
-    cursor:pointer; padding:0; text-decoration:underline;
-  }
-  .btn-add-role:hover { color:#2563b0; }
+  .btn-remove-role:hover { background: var(--cc-danger-bg); }
 
-  .btn-primary {
-    padding:.55rem 1.4rem; background:#3b82d4; color:#fff;
-    border:none; border-radius:4px; font-size:.95rem; font-weight:600;
-    cursor:pointer; transition:background .15s;
-  }
-  .btn-primary:hover { background:#2563b0; }
-  .btn-primary:disabled { background:#93c5fd; cursor:not-allowed; }
+  #status { margin-top: 0.8rem; font-size: 0.88rem; font-weight: 500; min-height: 1.4em; }
+  #status.error   { color: var(--cc-danger-text); }
+  #status.success { color: var(--cc-success-text); }
 
-  #status { margin-top:.75rem; font-size:.88rem; color:#57606a; min-height:1.4em; }
-  #status.error   { color:#991b1b; }
-  #status.success { color:#166534; }
+  @media (max-width: 640px) {
+    .role-fields { grid-template-columns: 1fr; }
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-heading">Post a Project or Hackathon Team</div>
-
-<div class="form-card">
-  {# §8.1 team post fields; form body sent as JSON to POST /api/projects #}
-  <form id="project-form" onsubmit="return false;">
-
-    <!-- Title -->
-    <div class="field">
-      <label for="f-title">Title<span class="req">*</span></label>
-      <input id="f-title" name="title" type="text" maxlength="120"
-             placeholder="e.g. Smart Attendance using ESP32 + Face Recognition" required />
-    </div>
-
-    <!-- Type + Team size -->
-    <div class="field-row">
-      <div class="field">
-        <label for="f-type">Type<span class="req">*</span></label>
-        <select id="f-type" name="post_type" required>
-          <option value="">Select…</option>
-          <option value="project">Project</option>
-          <option value="hackathon">Hackathon</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="f-size">Team size<span class="req">*</span></label>
-        <input id="f-size" name="team_size" type="number" min="2" max="10" value="4" required />
-        <div class="hint">Total members including yourself (2–10).</div>
-      </div>
-    </div>
-
-    <!-- College -->
-    <div class="field">
-      <label for="f-college">College<span class="req">*</span></label>
-      <select id="f-college" name="college_id" required>
-        <option value="">Select your college…</option>
-        {% for c in colleges %}
-        <option value="{{ c.id }}">{{ c.name }} ({{ c.short_name }})</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <!-- Description -->
-    <div class="field">
-      <label for="f-desc">Description</label>
-      <textarea id="f-desc" name="description" maxlength="1000"
-                placeholder="What is the project about? What's the goal?"></textarea>
-    </div>
-
-    <!-- Tags -->
-    <div class="field">
-      <label for="f-tags">Skills / tags</label>
-      <input id="f-tags" name="tags" type="text" maxlength="500"
-             placeholder="python, opencv, esp32, flask" />
-      <div class="hint">Comma-separated. Improves search discoverability.</div>
-    </div>
-
-    <!-- Join-by deadline (optional) -->
-    <div class="field">
-      <label for="f-joinby">Apply by (optional)</label>
-      <input id="f-joinby" name="join_by" type="date" />
-      <div class="hint">Leave blank for no deadline.</div>
-    </div>
-
-    <!-- ── Roles section (§8.1 roles_needed) ── -->
-    <div style="margin-bottom:1rem;">
-      <div class="roles-heading">
-        Roles needed<span class="req">*</span>
-      </div>
-      <div class="hint" style="margin-bottom:.6rem;">
-        Add one row per role. At least one role is required.
-      </div>
-      <div id="roles-container">
-        <!-- roles are added dynamically by JS -->
-      </div>
-      <button type="button" class="btn-add-role" onclick="addRole()">+ Add role</button>
-    </div>
-
-    <div style="margin-top:1.4rem;">
-      <button class="btn-primary" id="submit-btn" type="button" onclick="doCreate()">
-        Post Team
-      </button>
-    </div>
-    <div id="status"></div>
-  </form>
+<div class="cc-breadcrumb">
+  <a href="/">Home</a> <span>›</span>
+  <a href="/search?category=projects">Projects &amp; Teams</a> <span>›</span>
+  <span>Post a Team</span>
 </div>
 
+<div class="page-header">
+  <h1>Post a Project or Hackathon Team</h1>
+  <p>Define the skills and role slots you need so interested classmates can apply directly.</p>
+</div>
+
+<div class="cc-split-layout">
+  <div class="cc-card cc-card-pad">
+    <form id="project-form" onsubmit="return false;">
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-title">Project / Team Title<span class="cc-req">*</span></label>
+        <input class="cc-input" id="f-title" name="title" type="text" maxlength="120"
+               placeholder="e.g. Smart Attendance using ESP32 + Face Recognition" required />
+      </div>
+
+      <div class="cc-field-row">
+        <div class="cc-field">
+          <label class="cc-label" for="f-type">Team Type<span class="cc-req">*</span></label>
+          <select class="cc-select" id="f-type" name="post_type" required>
+            <option value="">Select…</option>
+            <option value="project">Academic / Mini Project</option>
+            <option value="hackathon">Hackathon Team</option>
+          </select>
+        </div>
+        <div class="cc-field">
+          <label class="cc-label" for="f-size">Target Team Size<span class="cc-req">*</span></label>
+          <input class="cc-input" id="f-size" name="team_size" type="number" min="2" max="10" value="4" required />
+          <div class="cc-hint">Total members including yourself (2–10).</div>
+        </div>
+      </div>
+
+      <div class="cc-field-row">
+        <div class="cc-field">
+          <label class="cc-label" for="f-college">College<span class="cc-req">*</span></label>
+          <select class="cc-select" id="f-college" name="college_id" required>
+            <option value="">Select your college…</option>
+            {% for c in colleges %}
+            <option value="{{ c.id }}">{{ c.name }} ({{ c.short_name }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="cc-field">
+          <label class="cc-label" for="f-joinby">Apply By (optional)</label>
+          <input class="cc-input" id="f-joinby" name="join_by" type="date" />
+          <div class="cc-hint">Leave blank for rolling applications.</div>
+        </div>
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-desc">Description</label>
+        <textarea class="cc-textarea" id="f-desc" name="description" maxlength="1000"
+                  placeholder="Describe the problem statement, milestones, and expected commitment…"></textarea>
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-tags">Skills / Tech Tags</label>
+        <input class="cc-input" id="f-tags" name="tags" type="text" maxlength="500"
+               placeholder="python, opencv, esp32, fastapi" />
+        <div class="cc-hint">Comma-separated skills so interested teammates can find your project.</div>
+      </div>
+
+      <!-- Roles Builder -->
+      <div style="margin:1.35rem 0 1rem;padding-top:1.1rem;border-top:1px solid var(--cc-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <span class="cc-label" style="margin-bottom:0;">Roles Needed<span class="cc-req">*</span></span>
+            <div class="cc-hint" style="margin-top:0.1rem;">Add at least one specific role for teammates to apply to.</div>
+          </div>
+          <span id="slots-summary" class="cc-badge cc-badge-primary cc-mono">1 Total Open Slot</span>
+        </div>
+
+        <div id="roles-container"></div>
+
+        <button type="button" class="cc-btn cc-btn-sm" onclick="addRole()">+ Add Another Role</button>
+      </div>
+
+      <div style="margin-top:1.4rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <button class="cc-btn cc-btn-primary cc-btn-lg" id="submit-btn" type="button" onclick="doCreate()">
+          Post Team
+        </button>
+        <a href="/search?category=projects" class="cc-btn cc-btn-lg">Cancel</a>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <aside class="cc-sticky-side">
+    <div class="cc-card cc-card-pad" style="margin-bottom:1rem;">
+      <h2 style="font-size:0.96rem;font-weight:700;color:var(--cc-text);margin-bottom:0.45rem;">How Team Recruiting Works</h2>
+      <p style="font-size:0.82rem;color:var(--cc-text-muted);line-height:1.55;">
+        Interested classmates can browse your open roles, send a short pitch, and wait for your approval. Review incoming applications anytime from your <a href="/dashboard">Dashboard</a> — open role slots update automatically.
+      </p>
+    </div>
+    <div class="cc-card cc-card-pad" style="background:var(--cc-prj-bg);border-color:var(--cc-prj-border);">
+      <div style="font-size:0.84rem;font-weight:700;color:#065f46;margin-bottom:0.25rem;">Great Role Examples</div>
+      <p style="font-size:0.8rem;color:var(--cc-text-secondary);line-height:1.5;">
+        "Embedded Firmware Lead (C++, ESP-IDF)" · "Frontend UI Developer (HTML/CSS/JS)" · "ML / OpenCV Engineer (Python)"
+      </p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
 <script>
   var roleIndex = 0;
 
+  function escAttr(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function updateSlotSummary() {
+    var slotInputs = document.querySelectorAll("#roles-container .r-slots");
+    var total = 0;
+    for (var i = 0; i < slotInputs.length; i++) {
+      total += parseInt(slotInputs[i].value, 10) || 0;
+    }
+    var badge = document.getElementById("slots-summary");
+    if (badge) {
+      badge.textContent = total + " Total Role Slot" + (total === 1 ? "" : "s");
+    }
+  }
+
   function addRole(name, skills, slots) {
     var idx = roleIndex++;
+    var num = document.querySelectorAll("#roles-container .role-card").length + 1;
     var div = document.createElement("div");
     div.className = "role-card";
     div.id = "role-" + idx;
     div.innerHTML = [
-      '<button type="button" class="btn-remove-role"',
-      '  onclick="removeRole(' + idx + ')" title="Remove role">✕</button>',
+      '<div class="role-card-head">',
+      '  <span class="cc-badge cc-badge-neutral cc-mono">Role #' + num + '</span>',
+      '  <button type="button" class="btn-remove-role" onclick="removeRole(' + idx + ')">Remove</button>',
+      '</div>',
       '<div class="role-fields">',
       '  <div>',
       '    <div class="role-label">Role name *</div>',
-      '    <input type="text" class="r-name" placeholder="e.g. Python/OpenCV dev"',
-      '           value="' + escAttr(name || "") + '" required />',
+      '    <input type="text" class="r-name" placeholder="e.g. Python/OpenCV Dev" value="' + escAttr(name || "") + '" required />',
       '  </div>',
       '  <div>',
-      '    <div class="role-label">Skills (comma-separated)</div>',
-      '    <input type="text" class="r-skills" placeholder="python, opencv"',
-      '           value="' + escAttr(skills || "") + '" />',
+      '    <div class="role-label">Skills wanted</div>',
+      '    <input type="text" class="r-skills" placeholder="python, opencv" value="' + escAttr(skills || "") + '" />',
       '  </div>',
       '  <div>',
       '    <div class="role-label">Slots *</div>',
-      '    <input type="number" class="r-slots" min="1" max="10"',
-      '           value="' + (slots || 1) + '" required />',
+      '    <input type="number" class="r-slots" min="1" max="10" value="' + (slots || 1) + '" oninput="updateSlotSummary()" required />',
       '  </div>',
       '</div>',
     ].join("");
     document.getElementById("roles-container").appendChild(div);
+    updateSlotSummary();
   }
 
   function removeRole(idx) {
     var el = document.getElementById("role-" + idx);
     if (el) el.remove();
+    updateSlotSummary();
   }
 
-  function escAttr(s) {
-    return String(s)
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  }
-
-  /* Seed one blank role on load */
   addRole();
 
   function collectRoles() {
@@ -229,7 +246,7 @@
       var name   = cards[i].querySelector(".r-name").value.trim();
       var skills = cards[i].querySelector(".r-skills").value.trim() || null;
       var slots  = parseInt(cards[i].querySelector(".r-slots").value, 10) || 1;
-      if (!name) return null;   /* invalid — caller will show error */
+      if (!name) return null;
       roles.push({ role_name: name, skills: skills, slots: slots });
     }
     return roles;
@@ -237,7 +254,8 @@
 
   function setStatus(msg, cls) {
     var el = document.getElementById("status");
-    el.textContent = msg; el.className = cls || "";
+    el.textContent = msg;
+    el.className = cls || "";
   }
 
   function doCreate() {
@@ -246,10 +264,10 @@
 
     var roles = collectRoles();
     if (!roles || roles.length === 0) {
-      setStatus("Add at least one role before posting.", "error"); return;
+      setStatus("Add at least one role before posting.", "error");
+      return;
     }
 
-    /* §8.1 — build JSON body (API expects JSON, not FormData) */
     var payload = {
       title:       document.getElementById("f-title").value.trim(),
       description: document.getElementById("f-desc").value.trim() || null,
@@ -264,9 +282,8 @@
 
     var btn = document.getElementById("submit-btn");
     btn.disabled = true;
-    setStatus("Posting…");
+    setStatus("Posting team…");
 
-    /* §17.4a POST /api/projects → 201 {id, status, …} */
     fetch("/api/projects", {
       method:  "POST",
       headers: { "Content-Type": "application/json" },
@@ -276,18 +293,20 @@
       .then(function(res) {
         if (res.s === 201) {
           setStatus("Team posted! Redirecting…", "success");
-          setTimeout(function() { window.location.href = "/projects/" + res.b.id; }, 700);
+          setTimeout(function() { window.location.href = "/projects/" + res.b.id; }, 650);
         } else if (res.s === 401) {
           setStatus("You must be logged in to post a team.", "error");
           setTimeout(function() { window.location.href = "/login"; }, 1200);
           btn.disabled = false;
         } else {
           var msg = (res.b.detail && res.b.detail.message) || "Failed to create team post.";
-          setStatus(msg, "error"); btn.disabled = false;
+          setStatus(msg, "error");
+          btn.disabled = false;
         }
       })
       .catch(function() {
-        setStatus("Network error — please try again.", "error"); btn.disabled = false;
+        setStatus("Network error — please try again.", "error");
+        btn.disabled = false;
       });
   }
 </script>

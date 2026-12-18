@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S0.6 — Evidence Links and Next Action | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 8px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 18px 0;
+  font-size: 13px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 9px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.b-high { background: #fee2e2; color: #991b1b; }
+.b-med  { background: #fef3c7; color: #92400e; }
+.b-low  { background: #dcfce7; color: #166534; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S0 · PROBLEM DEFINITION &amp; NEED IDENTIFICATION · S0.6</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S0.6: Evidence Links and Next Action</h1>
+      <p>Traceable S0–S2 documentation links, verified test & benchmark evidence, and concrete action plan toward Engineering Defence.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Artefact / Project</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Theme</strong>Multiprocessing Search Engine &amp; Persistent Index</div>
+        <div class="meta-item"><strong>Team Members</strong>1. Namrata S · 2. Aryan P · 3. Laviza M · 4. Vikas B</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+      </div>
+    </header>
+
+    
+<h2>1. Sources &amp; S0 Evidence Artefacts</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:28%">Evidence / Source Artefact</th>
+      <th style="width:32%">Location / Reference</th>
+      <th style="width:40%">What It Proves at Gate S0 &amp; Review</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>CampusConnect Gate 0 Problem Pack</strong></td>
+      <td><code>Stage S0 Steps 1–7</code> (Team 04, Guide: Manasi S)</td>
+      <td>Documents real problem framing, AS-IS workflow, stakeholder needs, scope boundaries, feasibility, and initial risk register before S1.</td>
+    </tr>
+    <tr>
+      <td><strong>Master System Design Spec</strong></td>
+      <td><code>docs/design.md</code></td>
+      <td>Complete 23-section specification covering 5 engines, binary formats, BM25F worked examples, crash points, and viva prep.</td>
+    </tr>
+    <tr>
+      <td><strong>API &amp; IPC Contracts</strong></td>
+      <td><code>docs/api_contracts.md</code> &amp; <code>/docs</code> (Swagger UI)</td>
+      <td>Frozen REST endpoints and internal IPC JSON contracts across <code>P1–P6</code> (27 JSON endpoints + 17 HTML views).</td>
+    </tr>
+    <tr>
+      <td><strong>Project Studio Workbook &amp; PDF</strong></td>
+      <td><code>docs/PROJECT_REPORT_AND_WORKBOOK.md</code> &amp; <code>.pdf</code></td>
+      <td>Full Engineering Log (<code>PR</code>, <code>IR</code>, <code>TDR</code>, <code>DBG</code>, <code>REV</code>, <code>ASCR</code>), ADRs, security gate, and viva defense answers.</td>
+    </tr>
+    <tr>
+      <td><strong>Automated Verification Suite</strong></td>
+      <td><code>tests/</code> (24 test files across 5 suites)</td>
+      <td><strong>411 passed</strong> via <code>pytest -q</code> covering unit BVA, pipeline integration, concurrency race safety, WAL recovery, and quality.</td>
+    </tr>
+    <tr>
+      <td><strong>Benchmark &amp; Index Inspector</strong></td>
+      <td><code>results/benchmark.csv</code>, <code>benchmark.png</code>, <code>docmind.inspect</code></td>
+      <td>Measures full scan vs. SQLite <code>LIKE</code> vs. custom inverted index across 1k, 5k, and 20k documents; inspects live binary segments.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Traceability Matrix (Objectives → Architecture → Verification Evidence)</h2>
+<table>
+  <thead>
+    <tr><th>S0 Objective</th><th>Implementing Module(s)</th><th>Verification Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>O1:</strong> Unified search across R/M/P/E</td><td><code>webverse/routers/search.py</code>, <code>processcore/search_service.py</code></td><td><code>test_api_search.py</code>, <code>test_search_service.py</code>, live UI &amp; <code>/docs</code></td></tr>
+    <tr><td><strong>O2:</strong> Fast searchability after upload</td><td><code>processcore/worker.py</code>, <code>indexer_process.py</code> (delta segments)</td><td><code>test_search_pipeline.py</code>, <code>test_resource_polling.py</code></td></tr>
+    <tr><td><strong>O3:</strong> Sub-100ms benchmarked retrieval</td><td><code>docmind/index/segment.py</code>, <code>processcore/scoring.py</code></td><td><code>manage.py benchmark</code> (<code>0.46ms</code> @ 1k, <code>4.11ms</code> @ 5k, rare terms <code>&lt;2ms</code> @ 20k)</td></tr>
+    <tr><td><strong>O4:</strong> Crash-recoverable persistent index</td><td><code>docmind/index/wal.py</code>, <code>manifest.py</code>, <code>recovery.py</code></td><td><code>test_crash_recovery.py</code>, supervisor kill-and-restart recovery logs</td></tr>
+    <tr><td><strong>O5:</strong> Race-safe team/marketplace state</td><td><code>datavault/repos/teams.py</code> (<code>BEGIN IMMEDIATE</code>), <code>listings.py</code></td><td><code>test_race_accept.py</code>, <code>test_c1.py</code>, <code>test_c4.py</code></td></tr>
+  </tbody>
+</table>
+
+<h2>3. Project Progression &amp; Next Action Roadmap Diagram</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#1e3a5f"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="240" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="450" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2942">S0.6 — Stage Gate Progression &amp; Next Actions Roadmap</text>
+
+    <rect x="20" y="52" width="155" height="92" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+    <text x="97" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">Stage S0 (Current)</text>
+    <text x="97" y="93" text-anchor="middle" font-size="9.5" fill="#166534">Problem Definition,</text>
+    <text x="97" y="107" text-anchor="middle" font-size="9.5" fill="#166534">Stakeholders, AS-IS,</text>
+    <text x="97" y="121" text-anchor="middle" font-size="9.5" fill="#166534">Scope &amp; Risks</text>
+    <text x="97" y="136" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">[Ready for S0 Upload]</text>
+
+    <rect x="200" y="52" width="155" height="92" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="277" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Next: Stage S1</text>
+    <text x="277" y="93" text-anchor="middle" font-size="9.5" fill="#334155">Requirements (FR/NFR),</text>
+    <text x="277" y="107" text-anchor="middle" font-size="9.5" fill="#334155">Traceability Matrix,</text>
+    <text x="277" y="121" text-anchor="middle" font-size="9.5" fill="#334155">14-Table ER &amp; DDL</text>
+    <text x="277" y="136" text-anchor="middle" font-size="9" fill="#1d4ed8">Maps from S0 Objectives</text>
+
+    <rect x="380" y="52" width="155" height="92" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+    <text x="457" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">Stage S2 Architecture</text>
+    <text x="457" y="93" text-anchor="middle" font-size="9.5" fill="#334155">ADR-001 to ADR-003,</text>
+    <text x="457" y="107" text-anchor="middle" font-size="9.5" fill="#334155">API/IPC Contracts,</text>
+    <text x="457" y="121" text-anchor="middle" font-size="9.5" fill="#334155">Slot 10 Drift Audit</text>
+    <text x="457" y="136" text-anchor="middle" font-size="9" fill="#6d28d9">P0–P6 Boundaries</text>
+
+    <rect x="560" y="52" width="155" height="92" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <text x="637" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Build, EL &amp; Testing</text>
+    <text x="637" y="93" text-anchor="middle" font-size="9.5" fill="#334155">5 Engines + UI + YT,</text>
+    <text x="637" y="107" text-anchor="middle" font-size="9.5" fill="#334155">PR/IR/TDR/DBG/REV,</text>
+    <text x="637" y="121" text-anchor="middle" font-size="9.5" fill="#334155">411 Pytest Suite</text>
+    <text x="637" y="136" text-anchor="middle" font-size="9" fill="#b45309">Slot 11 Security + Peer</text>
+
+    <rect x="740" y="52" width="140" height="92" rx="8" fill="#0f2942"/>
+    <text x="810" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Slot 12 Defence</text>
+    <text x="810" y="93" text-anchor="middle" font-size="9.5" fill="#cbd5e1">Live Demo (P0–P6),</text>
+    <text x="810" y="107" text-anchor="middle" font-size="9.5" fill="#cbd5e1">Crash Kill &amp; Recover,</text>
+    <text x="810" y="121" text-anchor="middle" font-size="9.5" fill="#cbd5e1">Benchmarks &amp; 5 Viva</text>
+    <text x="810" y="136" text-anchor="middle" font-size="9" fill="#93c5fd">Submission Sign-off</text>
+
+    <line x1="175" y1="98" x2="200" y2="98" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr6)"/>
+    <line x1="355" y1="98" x2="380" y2="98" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr6)"/>
+    <line x1="535" y1="98" x2="560" y2="98" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr6)"/>
+    <line x1="715" y1="98" x2="740" y2="98" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr6)"/>
+
+    <!-- Action Bar -->
+    <rect x="20" y="168" width="860" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="450" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">Immediate Next Actions Following S0 Sign-Off (Team 04)</text>
+    <text x="450" y="207" text-anchor="middle" font-size="9.5" fill="#475569">1. Upload S0.1–S0.6 HTML deliverables &amp; confirm Gate S0 with Guide Manasi S  |  2. Lock S1 SRS &amp; Traceability Matrix  |  3. Install &amp; run Bandit before final submission</text>
+  </svg>
+  <div class="diagram-caption">Figure 1: Gate S0 Evidence Sign-off to S1 Requirements, S2 Architecture, and Engineering Defence Roadmap.</div>
+</div>
+
+<h2>4. Concrete Next Actions Checklist</h2>
+<table>
+  <thead>
+    <tr><th style="width:8%">Step</th><th style="width:36%">Next Action</th><th style="width:26%">Responsible Team Member(s)</th><th>Completion Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1</strong></td><td>Submit &amp; upload HTML pages <code>S0.1</code> through <code>S0.6</code> in the review portal</td><td>Team 04 (All Members)</td><td>All 6 S0 sections marked uploaded and reviewed by Guide Manasi S</td></tr>
+    <tr><td><strong>2</strong></td><td>Finalize S1 Functional &amp; Non-Functional Requirements traceability from S0 Objectives 1–5</td><td>Aryan Patil &amp; Namrata S</td><td>Every stakeholder and S0 objective maps 1:1 to a verifiable requirement</td></tr>
+    <tr><td><strong>3</strong></td><td>Verify API Swagger export (<code>/docs</code>), live YouTube <code>P6</code> demo, and kill-and-recover script</td><td>Vikas Betageri &amp; Laviza M</td><td>Clean end-to-end live walkthrough with zero process leaks</td></tr>
+    <tr><td><strong>4</strong></td><td>Run <code>pip install bandit &amp;&amp; bandit -r webverse datavault processcore docmind -ll</code></td><td>Aryan Patil</td><td><code>0</code> High-severity security findings recorded for Week 11 gate</td></tr>
+    <tr><td><strong>5</strong></td><td>Complete Slot 11 Peer Review (<code>REV-2</code>) and sign AI-Use Disclosure Form</td><td>Team 04</td><td>Final submission package ready for Slot 12 Engineering Defence</td></tr>
+  </tbody>
+</table>
+
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Stage S0 Review Deliverable · S0.6</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

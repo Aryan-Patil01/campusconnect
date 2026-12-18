@@ -147,8 +147,9 @@ async def admin_login_page(request: Request):
     if request.session.get("role") == "admin":
         return RedirectResponse("/admin", status_code=303)
     return _TEMPLATES.TemplateResponse(
+        request,
         "admin_login.html",
-        {"request": request, "error": None},
+        {"error": None},
     )
 
 
@@ -172,8 +173,9 @@ async def admin_login_submit(
 
     def _fail(msg: str):
         return _TEMPLATES.TemplateResponse(
+            request,
             "admin_login.html",
-            {"request": request, "error": msg},
+            {"error": msg},
             status_code=401,
         )
 
@@ -214,16 +216,28 @@ async def admin_dashboard(request: Request):
         open_reports = conn.execute(
             "SELECT COUNT(*) FROM reports WHERE status = 'open'"
         ).fetchone()[0]
+        total_resources = conn.execute(
+            "SELECT COUNT(*) FROM resources WHERE is_hidden = 0"
+        ).fetchone()[0]
+        total_listings = conn.execute(
+            "SELECT COUNT(*) FROM listings WHERE status = 'active'"
+        ).fetchone()[0]
+        total_projects = conn.execute(
+            "SELECT COUNT(*) FROM team_posts WHERE status = 'open'"
+        ).fetchone()[0]
 
     events = [_event_to_api(dict(r)) for r in rows]
     return _TEMPLATES.TemplateResponse(
+        request,
         "admin_dashboard.html",
         {
-            "request":      request,
-            "events":       events,
-            "open_reports": open_reports,
+            "events":           events,
+            "open_reports":     open_reports,
+            "total_resources":  total_resources,
+            "total_listings":   total_listings,
+            "total_projects":   total_projects,
             "post_type_labels": _POST_TYPE_LABELS,
-            "flash":        request.session.pop("flash", None),
+            "flash":            request.session.pop("flash", None),
         },
     )
 
@@ -240,13 +254,13 @@ async def admin_new_event_page(request: Request):
         return redirect
 
     return _TEMPLATES.TemplateResponse(
+        request,
         "admin_event_form.html",
         {
-            "request":    request,
-            "event":      None,
-            "post_types": _POST_TYPES,
+            "event":            None,
+            "post_types":       _POST_TYPES,
             "post_type_labels": _POST_TYPE_LABELS,
-            "errors":     [],
+            "errors":           [],
         },
     )
 
@@ -271,14 +285,14 @@ async def admin_new_event_submit(
     errors = _validate_event_form(post_type, title, body)
     if errors:
         return _TEMPLATES.TemplateResponse(
+            request,
             "admin_event_form.html",
             {
-                "request":    request,
-                "event":      None,
-                "post_types": _POST_TYPES,
+                "event":            None,
+                "post_types":       _POST_TYPES,
                 "post_type_labels": _POST_TYPE_LABELS,
-                "errors":     errors,
-                "form":       {
+                "errors":           errors,
+                "form":             {
                     "post_type":  post_type,
                     "title":      title,
                     "body":       body,
@@ -327,14 +341,14 @@ async def admin_edit_event_page(request: Request, event_id: int):
         raise _event_not_found()
 
     return _TEMPLATES.TemplateResponse(
+        request,
         "admin_event_form.html",
         {
-            "request":    request,
-            "event":      _event_to_api(ev),
-            "post_types": _POST_TYPES,
+            "event":            _event_to_api(ev),
+            "post_types":       _POST_TYPES,
             "post_type_labels": _POST_TYPE_LABELS,
-            "errors":     [],
-            "form":       ev,
+            "errors":           [],
+            "form":             ev,
         },
     )
 
@@ -363,14 +377,14 @@ async def admin_edit_event_submit(
         with get_connection() as conn:
             ev = ev_repo.get(conn, event_id)
         return _TEMPLATES.TemplateResponse(
+            request,
             "admin_event_form.html",
             {
-                "request":    request,
-                "event":      _event_to_api(ev) if ev else None,
-                "post_types": _POST_TYPES,
+                "event":            _event_to_api(ev) if ev else None,
+                "post_types":       _POST_TYPES,
                 "post_type_labels": _POST_TYPE_LABELS,
-                "errors":     errors,
-                "form":       {
+                "errors":           errors,
+                "form":             {
                     "post_type":  post_type,
                     "title":      title,
                     "body":       body,
@@ -493,9 +507,9 @@ async def admin_reports_page(request: Request):
 
     reports = [dict(row) for row in rows]
     return _TEMPLATES.TemplateResponse(
+        request,
         "admin_reports.html",
         {
-            "request": request,
             "reports": reports,
             "flash":   request.session.pop("flash", None),
         },
@@ -819,8 +833,85 @@ async def api_update_report(
 
 
 # ---------------------------------------------------------------------------
-# API: force index commit
+# API: force index commit & live system status
 # ---------------------------------------------------------------------------
+
+def _probe_tcp(address: tuple[str, int], timeout: float = 0.05) -> bool:
+    """Return True if a local IPC listener is accepting connections."""
+    import socket
+    try:
+        with socket.create_connection(address, timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _read_index_summary() -> dict:
+    """Read manifest metadata and index_jobs ledger counts safely."""
+    import json
+    import config
+
+    manifest_info = {"manifest_version": 0, "segments": 0}
+    manifest_path = pathlib.Path(config.INDEX_DIR) / "MANIFEST.json"
+    if manifest_path.exists():
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest_info["manifest_version"] = int(data.get("version", 0))
+            manifest_info["segments"] = len(data.get("segments", []))
+        except Exception:
+            pass
+
+    job_counts = {"pending": 0, "processing": 0, "extracted": 0, "indexed": 0, "failed": 0}
+    try:
+        with get_connection() as conn:
+            rows = conn.execute(
+                "SELECT status, COUNT(*) AS cnt FROM index_jobs GROUP BY status"
+            ).fetchall()
+            for r in rows:
+                job_counts[r["status"]] = r["cnt"]
+    except Exception:
+        pass
+
+    return {**manifest_info, "jobs": job_counts}
+
+
+@router.get("/api/admin/system-status")
+async def api_system_status(admin_id: int = Depends(require_admin)):
+    """
+    Return live multi-process liveness + index/job summary for the Admin UI.
+    Reads shared-memory heartbeats when supervised; falls back to TCP listener
+    probes when running standalone.
+    """
+    from processcore import heartbeat, ipc
+
+    hb = heartbeat.get_shared_heartbeats()
+    if hb is not None:
+        mode = "supervisor"
+        processes = heartbeat.health_status(hb)
+    else:
+        mode = "standalone"
+        tcp_probes = {
+            "P4 Search":   _probe_tcp(ipc.SERVER_ADDRESS),
+            "P5 Ranking":  _probe_tcp(ipc.RANKING_ADDRESS),
+            "P6 External": _probe_tcp(ipc.EXTERNAL_ADDRESS),
+        }
+        processes = heartbeat.health_status(None)
+        for proc in processes:
+            if proc["name"] == "P1 Web/API":
+                proc["alive"] = True
+                proc["status"] = "ok"
+                proc["last_beat_ms"] = 0
+            elif proc["name"] in tcp_probes:
+                up = tcp_probes[proc["name"]]
+                proc["alive"] = up
+                proc["status"] = "ok" if up else "offline"
+
+    return {
+        "mode": mode,
+        "processes": processes,
+        "index": _read_index_summary(),
+    }
+
 
 @router.post("/api/admin/commit")
 async def api_commit_index(admin_id: int = Depends(require_admin)):
@@ -828,20 +919,29 @@ async def api_commit_index(admin_id: int = Depends(require_admin)):
     Send a {"type":"commit"} IPC message to the indexer process (§17.4b).
     Forces an immediate segment flush — useful during the demo.
 
-    If the indexer IPC socket is not yet wired the call still returns 200
-    so the demo can proceed without the full process stack.
+    If the indexer control socket is unavailable (e.g. standalone dev mode),
+    the call degrades gracefully instead of failing with 500.
     """
     try:
-        from processcore.ipc import send_to_indexer  # type: ignore[import]
-        send_to_indexer({"type": "commit"})
-        committed = True
+        from processcore.ipc import send_to_indexer
+        reply = send_to_indexer({"type": "commit"})
+        committed = bool(reply.get("committed", True))
+        return {
+            "committed":        committed,
+            "flushed":          bool(reply.get("flushed", False)),
+            "manifest_version": reply.get("manifest_version"),
+            "message":          (
+                f"Index committed (Manifest v{reply.get('manifest_version', 0)})."
+                if committed
+                else "Indexer did not acknowledge commit."
+            ),
+        }
     except Exception:
-        # IPC not yet wired or indexer not running — graceful degradation
-        committed = False
-
-    return {"committed": committed, "message":
-            "Commit sent." if committed else
-            "Indexer IPC not available; index will flush on its normal schedule."}
+        return {
+            "committed": False,
+            "flushed":   False,
+            "message":   "Indexer IPC not available; index will flush on its normal schedule.",
+        }
 
 
 # ---------------------------------------------------------------------------

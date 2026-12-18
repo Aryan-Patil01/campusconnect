@@ -46,11 +46,9 @@ def run(conn) -> None:
     ).fetchone()
     if existing:
         print(
-            "Seed data already present (college 'SIT' exists). "
-            "Delete data/campus.db and re-run 'python manage.py init-db' "
-            "followed by 'python manage.py seed' to start fresh."
+            "seed_v0 already applied (college 'SIT' exists)."
         )
-        sys.exit(0)
+        return
 
     # -----------------------------------------------------------------------
     # Colleges

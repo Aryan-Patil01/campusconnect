@@ -1,0 +1,738 @@
+{% extends "base.html" %}
+
+{% block title %}CampusConnect — One Search. Every Campus. Endless Connections.{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Hero Banner ── */
+  .hero-card {
+    position: relative;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #1d4ed8 100%);
+    color: #ffffff;
+    border-radius: var(--cc-radius-xl);
+    padding: 3.5rem 2.25rem 3rem;
+    margin-bottom: 1.75rem;
+    box-shadow: var(--cc-shadow-lg);
+  }
+
+  .hero-mesh {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--cc-radius-xl);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 740px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--cc-radius-full);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #e0e7ff;
+    margin-bottom: 1.15rem;
+  }
+
+  .hero-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+
+  .hero-title {
+    font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.9rem;
+    color: #ffffff;
+  }
+
+  .hero-subtitle {
+    font-size: 1.03rem;
+    color: #cbd5e1;
+    max-width: 600px;
+    margin: 0 auto 1.85rem;
+    line-height: 1.6;
+  }
+
+  /* ── Hero Search Bar ── */
+  .hero-search-form {
+    position: relative;
+    max-width: 660px;
+    margin: 0 auto 1.35rem;
+  }
+
+  .hero-search-wrap {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 0.4rem;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.34);
+    border: 2px solid transparent;
+    transition: border-color var(--cc-transition);
+  }
+
+  .hero-search-wrap:focus-within { border-color: #93c5fd; }
+
+  .hero-search-wrap.has-suggestions {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .hero-search-icon { color: #64748b; margin-left: 0.9rem; flex-shrink: 0; }
+
+  .hero-search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0.74rem 0.9rem;
+    font-size: 1rem;
+    font-family: inherit;
+    color: #0f172a;
+    min-width: 0;
+  }
+
+  .hero-search-input::placeholder { color: #94a3b8; }
+
+  .hero-search-btn {
+    padding: 0.74rem 1.45rem;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: filter var(--cc-transition);
+  }
+
+  .hero-search-btn:hover { filter: brightness(1.08); }
+
+  .hero-suggest-box {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 1px solid #e2e8f0;
+    border-radius: 0 0 15px 15px;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    text-align: left;
+    display: none;
+  }
+
+  .hero-suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 1.05rem;
+    cursor: pointer;
+    font-size: 0.94rem;
+    color: #0f172a;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .hero-suggest-item:last-child { border-bottom: none; }
+  .hero-suggest-item:hover,
+  .hero-suggest-item.active { background: #eff6ff; }
+
+  .hero-suggest-kind {
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: capitalize;
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .trending-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  .trending-pill {
+    display: inline-flex;
+    padding: 0.25rem 0.78rem;
+    border-radius: var(--cc-radius-full);
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: background var(--cc-transition);
+  }
+
+  .trending-pill:hover { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+
+  /* ── Metrics Ribbon ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .metric-card {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    padding: 1.05rem 1.2rem;
+    box-shadow: var(--cc-shadow-xs);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .metric-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mi-res { background: var(--cc-res-bg); color: var(--cc-res-color); }
+  .mi-mkt { background: var(--cc-mkt-bg); color: var(--cc-mkt-color); }
+  .mi-prj { background: var(--cc-prj-bg); color: var(--cc-prj-color); }
+  .mi-evt { background: var(--cc-evt-bg); color: var(--cc-evt-color); }
+
+  .metric-num   { font-family: var(--cc-font-display); font-size: 1.5rem; font-weight: 800; color: var(--cc-text); line-height: 1.15; }
+  .metric-label { font-size: 0.78rem; font-weight: 600; color: var(--cc-text-muted); margin-top: 0.1rem; }
+
+  /* ── Section Heading ── */
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .sec-head h2 {
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--cc-text);
+  }
+
+  .sec-head p { font-size: 0.89rem; color: var(--cc-text-muted); margin-top: 0.15rem; }
+
+  /* ── 4 Product Pillars ── */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.75rem;
+  }
+
+  .pillar-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    padding: 1.4rem;
+    box-shadow: var(--cc-shadow-xs);
+    transition: transform var(--cc-transition), box-shadow var(--cc-transition), border-color var(--cc-transition);
+  }
+
+  .pillar-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--cc-shadow-md);
+    border-color: var(--cc-border-strong);
+  }
+
+  .pillar-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.95rem;
+  }
+
+  .pillar-title { font-size: 1.04rem; font-weight: 700; color: var(--cc-text); margin-bottom: 0.35rem; }
+  .pillar-desc  { font-size: 0.85rem; color: var(--cc-text-muted); line-height: 1.55; flex: 1; margin-bottom: 1.05rem; }
+  .pillar-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  /* ── Community Spotlight ── */
+  .spotlight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 1.35rem;
+    margin-bottom: 2.75rem;
+  }
+
+  .spot-list { display: flex; flex-direction: column; gap: 0.72rem; }
+
+  .spot-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-md);
+    text-decoration: none;
+    color: var(--cc-text);
+    box-shadow: var(--cc-shadow-xs);
+    transition: border-color var(--cc-transition), box-shadow var(--cc-transition);
+  }
+
+  .spot-item:hover {
+    border-color: var(--cc-primary-border);
+    box-shadow: var(--cc-shadow-sm);
+  }
+
+  .spot-item-title { font-size: 0.93rem; font-weight: 700; color: var(--cc-text); margin-bottom: 0.25rem; }
+  .spot-item-meta  { font-size: 0.79rem; color: var(--cc-text-muted); display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+  /* ── Campus CTA Banner (Pure User/Faculty Facing) ── */
+  .cta-banner {
+    background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+    border: 1px solid var(--cc-primary-border);
+    border-radius: var(--cc-radius-lg);
+    padding: 2rem 2.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .cta-banner h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--cc-text);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.35rem;
+  }
+
+  .cta-banner p {
+    font-size: 0.9rem;
+    color: var(--cc-text-secondary);
+    max-width: 560px;
+  }
+
+  @media (max-width: 640px) {
+    .hero-card { padding: 2.1rem 1.15rem 1.85rem; border-radius: var(--cc-radius-lg); }
+    .hero-search-wrap { flex-direction: column; align-items: stretch; gap: 0.4rem; padding: 0.5rem; }
+    .hero-search-icon { display: none; }
+    .hero-search-btn { width: 100%; }
+    .cta-banner { padding: 1.5rem 1.25rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Portal -->
+<section class="hero-card">
+  <div class="hero-mesh" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="hero-pill">
+      <span class="hero-live-dot" aria-hidden="true"></span>
+      <span>Connected across {{ stats.colleges }} Partner Campuses</span>
+    </div>
+
+    <h1 class="hero-title">Find Study Notes, Gear, Teammates &amp; Events — All in One Place.</h1>
+    <p class="hero-subtitle">
+      One unified search bar for verified academic materials, student-to-student hardware listings, hackathon teams, and campus announcements.
+    </p>
+
+    <form class="hero-search-form" action="/search" method="get" autocomplete="off" id="hero-search-form">
+      <div class="hero-search-wrap" id="hero-search-wrap">
+        <svg class="hero-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="hero-q"
+               class="hero-search-input"
+               type="text"
+               name="q"
+               placeholder="Search ESP32, DBMS notes, OpenCV team, sensors, hackathons…"
+               aria-label="Search CampusConnect"
+               autofocus />
+        <button type="submit" class="hero-search-btn">Search Campus</button>
+      </div>
+      <div id="hero-suggest-box" class="hero-suggest-box" role="listbox"></div>
+    </form>
+
+    <div class="trending-row">
+      <span style="opacity:0.85;">Popular searches:</span>
+      {% for topic in popular_topics %}
+      <a class="trending-pill" href="/search?q={{ topic | urlencode }}">{{ topic }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Campus Activity Stats -->
+<section class="metrics-grid" aria-label="Campus catalog overview">
+  <div class="metric-card">
+    <span class="metric-icon mi-res" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+    </span>
+    <div>
+      <div class="metric-num">{{ stats.resources }}</div>
+      <div class="metric-label">Study Resources</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <span class="metric-icon mi-mkt" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+      </svg>
+    </span>
+    <div>
+      <div class="metric-num">{{ stats.listings }}</div>
+      <div class="metric-label">Marketplace Items</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <span class="metric-icon mi-prj" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+      </svg>
+    </span>
+    <div>
+      <div class="metric-num">{{ stats.projects }}</div>
+      <div class="metric-label">Recruiting Teams</div>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <span class="metric-icon mi-evt" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+    </span>
+    <div>
+      <div class="metric-num">{{ stats.events }}</div>
+      <div class="metric-label">Events &amp; Updates</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Feature Hubs -->
+<div class="sec-head">
+  <div>
+    <h2>Explore Everything CampusConnect Offers</h2>
+    <p>Academic sharing, peer-to-peer gear exchange, team building, and campus news.</p>
+  </div>
+  <a class="cc-btn cc-btn-sm" href="/search">Browse All →</a>
+</div>
+
+<section class="pillars-grid">
+  <div class="pillar-card">
+    <div class="pillar-icon mi-res" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+    </div>
+    <div class="pillar-title">Academic Library</div>
+    <p class="pillar-desc">Download lecture notes, slides, lab manuals, and previous-year question papers organized by semester and subject.</p>
+    <div class="pillar-actions">
+      <a class="cc-btn cc-btn-sm cc-btn-primary" href="/resources/upload">+ Share Notes</a>
+      <a class="cc-btn cc-btn-sm" href="/search?q=notes&category=resources">Browse</a>
+    </div>
+  </div>
+
+  <div class="pillar-card">
+    <div class="pillar-icon mi-mkt" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+    </div>
+    <div class="pillar-title">Student Marketplace</div>
+    <p class="pillar-desc">Buy, sell, or swap microcontrollers, sensor modules, books, and lab kits directly with verified students.</p>
+    <div class="pillar-actions">
+      <a class="cc-btn cc-btn-sm cc-btn-primary" href="/listings/new">+ List Item</a>
+      <a class="cc-btn cc-btn-sm" href="/search?q=esp32&category=marketplace">Shop Gear</a>
+    </div>
+  </div>
+
+  <div class="pillar-card">
+    <div class="pillar-icon mi-prj" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+    </div>
+    <div class="pillar-title">Project &amp; Team Finder</div>
+    <p class="pillar-desc">Find teammates for mini-projects and hackathons based on open skill roles and clear slot availability.</p>
+    <div class="pillar-actions">
+      <a class="cc-btn cc-btn-sm cc-btn-primary" href="/projects/new">+ Post Team</a>
+      <a class="cc-btn cc-btn-sm" href="/search?q=project&category=projects">Find Teams</a>
+    </div>
+  </div>
+
+  <div class="pillar-card">
+    <div class="pillar-icon mi-evt" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+    </div>
+    <div class="pillar-title">Campus Events &amp; News</div>
+    <p class="pillar-desc">Stay ahead with official faculty announcements, tech workshops, coding competitions, and internship updates.</p>
+    <div class="pillar-actions">
+      <a class="cc-btn cc-btn-sm" href="/search?q=workshop&category=events">Workshops</a>
+      <a class="cc-btn cc-btn-sm" href="/search?q=hackathon&category=events">Hackathons</a>
+    </div>
+  </div>
+</section>
+
+<!-- Community Highlights -->
+<section class="spotlight-grid">
+  <div>
+    <div class="sec-head">
+      <div>
+        <h2>Featured Notes &amp; Active Teams</h2>
+        <p>Popular academic downloads and project groups looking for members.</p>
+      </div>
+    </div>
+    <div class="spot-list">
+      {% for r in recent_resources %}
+      <a class="spot-item" href="/resources/{{ r.id }}">
+        <div>
+          <div class="spot-item-title">{{ r.title }}</div>
+          <div class="spot-item-meta">
+            <span class="cc-badge cc-badge-primary">{{ r.resource_type | replace('-', ' ') }}</span>
+            {% if r.college %}<span>{{ r.college }}</span>{% endif %}
+            {% if r.semester %}<span>· Sem {{ r.semester }}</span>{% endif %}
+          </div>
+        </div>
+        <span class="cc-badge cc-badge-neutral">{{ r.download_count }} downloads</span>
+      </a>
+      {% else %}
+      <div class="cc-card cc-card-pad" style="color:var(--cc-text-muted);font-size:0.88rem;">
+        No study resources uploaded yet. <a href="/resources/upload">Be the first to share notes</a>.
+      </div>
+      {% endfor %}
+
+      {% for p in recent_projects %}
+      <a class="spot-item" href="/projects/{{ p.id }}">
+        <div>
+          <div class="spot-item-title">{{ p.title }}</div>
+          <div class="spot-item-meta">
+            <span class="cc-badge cc-badge-success">{{ p.post_type }}</span>
+            {% if p.college %}<span>{{ p.college }}</span>{% endif %}
+            <span>· Team of {{ p.team_size }}</span>
+          </div>
+        </div>
+        <span class="cc-badge cc-badge-neutral">{{ p.filled }}/{{ p.total_slots }} joined</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <div class="sec-head">
+      <div>
+        <h2>Upcoming Campus Highlights</h2>
+        <p>Latest verified events, workshops, and academic announcements.</p>
+      </div>
+    </div>
+    <div class="spot-list">
+      {% for ev in recent_events %}
+      <div class="spot-item" style="flex-direction:column;gap:0.45rem;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;gap:0.5rem;">
+          <div class="spot-item-title" style="margin:0;">{{ ev.title }}</div>
+          <span class="cc-badge cc-badge-violet">{{ ev.post_type | replace('_', ' ') }}</span>
+        </div>
+        {% if ev.body %}
+        <p style="font-size:0.84rem;color:var(--cc-text-secondary);line-height:1.5;">
+          {{ ev.body[:125] }}{% if ev.body|length > 125 %}…{% endif %}
+        </p>
+        {% endif %}
+        <div class="spot-item-meta" style="width:100%;justify-content:space-between;">
+          <span>{% if ev.event_date %}{{ ev.event_date }}{% else %}Announcement{% endif %}</span>
+          <a href="/search?q={{ ev.title[:40] | urlencode }}" style="font-weight:600;text-decoration:none;">Explore →</a>
+        </div>
+      </div>
+      {% else %}
+      <div class="cc-card cc-card-pad" style="color:var(--cc-text-muted);font-size:0.88rem;">
+        No upcoming campus announcements right now.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Clean Community Call-to-Action -->
+<section class="cta-banner">
+  <div>
+    <h2>Have notes, spare hardware, or a project idea?</h2>
+    <p>Join students across {{ stats.colleges }} campuses sharing study materials, lab gear, and building hackathon teams together.</p>
+  </div>
+  <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+    <a class="cc-btn cc-btn-primary cc-btn-lg" href="/resources/upload">Share a Resource</a>
+    <a class="cc-btn cc-btn-lg" href="/register">Create Student Account</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function() {
+    var inp = document.getElementById("hero-q");
+    var box = document.getElementById("hero-suggest-box");
+    var wrap = document.getElementById("hero-search-wrap");
+    if (!inp || !box || !wrap) return;
+
+    var timer = null;
+    var items = [];
+    var active = -1;
+    var seq = 0;
+
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function hide() {
+      items = [];
+      active = -1;
+      box.style.display = "none";
+      box.innerHTML = "";
+      wrap.classList.remove("has-suggestions");
+    }
+
+    function pick(idx) {
+      if (idx < 0 || idx >= items.length) return;
+      inp.value = items[idx].text;
+      hide();
+      window.location.href = "/search?q=" + encodeURIComponent(inp.value);
+    }
+
+    function render(list, q) {
+      items = list || [];
+      active = -1;
+      if (!items.length) { hide(); return; }
+      var ql = q.trim().toLowerCase();
+      var html = "";
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var tl = it.text.toLowerCase();
+        var pos = tl.indexOf(ql);
+        var label = pos === 0
+          ? esc(it.text.slice(0, ql.length)) + "<strong>" + esc(it.text.slice(ql.length)) + "</strong>"
+          : esc(it.text);
+        var kind = it.kind === "topic" ? "Suggestion" : it.kind;
+        html += '<div class="hero-suggest-item" role="option" data-idx="' + i + '">'
+          + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>'
+          + '<span>' + label + '</span>'
+          + '<span class="hero-suggest-kind">' + esc(kind) + '</span>'
+          + '</div>';
+      }
+      box.innerHTML = html;
+      box.style.display = "block";
+      wrap.classList.add("has-suggestions");
+
+      var rows = box.querySelectorAll(".hero-suggest-item");
+      for (var j = 0; j < rows.length; j++) {
+        (function(idx) {
+          rows[idx].addEventListener("mousedown", function(ev) {
+            ev.preventDefault();
+            pick(idx);
+          });
+        })(j);
+      }
+    }
+
+    function fetchSuggest() {
+      var val = inp.value;
+      if (!val.trim()) { hide(); return; }
+      var cur = ++seq;
+      fetch("/api/suggest?" + new URLSearchParams({ q: val, limit: "6" }).toString())
+        .then(function(r) { return r.ok ? r.json() : { suggestions: [] }; })
+        .then(function(data) {
+          if (cur !== seq || document.activeElement !== inp) return;
+          render(data.suggestions || [], val);
+        })
+        .catch(function() {});
+    }
+
+    inp.addEventListener("input", function() {
+      clearTimeout(timer);
+      if (!inp.value.trim()) { hide(); return; }
+      timer = setTimeout(fetchSuggest, 90);
+    });
+    inp.addEventListener("blur", function() { setTimeout(hide, 120); });
+    inp.addEventListener("keydown", function(e) {
+      if (e.key === "ArrowDown" && items.length) {
+        e.preventDefault();
+        active = (active + 1) % items.length;
+      } else if (e.key === "ArrowUp" && items.length) {
+        e.preventDefault();
+        active = active <= 0 ? items.length - 1 : active - 1;
+      } else if (e.key === "Escape") {
+        hide();
+        return;
+      } else if (e.key === "Enter" && active >= 0) {
+        e.preventDefault();
+        pick(active);
+        return;
+      } else {
+        return;
+      }
+      var rows = box.querySelectorAll(".hero-suggest-item");
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].classList.toggle("active", i === active);
+      }
+    });
+  })();
+</script>
+{% endblock %}

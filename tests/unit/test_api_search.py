@@ -253,6 +253,9 @@ class TestFullRoundTrip:
         assert item["doc_id"] == "E-005"
         assert item["title"] == "IoT Workshop"
         assert item["event_date"] == "2026-10-10"
+        assert item["post_type"] == "workshop"
+        assert item["link"] == "https://example.com"
+        assert "ESP32" in item["snippet"]
 
     def test_totals_match_items_length(self, client, db):
         with _patch_search(_fake_reply(), db):
@@ -459,3 +462,112 @@ class TestQueryPassthrough:
             client.get("/api/search?q=esp32&category=R")
         payload = json.loads(fake_conn.send_bytes.call_args[0][0].decode())
         assert payload["filters"].get("category") == "R"
+
+
+# ---------------------------------------------------------------------------
+# Tests — search page HTML empty-state & 503 UI markers
+# ---------------------------------------------------------------------------
+
+class TestSearchPageHtml:
+    def test_search_page_contains_empty_state_and_503_handling(self, client, db):
+        @contextmanager
+        def _fake_get_connection():
+            yield db
+
+        with patch("webverse.routers.search.get_connection", side_effect=_fake_get_connection):
+            resp = client.get("/search")
+
+        assert resp.status_code == 200
+        html = resp.text
+        assert 'id="empty-state"' in html
+        assert 'id="error-banner"' in html
+        assert 'id="suggest-box"' in html
+        assert "/api/suggest" in html
+        assert 'class="yt-attribution"' in html
+        assert "Powered by" in html
+        assert "YouTube" in html
+        assert "No results found for" in html
+        assert "Search service is starting up" in html
+        assert "(groups[key].total || 0) > 0" in html
+
+    def test_home_portal_and_stylesheet_serve_200(self, client, db):
+        @contextmanager
+        def _fake_get_connection():
+            yield db
+
+        with patch("webverse.routers.search.get_connection", side_effect=_fake_get_connection):
+            home = client.get("/")
+        assert home.status_code == 200
+        assert "/static/css/campusconnect.css" in home.text
+        assert 'id="hero-q"' in home.text
+
+        css = client.get("/static/css/campusconnect.css")
+        assert css.status_code == 200
+        assert "--cc-primary" in css.text
+
+
+class TestSearchSuggestEndpoint:
+    def test_empty_query_returns_empty_suggestions(self, client):
+        resp = client.get("/api/suggest?q=")
+        assert resp.status_code == 200
+        assert resp.json()["suggestions"] == []
+
+    def test_suggest_matches_prefix_and_respects_visibility(self, client, db):
+        # Add hidden resource, sold listing, and unpublished event that should NOT be suggested
+        db.execute(
+            "INSERT INTO resources "
+            "(id, title, tags, resource_type, college_id, uploader_id, file_path, original_name, size_bytes, sha256, is_hidden) "
+            "VALUES (99, 'ESP32 Hidden Secret', 'esp32', 'notes', 1, 1, 'storage/h.pdf', 'h.pdf', 100, "
+            "'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 1)"
+        )
+        db.execute(
+            "INSERT INTO listings "
+            "(id, title, tags, category, condition, listing_type, price_inr, status, college_id, seller_id, contact_method, contact_value) "
+            "VALUES (99, 'ESP32 Sold Board', 'esp32', 'microcontroller', 'used', 'sell', 200, 'sold', 1, 1, 'email', 's@sit.edu')"
+        )
+        db.execute(
+            "INSERT INTO events (id, title, body, post_type, status, admin_id) "
+            "VALUES (99, 'ESP32 Draft Meetup', 'draft', 'workshop', 'draft', 1)"
+        )
+        db.commit()
+
+        @contextmanager
+        def _fake_get_connection():
+            yield db
+
+        with patch("webverse.routers.search.get_connection", side_effect=_fake_get_connection):
+            resp = client.get("/api/suggest?q=es")
+
+        assert resp.status_code == 200
+        texts = [s["text"] for s in resp.json()["suggestions"]]
+        assert "ESP32 Lab Manual" in texts
+        assert "ESP32 DevKit" in texts
+        assert "ESP32 Hidden Secret" not in texts
+        assert "ESP32 Sold Board" not in texts
+        assert "ESP32 Draft Meetup" not in texts
+
+    def test_suggest_handles_hyphen_and_wildcards_safely(self, client, db):
+        @contextmanager
+        def _fake_get_connection():
+            yield db
+
+        with patch("webverse.routers.search.get_connection", side_effect=_fake_get_connection):
+            r1 = client.get("/api/suggest?q=esp-32")
+            r2 = client.get("/api/suggest?q=%_%';DROP TABLE resources;--")
+
+        assert r1.status_code == 200
+        assert any("esp32" in s["text"].lower() for s in r1.json()["suggestions"])
+        assert r2.status_code == 200
+        assert r2.json()["suggestions"] == []
+
+    def test_503_message_is_user_friendly(self, client):
+        with patch(
+            "webverse.routers.search._get_search_conn",
+            side_effect=ConnectionRefusedError("raw socket error"),
+        ), patch("webverse.routers.search._invalidate_search_conn"):
+            resp = client.get("/api/search?q=esp32")
+
+        assert resp.status_code == 503
+        body = resp.json()
+        assert body["error"]["code"] == "search_unavailable"
+        assert "starting up" in body["error"]["message"].lower()

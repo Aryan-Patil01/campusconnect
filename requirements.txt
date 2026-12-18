@@ -8,5 +8,7 @@ pypdf
 python-docx
 python-pptx
 requests
+python-dotenv
+matplotlib
 pytest
 pytest-cov

@@ -4,110 +4,202 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}CampusConnect{% endblock %}</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
-      font-size: 15px;
-      line-height: 1.6;
-      background: #f7f8fa;
-      color: #1f2328;
-    }
-
-    /* ── Top nav ── */
-    header {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 0 1.5rem;
-      display: flex;
-      align-items: center;
-      height: 52px;
-      gap: 1.5rem;
-    }
-    header a.brand {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #3b82d4;
-      text-decoration: none;
-      letter-spacing: -0.01em;
-    }
-    header nav { margin-left: auto; display: flex; gap: 1rem; }
-    header nav a {
-      color: #57606a;
-      text-decoration: none;
-      font-size: 0.9rem;
-    }
-    header nav a:hover { color: #1f2328; }
-
-    /* ── Page content ── */
-    main {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 2rem 1rem 4rem;
-    }
-
-    /* ── Flash messages ── */
-    .flash {
-      padding: 0.65rem 1rem;
-      border-radius: 4px;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
-    }
-    .flash.error   { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
-    .flash.success { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
-
-    /* ── Footer ── */
-    footer {
-      text-align: center;
-      font-size: 12px;
-      color: #57606a;
-      border-top: 1px solid #e5e7eb;
-      padding: 1rem;
-      margin-top: 2rem;
-    }
-  </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%234338ca'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='url(%23g)'/%3E%3Cpath d='M18 9L8 14l10 5 10-5-10-5z' fill='%23fff' opacity='0.95'/%3E%3Cpath d='M12 17v5.5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5V17' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='21' r='2' fill='%2393c5fd'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/campusconnect.css" />
   {% block head %}{% endblock %}
 </head>
 <body>
-  <header>
-    <a class="brand" href="/search">CampusConnect</a>
-    <nav>
-      <a href="/search">Search</a>
-      <a href="/resources/upload">Upload</a>
-      {% if request.session.get("role") == "admin" %}
-      <a href="/admin" style="font-weight:600;color:#3b82d4">Admin</a>
-      {% elif request.session.get("role") == "student" %}
-      {# §9.1 §16.1: logged-in student links #}
-      <a href="/dashboard" style="font-size:0.85rem;color:#1f2328;font-weight:600">
-        👤 {{ request.session.get("user_name", "My Account") }}
+  {% set cur_path = request.url.path if request else "" %}
+  {% set cur_role = request.session.get("role") if request else None %}
+  {% set cur_name = request.session.get("user_name", "Student") if request else "Student" %}
+
+  <header class="cc-header">
+    <div class="cc-header-inner">
+      <a class="cc-brand" href="/" aria-label="CampusConnect Home">
+        <svg class="cc-brand-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ccLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#2563eb"/>
+              <stop offset="1" stop-color="#4338ca"/>
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="10" fill="url(#ccLogoGrad)"/>
+          <path d="M18 8.5L7.5 13.8L18 19.1L28.5 13.8L18 8.5Z" fill="#ffffff"/>
+          <path d="M11.5 16.8V22.4C11.5 24.3 14.4 26.2 18 26.2C21.6 26.2 24.5 24.3 24.5 22.4V16.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27.5 15V21" stroke="#bfdbfe" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="27.5" cy="22.5" r="1.6" fill="#bfdbfe"/>
+        </svg>
+        <span class="cc-brand-wordmark">Campus<span>Connect</span></span>
       </a>
-      <a href="/dashboard" style="font-size:0.85rem">Dashboard</a>
-      <a href="#" onclick="doLogout();return false;"
-         style="font-size:0.85rem">Logout</a>
+
+      <nav class="cc-nav" aria-label="Main navigation">
+        <a class="cc-nav-link {% if cur_path == '/' %}active{% endif %}" href="/">Home</a>
+        <a class="cc-nav-link {% if cur_path.startswith('/search') %}active{% endif %}" href="/search">Search</a>
+        <a class="cc-nav-link {% if cur_path.startswith('/resources/upload') %}active{% endif %}" href="/resources/upload">Share Notes</a>
+        <a class="cc-nav-link {% if cur_path.startswith('/listings/new') %}active{% endif %}" href="/listings/new">Marketplace</a>
+        <a class="cc-nav-link {% if cur_path.startswith('/projects/new') %}active{% endif %}" href="/projects/new">Find Teams</a>
+      </nav>
+
+      <div class="cc-nav-right">
+        {% block nav_extra %}{% endblock %}
+
+        {% if cur_role == "admin" %}
+          <a class="cc-nav-link {% if cur_path == '/admin' %}active{% endif %}" href="/admin">Admin</a>
+          <a class="cc-nav-link {% if cur_path == '/admin/reports' %}active{% endif %}" href="/admin/reports">Reports</a>
+          <a class="cc-btn cc-btn-primary cc-btn-sm" href="/admin/events/new">+ New Post</a>
+          <form method="post" action="/admin/logout" style="display:inline">
+            <button type="submit" class="cc-btn cc-btn-sm">Sign out</button>
+          </form>
+        {% elif cur_role == "student" %}
+          <div class="cc-user-menu">
+            <button type="button" class="cc-user-trigger" id="cc-user-btn" onclick="ccToggleUserMenu()" aria-expanded="false">
+              <span class="cc-avatar">{{ cur_name[:1] | upper }}</span>
+              <span>{{ cur_name }}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="cc-user-dropdown" id="cc-user-dropdown">
+              <div class="cc-dropdown-header">
+                <div class="name">{{ cur_name }}</div>
+                <div class="role">Student Member</div>
+              </div>
+              <a class="cc-dropdown-item" href="/dashboard">My Dashboard</a>
+              <a class="cc-dropdown-item" href="/resources/upload">Upload Study Notes</a>
+              <a class="cc-dropdown-item" href="/listings/new">List an Item</a>
+              <a class="cc-dropdown-item" href="/projects/new">Post a Project Team</a>
+              <div style="height:1px;background:var(--cc-border);margin:0.35rem 0;"></div>
+              <button type="button" class="cc-dropdown-item danger" onclick="doLogout()">Sign Out</button>
+            </div>
+          </div>
+        {% else %}
+          <a class="cc-nav-link {% if cur_path == '/login' %}active{% endif %}" href="/login">Sign in</a>
+          <a class="cc-btn cc-btn-primary cc-btn-sm" href="/register">Join Free</a>
+        {% endif %}
+      </div>
+
+      <button type="button" class="cc-mobile-toggle" id="cc-mobile-btn" onclick="ccToggleMobileMenu()" aria-label="Toggle navigation">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="cc-mobile-drawer" id="cc-mobile-drawer">
+      <a class="{% if cur_path == '/' %}active{% endif %}" href="/">Home</a>
+      <a class="{% if cur_path.startswith('/search') %}active{% endif %}" href="/search">Search Campus</a>
+      <a class="{% if cur_path.startswith('/resources/upload') %}active{% endif %}" href="/resources/upload">Share Notes &amp; Manuals</a>
+      <a class="{% if cur_path.startswith('/listings/new') %}active{% endif %}" href="/listings/new">Campus Marketplace</a>
+      <a class="{% if cur_path.startswith('/projects/new') %}active{% endif %}" href="/projects/new">Find or Post a Team</a>
+      <div style="height:1px;background:var(--cc-border);margin:0.45rem 0;"></div>
+      {% if cur_role == "admin" %}
+        <a href="/admin">Admin Dashboard</a>
+        <a href="/admin/reports">Moderation Reports</a>
+        <a href="/admin/events/new">+ New Event / Update</a>
+      {% elif cur_role == "student" %}
+        <a href="/dashboard">My Dashboard ({{ cur_name }})</a>
+        <button type="button" onclick="doLogout()" style="color:var(--cc-danger-text)">Sign Out</button>
       {% else %}
-      {# §9.1: guest links — no registration endpoint for admin #}
-      <a href="/login">Login</a>
-      <a href="/register" style="font-weight:600;color:#3b82d4">Register</a>
+        <a href="/login">Student Sign In</a>
+        <a href="/register" style="color:var(--cc-primary);font-weight:700">Create Free Account</a>
       {% endif %}
-      {% block nav_extra %}{% endblock %}
-    </nav>
+    </div>
   </header>
 
-  <main>
+  <main class="cc-main {% block main_class %}{% endblock %}">
     {% block content %}{% endblock %}
   </main>
 
-  <footer>CampusConnect · campus search platform</footer>
+  <footer class="cc-footer">
+    <div class="cc-footer-grid">
+      <div>
+        <a class="cc-brand" href="/" style="margin-bottom:0.65rem;">
+          <svg class="cc-brand-svg" style="width:30px;height:30px;" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="url(#ccLogoGrad)"/>
+            <path d="M18 8.5L7.5 13.8L18 19.1L28.5 13.8L18 8.5Z" fill="#ffffff"/>
+            <path d="M11.5 16.8V22.4C11.5 24.3 14.4 26.2 18 26.2C21.6 26.2 24.5 24.3 24.5 22.4V16.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27.5 15V21" stroke="#bfdbfe" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="27.5" cy="22.5" r="1.6" fill="#bfdbfe"/>
+          </svg>
+          <span class="cc-brand-wordmark" style="font-size:1.05rem;">Campus<span>Connect</span></span>
+        </a>
+        <p style="font-size:0.84rem;color:var(--cc-text-muted);max-width:340px;line-height:1.55;">
+          One Search. Every Campus. Endless Connections. Empowering students and faculty to share knowledge, gear, and teams effortlessly.
+        </p>
+      </div>
 
-  {# §16.1 WebVerse: global logout helper — called by the Logout nav link.
-     POST /api/auth/logout clears the signed session cookie (§9.1). #}
+      <div class="cc-footer-col">
+        <h4>Explore</h4>
+        <a href="/search">Unified Search</a>
+        <a href="/search?q=notes&category=resources">Academic Resources</a>
+        <a href="/search?q=esp32&category=marketplace">Student Marketplace</a>
+        <a href="/search?q=project&category=projects">Project &amp; Hackathon Teams</a>
+        <a href="/search?q=workshop&category=events">Events &amp; Workshops</a>
+      </div>
+
+      <div class="cc-footer-col">
+        <h4>Community</h4>
+        <a href="/resources/upload">Upload Study Material</a>
+        <a href="/listings/new">Sell or Exchange Gear</a>
+        <a href="/projects/new">Recruit Teammates</a>
+        <a href="/register">Student Registration</a>
+        <a href="/admin/login">Faculty / Admin Portal</a>
+      </div>
+    </div>
+
+    <div class="cc-footer-bottom">
+      <span>© 2026 CampusConnect · Academic Collaboration Network</span>
+      <span>Built for students, clubs, and partner campuses</span>
+    </div>
+  </footer>
+
   <script>
     function doLogout() {
       fetch("/api/auth/logout", { method: "POST" })
         .then(function() { window.location.href = "/login"; })
         .catch(function() { window.location.href = "/login"; });
     }
+
+    function ccToggleUserMenu() {
+      var dd = document.getElementById("cc-user-dropdown");
+      var btn = document.getElementById("cc-user-btn");
+      if (!dd || !btn) return;
+      var open = dd.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    function ccToggleMobileMenu() {
+      var dr = document.getElementById("cc-mobile-drawer");
+      if (dr) dr.classList.toggle("open");
+    }
+
+    document.addEventListener("click", function(e) {
+      var dd = document.getElementById("cc-user-dropdown");
+      var btn = document.getElementById("cc-user-btn");
+      if (dd && btn && !btn.contains(e.target) && !dd.contains(e.target)) {
+        dd.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        var tag = (document.activeElement && document.activeElement.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        var target = document.getElementById("q") || document.getElementById("hero-q");
+        if (target) {
+          e.preventDefault();
+          target.focus();
+          target.select();
+        }
+      }
+    });
   </script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

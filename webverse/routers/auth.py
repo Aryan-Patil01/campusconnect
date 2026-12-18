@@ -85,10 +85,7 @@ async def login_page(request: Request):
         return RedirectResponse("/admin", status_code=303)
     if role == "student":
         return RedirectResponse("/search", status_code=303)
-    return _TEMPLATES.TemplateResponse(
-        "login.html",
-        {"request": request},
-    )
+    return _TEMPLATES.TemplateResponse(request, "login.html")
 
 
 @router.get("/register", include_in_schema=False)
@@ -108,8 +105,9 @@ async def register_page(request: Request):
     with get_connection() as conn:
         colleges = _colleges(conn)
     return _TEMPLATES.TemplateResponse(
+        request,
         "register.html",
-        {"request": request, "colleges": colleges},
+        {"colleges": colleges},
     )
 
 
@@ -254,14 +252,14 @@ async def dashboard_page(request: Request):
         ]
 
     return _TEMPLATES.TemplateResponse(
+        request,
         "dashboard.html",
         {
-            "request": request,
-            "user": dict(user_row) if user_row else {"name": request.session.get("user_name", "Student")},
-            "resources": resources,
-            "listings": listings,
-            "teams_posted": teams_posted,
-            "teams_joined": teams_joined,
+            "user":              dict(user_row) if user_row else {"name": request.session.get("user_name", "Student")},
+            "resources":         resources,
+            "listings":          listings,
+            "teams_posted":      teams_posted,
+            "teams_joined":      teams_joined,
             "incoming_requests": incoming_requests,
             "outgoing_requests": outgoing_requests,
         },

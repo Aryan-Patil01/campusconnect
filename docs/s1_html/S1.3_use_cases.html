@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S1.3 — Use Case / User Story Table | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17.5px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+h4 {
+  color: var(--navy);
+  font-size: 13.5px;
+  margin: 12px 0 6px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.cards-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 6px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+.kpi-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 2px 0 4px 0;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 8px 0 16px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px 0;
+  font-size: 12.8px;
+}
+.table-wrap table {
+  margin: 0;
+}
+table.matrix {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 10.6px;
+}
+table.matrix th,
+table.matrix td {
+  padding: 5.5px 6px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+table.matrix code {
+  font-size: 10px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 8px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 7.5px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.b-mand { background: #dbeafe; color: #1e40af; }
+.b-chal { background: #ede9fe; color: #5b21b6; }
+.b-pass { background: #dcfce7; color: #166534; }
+.b-warn { background: #fef3c7; color: #92400e; }
+.b-rose { background: #fee2e2; color: #991b1b; }
+.b-teal { background: #ccfbf1; color: #115e59; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11.8px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.engine-card {
+  border: 1.5px solid var(--navy-mid);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin: 18px 0;
+  background: #ffffff;
+}
+.engine-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 12px;
+}
+.engine-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--navy);
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S1 · FUNCTIONAL REQUIREMENTS ENGINEERING · S1.3</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S1.3: Use Case / User Story Table</h1>
+      <p>UML Use Case Diagram (UC-01 to UC-12) and full main, boundary, and exception interaction flows across all CampusConnect actors.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Project Title</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+        <div class="meta-item"><strong>Team Engines</strong>E1 Vikas B · E2 Laviza M · E3 Namrata S · E4 Aryan P</div>
+        <div class="meta-item"><strong>Verification Suite</strong>411 Passing Automated Pytest Checks</div>
+      </div>
+    </header>
+    
+<h2>1. UML Use Case Diagram</h2>
+<p>The diagram below captures all six human and system actors interacting with the <strong>CampusConnect System Boundary</strong> across <code>UC-01</code> through <code>UC-12</code>.</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 880 575" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ucArrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+      </marker>
+      <marker id="ucDashArrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#0f766e"/>
+      </marker>
+    </defs>
+
+    <rect x="0" y="0" width="880" height="575" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="440" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a5f">CampusConnect — UML Use Case Diagram (UC-01 to UC-12)</text>
+
+    <rect x="175" y="40" width="525" height="518" rx="10" fill="#ffffff" stroke="#1e3a5f" stroke-width="2"/>
+    <text x="437" y="59" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a5f">CampusConnect System Boundary</text>
+    <line x1="175" y1="67" x2="700" y2="67" stroke="#cbd5e1" stroke-width="1"/>
+
+    
+  <g stroke="#334155" stroke-width="1.8" fill="none">
+    <circle cx="66" cy="86" r="8" fill="#ffffff"/>
+    <line x1="66" y1="94" x2="66" y2="110"/>
+    <line x1="55" y1="99" x2="77" y2="99"/>
+    <line x1="66" y1="110" x2="57" y2="120"/>
+    <line x1="66" y1="110" x2="75" y2="120"/>
+  </g>
+  <text x="66" y="128" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Guest / Visitor</text>
+  <text x="66" y="138" text-anchor="middle" font-size="9" font-weight="600" fill="#334155">Unauthenticated</text>
+
+    
+  <g stroke="#1d4ed8" stroke-width="1.8" fill="none">
+    <circle cx="66" cy="222" r="8" fill="#ffffff"/>
+    <line x1="66" y1="230" x2="66" y2="246"/>
+    <line x1="55" y1="235" x2="77" y2="235"/>
+    <line x1="66" y1="246" x2="57" y2="256"/>
+    <line x1="66" y1="246" x2="75" y2="256"/>
+  </g>
+  <text x="66" y="264" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">Registered Student</text>
+  <text x="66" y="274" text-anchor="middle" font-size="9" font-weight="600" fill="#334155">Authenticated</text>
+
+    
+  <g stroke="#6d28d9" stroke-width="1.8" fill="none">
+    <circle cx="66" cy="370" r="8" fill="#ffffff"/>
+    <line x1="66" y1="378" x2="66" y2="394"/>
+    <line x1="55" y1="383" x2="77" y2="383"/>
+    <line x1="66" y1="394" x2="57" y2="404"/>
+    <line x1="66" y1="394" x2="75" y2="404"/>
+  </g>
+  <text x="66" y="412" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d28d9">Team Lead /</text>
+  <text x="66" y="422" text-anchor="middle" font-size="9" font-weight="600" fill="#334155">Listing Owner</text>
+
+    
+  <g stroke="#9f1239" stroke-width="1.8" fill="none">
+    <circle cx="66" cy="490" r="8" fill="#ffffff"/>
+    <line x1="66" y1="498" x2="66" y2="514"/>
+    <line x1="55" y1="503" x2="77" y2="503"/>
+    <line x1="66" y1="514" x2="57" y2="524"/>
+    <line x1="66" y1="514" x2="75" y2="524"/>
+  </g>
+  <text x="66" y="532" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9f1239">Administrator</text>
+  <text x="66" y="542" text-anchor="middle" font-size="9" font-weight="600" fill="#334155">Moderation &amp; Index</text>
+
+
+    
+  <g stroke="#b45309" stroke-width="1.8" fill="none">
+    <circle cx="795" cy="235" r="8" fill="#ffffff"/>
+    <line x1="795" y1="243" x2="795" y2="259"/>
+    <line x1="784" y1="248" x2="806" y2="248"/>
+    <line x1="795" y1="259" x2="786" y2="269"/>
+    <line x1="795" y1="259" x2="804" y2="269"/>
+  </g>
+  <text x="795" y="277" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">System Workers</text>
+  <text x="795" y="287" text-anchor="middle" font-size="9" font-weight="600" fill="#334155">(P0–P5 OS Pool)</text>
+
+    <rect x="722" y="385" width="142" height="52" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="793" y="406" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">&lt;&lt;external&gt;&gt;</text>
+    <text x="793" y="421" text-anchor="middle" font-size="10" font-weight="700" fill="#7f1d1d">YouTube Data API v3</text>
+
+    
+  <ellipse cx="325" cy="100" rx="118" ry="22" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="325" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-01</text>
+  <text x="325" y="110" text-anchor="middle" font-size="8.6" fill="#334155">Register / Login &amp; Session RBAC</text>
+
+    
+  <ellipse cx="325" cy="162" rx="122" ry="22" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="325" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-02</text>
+  <text x="325" y="172" text-anchor="middle" font-size="8.6" fill="#334155">Unified Grouped Search &amp; Filters</text>
+
+    
+  <ellipse cx="325" cy="220" rx="122" ry="22" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="325" y="218" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-03</text>
+  <text x="325" y="230" text-anchor="middle" font-size="8.6" fill="#334155">Upload Resource &amp; Async Extract</text>
+
+    
+  <ellipse cx="325" cy="278" rx="122" ry="22" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="325" y="276" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-04</text>
+  <text x="325" y="288" text-anchor="middle" font-size="8.6" fill="#334155">Download, Bookmark &amp; Report</text>
+
+    
+  <ellipse cx="325" cy="336" rx="122" ry="22" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="325" y="334" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-05</text>
+  <text x="325" y="346" text-anchor="middle" font-size="8.6" fill="#334155">Create, Edit &amp; Mark Listing Sold</text>
+
+    
+  <ellipse cx="325" cy="394" rx="118" ry="22" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="325" y="392" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-06</text>
+  <text x="325" y="404" text-anchor="middle" font-size="8.6" fill="#334155">Reveal Seller Contact (Auth)</text>
+
+    
+  <ellipse cx="325" cy="452" rx="122" ry="22" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="325" y="450" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-07</text>
+  <text x="325" y="462" text-anchor="middle" font-size="8.6" fill="#334155">Post Team Vacancy &amp; Role Slots</text>
+
+    
+  <ellipse cx="325" cy="510" rx="126" ry="22" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="325" y="508" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-08</text>
+  <text x="325" y="520" text-anchor="middle" font-size="8.6" fill="#334155">Join Request &amp; Atomic Accept/Reject</text>
+
+
+    
+  <ellipse cx="575" cy="154" rx="105" ry="22" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+  <text x="575" y="152" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-09</text>
+  <text x="575" y="164" text-anchor="middle" font-size="8.6" fill="#334155">Student Dashboard View</text>
+
+    
+  <ellipse cx="575" cy="252" rx="110" ry="24" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="575" y="250" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-10</text>
+  <text x="575" y="262" text-anchor="middle" font-size="8.6" fill="#334155">Supervise, Flush Delta &amp; Recover</text>
+
+    
+  <ellipse cx="575" cy="411" rx="108" ry="22" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="575" y="409" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-12</text>
+  <text x="575" y="421" text-anchor="middle" font-size="8.6" fill="#334155">YouTube Search, Cache &amp; Fallback</text>
+
+    
+  <ellipse cx="575" cy="510" rx="112" ry="24" fill="#fff1f2" stroke="#9f1239" stroke-width="1.5"/>
+  <text x="575" y="508" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">UC-11</text>
+  <text x="575" y="520" text-anchor="middle" font-size="8.6" fill="#334155">Admin Events, Reports &amp; Commit</text>
+
+
+    <line x1="122" y1="100" x2="207" y2="100" stroke="#475569" stroke-width="1.2"/>
+    <line x1="122" y1="112" x2="203" y2="158" stroke="#475569" stroke-width="1.2"/>
+
+    <line x1="122" y1="224" x2="210" y2="108" stroke="#1d4ed8" stroke-width="1.15"/>
+    <line x1="122" y1="229" x2="205" y2="165" stroke="#1d4ed8" stroke-width="1.15"/>
+    <line x1="122" y1="234" x2="203" y2="220" stroke="#1d4ed8" stroke-width="1.15"/>
+    <line x1="122" y1="239" x2="203" y2="278" stroke="#1d4ed8" stroke-width="1.15"/>
+    <line x1="122" y1="244" x2="205" y2="332" stroke="#1d4ed8" stroke-width="1.15"/>
+    <line x1="122" y1="249" x2="209" y2="390" stroke="#1d4ed8" stroke-width="1.15"/>
+    <line x1="122" y1="254" x2="200" y2="504" stroke="#1d4ed8" stroke-width="1.15"/>
+    <path d="M 122 226 L 160 131 L 472 150" fill="none" stroke="#1d4ed8" stroke-width="1.1"/>
+
+    <line x1="122" y1="382" x2="205" y2="340" stroke="#6d28d9" stroke-width="1.2"/>
+    <line x1="122" y1="392" x2="205" y2="448" stroke="#6d28d9" stroke-width="1.2"/>
+    <line x1="122" y1="400" x2="202" y2="506" stroke="#6d28d9" stroke-width="1.2"/>
+
+    <path d="M 122 532 Q 350 554 463 516" fill="none" stroke="#9f1239" stroke-width="1.3"/>
+
+    <line x1="685" y1="252" x2="778" y2="252" stroke="#b45309" stroke-width="1.3"/>
+    <line x1="683" y1="411" x2="722" y2="411" stroke="#dc2626" stroke-width="1.3" marker-end="url(#ucArrow)"/>
+
+    <path d="M 447 220 L 467 244" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#ucDashArrow)"/>
+    <text x="456" y="213" font-size="8.2" font-weight="600" fill="#0f766e">&lt;&lt;include&gt;&gt;</text>
+
+    <path d="M 445 168 Q 505 268 552 389" fill="none" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#ucDashArrow)"/>
+    <text x="517" y="334" font-size="8.2" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+
+    <path d="M 595 486 Q 635 378 595 276" fill="none" stroke="#0f766e" stroke-width="1.15" stroke-dasharray="4,3" marker-end="url(#ucDashArrow)"/>
+    <text x="626" y="360" font-size="8" font-weight="600" fill="#0f766e">&lt;&lt;include&gt;&gt;</text>
+  </svg>
+  <div class="diagram-caption">Figure 1: CampusConnect UML Use Case Diagram illustrating actors, system boundary, core workflows (UC-01..UC-12), and &laquo;include&raquo;/&laquo;extend&raquo; links.</div>
+</div>
+
+
+<h2>2. Detailed Use Case &amp; User Story Specification Table</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:7%">ID</th>
+      <th style="width:13%">Actor</th>
+      <th style="width:18%">Description / User Story</th>
+      <th style="width:24%">Main Flow</th>
+      <th style="width:19%">Boundary Flow</th>
+      <th style="width:19%">Exception Flow</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>UC-01</strong></td><td>Guest, Student, Admin</td><td>Register / Login and manage session access (<code>E4</code>, <code>E2</code>).</td><td>Submit email + password &rarr; validate <code>bcrypt</code> hash &rarr; issue signed session cookie &rarr; redirect to <code>/search</code> or <code>/admin</code>.</td><td>Password length <code>= 8</code> chars accepted; length <code>= 7</code> chars rejected (<code>422</code>).</td><td>Unknown email or wrong password &rarr; generic <code>401</code> (<em>"Email or password is incorrect."</em>). Duplicate email &rarr; <code>409</code>.</td></tr>
+    <tr><td><strong>UC-02</strong></td><td>Guest, Student, Faculty</td><td>Perform unified grouped campus search &amp; filter results (<code>E4</code>, <code>E1</code>, <code>E3</code>).</td><td>Enter query <code>q</code> &rarr; <code>P4</code> tokenizes &amp; gathers postings &rarr; <code>P5</code> scores BM25F &rarr; <code>E2</code> hydrates live DB details &rarr; render grouped <code>R/M/P/E</code> + YouTube (<code>P6</code>).</td><td>Empty/whitespace query returns <code>0</code> items cleanly with <code>0</code> IPC calls; <code>price_max = 0</code> shows only free items.</td><td><code>P4</code> unreachable &rarr; <code>503 search_unavailable</code>; <code>P5</code> down &rarr; <code>status="partial"</code> unranked results; <code>P6</code> down &rarr; fallback link.</td></tr>
+    <tr><td><strong>UC-03</strong></td><td>Registered Student</td><td>Upload academic study resource &amp; track indexing (<code>E4</code>, <code>E2</code>, <code>E3</code>, <code>E1</code>).</td><td>Select file + metadata &rarr; <code>validate_upload</code> &rarr; SHA-256 check &rarr; UUID store &rarr; insert <code>resources</code> + <code>index_jobs</code> &rarr; <code>P2</code> extracts &rarr; <code>P3</code> indexes.</td><td>File size <code>= 20 MB</code> (<code>20,971,520 B</code>) accepted; <code>20 MB + 1 B</code> or <code>0 B</code> rejected (<code>422</code>).</td><td>Spoofed magic bytes &rarr; <code>422</code>; identical SHA-256 hash &rarr; <code>409 duplicate_file</code>; scanned PDF with no text &rarr; <code>metadata_only</code> fallback.</td></tr>
+    <tr><td><strong>UC-04</strong></td><td>Registered Student</td><td>Download or bookmark a resource &amp; report inappropriate items (<code>E4</code>, <code>E2</code>).</td><td>Open <code>/resources/{id}</code> &rarr; click Download (<code>GET /download</code>) or Toggle Bookmark (<code>POST /bookmark</code>) or submit Report (<code>POST /api/reports</code>).</td><td>Repeated bookmark toggles state idempotently between saved and unsaved.</td><td>Unauthenticated caller &rarr; <code>401</code>/<code>303 &rarr; /login</code>; missing resource ID &rarr; <code>404</code>.</td></tr>
+    <tr><td><strong>UC-05</strong></td><td>Registered Student, Listing Owner</td><td>Create, edit, and mark marketplace listing as sold (<code>E4</code>, <code>E2</code>, <code>E1</code>).</td><td>Seller submits listing (<code>price_inr &gt;= 0</code>) &rarr; indexed by <code>P3</code>; when sold, owner sends <code>PATCH {"status":"sold"}</code> &rarr; emits <code>'delete'</code> job tombstone.</td><td><code>price_inr = 0</code> accepted for free/swap items; <code>price_inr = -1</code> rejected (<code>CHECK</code>).</td><td>Non-owner attempting <code>PATCH</code> &rarr; <code>403 Forbidden</code>; invalid status &rarr; <code>422</code>.</td></tr>
+    <tr><td><strong>UC-06</strong></td><td>Registered Student</td><td>Reveal seller contact details on a marketplace listing (<code>E4</code>, <code>E2</code>).</td><td>Logged-in student clicks "Contact Seller" (<code>POST /api/listings/{id}/contact</code>) &rarr; log unique <code>contact_events</code> row &rarr; reveal seller contact value.</td><td>Second click by same buyer succeeds idempotently without duplicate <code>contact_events</code> row.</td><td>Unauthenticated guest &rarr; blocked (<code>401</code>); listing not active &rarr; <code>409</code>.</td></tr>
+    <tr><td><strong>UC-07</strong></td><td>Team Lead (Student)</td><td>Post project/hackathon team vacancy with role slots (<code>E4</code>, <code>E2</code>, <code>E1</code>).</td><td>Owner enters project title, <code>team_size</code>, and roles (<code>role_name</code>, <code>slots</code>) &rarr; atomic insert into <code>team_posts</code> + <code>team_roles</code> + <code>index_jobs</code>.</td><td><code>team_size</code> boundary <code>2</code> and <code>10</code> accepted; <code>1</code> or <code>11</code> rejected.</td><td>Missing roles or invalid integrity &rarr; <code>ROLLBACK</code> + <code>422</code>.</td></tr>
+    <tr><td><strong>UC-08</strong></td><td>Registered Student, Team Lead</td><td>Request to join a team and accept/reject/withdraw atomically (<code>E2</code>, <code>E4</code>, <code>E1</code>).</td><td>Student submits <code>POST /requests</code> &rarr; Owner runs <code>PATCH /requests/{id}</code> (<code>accept</code>/<code>reject</code>) inside <code>BEGIN IMMEDIATE</code> &rarr; slot incremented; full team auto-closes.</td><td>Accepting the final free slot (<code>open_slots == 0</code>) closes post and re-indexes (<code>0.5&times;</code> score). Concurrent second accept rejected (<code>409</code>).</td><td>Duplicate pending request &rarr; <code>409</code>; requesting own post &rarr; <code>409 self_request</code>; non-owner accept &rarr; <code>403</code>.</td></tr>
+    <tr><td><strong>UC-09</strong></td><td>Registered Student</td><td>Manage owned items and join requests via Student Dashboard (<code>E4</code>, <code>E2</code>).</td><td>Open <code>GET /dashboard</code> &rarr; view uploaded resources, marketplace listings (+ inquiry counts), posted/joined teams, and incoming/outgoing requests.</td><td>Student with <code>0</code> items sees clean empty states without errors.</td><td>Guest redirected to <code>/login</code>; Admin redirected to <code>/admin</code>.</td></tr>
+    <tr><td><strong>UC-10</strong></td><td>System (<code>P0</code>, <code>P2</code>, <code>P3</code>, <code>P4</code>)</td><td>Supervise processes, flush delta segments &amp; recover from crashes (<code>E3</code>, <code>E1</code>).</td><td><code>P2</code> pulls queued jobs over pipe &rarr; writes spool JSON &rarr; <code>P3</code> appends <code>wal.log</code>, writes segment, swaps <code>MANIFEST.json</code> atomically &rarr; notifies <code>P4</code> reload.</td><td>Worker killed mid-job &rarr; supervisor detects missed beat, requeues job (<code>attempts+1</code>), and respawns worker.</td><td>Half-written segment missing <code>segment.meta.json</code> ignored on startup; WAL replayed idempotently.</td></tr>
+    <tr><td><strong>UC-11</strong></td><td>Administrator</td><td>Publish events, moderate reports &amp; flush index manually (<code>E4</code>, <code>E2</code>, <code>E3</code>).</td><td>Login via <code>/admin/login</code> &rarr; create/publish event (<code>E-</code>) or action report (hides item &amp; deletes from index) or click Commit (<code>POST /api/admin/commit</code>).</td><td>Publishing updates <code>status='published'</code> and queues <code>'E'</code> <code>'add'</code> index job immediately.</td><td>Student calling <code>/api/admin/*</code> &rarr; <code>403 Forbidden</code>.</td></tr>
+    <tr><td><strong>UC-12</strong></td><td>System (<code>P6</code> + YouTube API)</td><td>Fetch external video recommendations with cache &amp; fallback (<code>E4</code>).</td><td>Receive <code>{"type":"web","q":...}</code> &rarr; check skip rules &amp; circuit breaker &rarr; check <code>web_cache</code> (24h TTL) &rarr; call YouTube API (<code>2s</code> timeout) &rarr; cache &amp; reply.</td><td>Query length <code>4</code> chars (<code>"esp32"</code> len 5) allowed; <code>&lt;= 3</code> chars (<code>"py"</code>) or course code (<code>"CS301"</code>) skipped.</td><td><code>3</code> failures in <code>300s</code> or <code>403 quotaExceeded</code> opens circuit breaker &rarr; returns cached or fallback link.</td></tr>
+  </tbody>
+</table>
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Gate 1 / Stage S1 Review Deliverable · S1.3</span>
+      <span>Theme: Multiprocessing Search Engine and Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

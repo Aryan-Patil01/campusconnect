@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S0.4 — Roles and Permission Rules | CampusConnect</title>
+  <style>
+:root {
+  --navy: #0f2942;
+  --navy-mid: #1e3a5f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --border: #cbd5e1;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--slate-900);
+  background: #f1f5f9;
+  margin: 0;
+  padding: 24px 16px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(15, 41, 66, 0.07);
+}
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.stage-pill {
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hero h1 {
+  margin: 4px 0 6px 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13.5px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  font-size: 12.5px;
+}
+.meta-item strong {
+  display: block;
+  color: #93c5fd;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h2 {
+  color: var(--navy-mid);
+  font-size: 17px;
+  margin: 24px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #e2e8f0;
+}
+h3 {
+  color: var(--blue);
+  font-size: 14.5px;
+  margin: 16px 0 8px 0;
+}
+p { margin: 6px 0 10px 0; color: var(--slate-700); }
+ul, ol { margin: 6px 0 12px 0; padding-left: 22px; color: var(--slate-700); }
+li { margin-bottom: 5px; }
+.callout {
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  color: #1e3a8a;
+}
+.callout.warn {
+  background: var(--amber-soft);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.callout.good {
+  background: var(--teal-soft);
+  border-left-color: var(--teal);
+  color: #134e4a;
+}
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin: 12px 0 16px 0;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card h4 {
+  margin: 0 0 8px 0;
+  color: var(--navy);
+  font-size: 14px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 18px 0;
+  font-size: 13px;
+}
+th {
+  background: var(--navy-mid);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 9px 10px;
+  border: 1px solid var(--navy-mid);
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--slate-700);
+}
+tbody tr:nth-child(even) { background: var(--bg); }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.b-high { background: #fee2e2; color: #991b1b; }
+.b-med  { background: #fef3c7; color: #92400e; }
+.b-low  { background: #dcfce7; color: #166534; }
+.b-blue { background: #dbeafe; color: #1e40af; }
+.b-purp { background: #ede9fe; color: #5b21b6; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.diagram-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.diagram-box svg {
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--slate-500);
+  font-style: italic;
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--slate-500);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .page { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="stage-pill">STAGE S0 · PROBLEM DEFINITION &amp; NEED IDENTIFICATION · S0.4</span>
+        <span class="stage-pill">TEAM NO. 04 · CAMPUSCONNECT</span>
+      </div>
+      <h1>S0.4: Roles and Permission Rules</h1>
+      <p>Authenticated actor roles, route-level access control matrix, DB ownership checks, and atomic transaction guardrails.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Artefact / Project</strong>Multi-Process Search Engine with Persistent Index — CampusConnect</div>
+        <div class="meta-item"><strong>Theme</strong>Multiprocessing Search Engine &amp; Persistent Index</div>
+        <div class="meta-item"><strong>Team Members</strong>1. Namrata S · 2. Aryan P · 3. Laviza M · 4. Vikas B</div>
+        <div class="meta-item"><strong>Guide Name</strong>Manasi S</div>
+      </div>
+    </header>
+
+    
+<h2>1. System Actors &amp; Role Hierarchy</h2>
+<p>
+  CampusConnect enforces authorization strictly on the backend using signed HTTP session cookies (Starlette <code>SessionMiddleware</code> backed by <code>CAMPUSCONNECT_SECRET</code>) and SQLite database ownership checks. While the public interface accommodates <strong>Guests</strong>, <strong>Registered Students</strong>, <strong>Resource/Listing Owners</strong>, and <strong>Team Leads</strong>, the database stores two authenticated account roles: <code>'student'</code> and <code>'admin'</code> (enforced by <code>CHECK (role IN ('student','admin'))</code> in <code>datavault/schema.sql</code>).
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%">Actor / Role</th>
+      <th style="width:16%">DB Role / Auth</th>
+      <th style="width:34%">Allowed Operations</th>
+      <th style="width:30%">Explicit Restrictions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Guest / Visitor / Faculty Browser</strong></td>
+      <td>Unauthenticated (Public)</td>
+      <td>Unified search (<code>/api/search</code>), autocomplete (<code>/api/suggest</code>), YouTube suggestions (<code>/api/web</code>), view public resource/listing/team pages, register/login, view <code>/health</code>.</td>
+      <td>Cannot upload files, download notes, post listings/teams, reveal seller contacts, bookmark, report content, or access <code>/dashboard</code> / <code>/admin</code> (<code>401</code> / <code>303</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Registered Student</strong></td>
+      <td><code>role = 'student'</code> (Session Cookie)</td>
+      <td>All Guest actions + upload resources, download resources, bookmark, submit reports, post marketplace listings, reveal seller contact info, post teams, request to join teams, view <code>/dashboard</code>.</td>
+      <td>Cannot edit/close someone else's listing or team post (<code>403</code>); cannot accept/reject join requests on teams they don't own; cannot create/publish events or access <code>/admin</code> (<code>403</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Owner (Seller / Team Lead)</strong></td>
+      <td><code>role = 'student'</code> + DB Row Ownership</td>
+      <td>All Student actions + edit own marketplace listing or mark <code>"sold"</code> (<code>seller_id == user_id</code>); accept/reject incoming join requests or manually close own team post (<code>owner_id == user_id</code>).</td>
+      <td>Cannot request to join their own team (<code>409 self_request</code>); cannot accept a request if role slots are already filled (<code>409</code> enforced via <code>BEGIN IMMEDIATE</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Administrator</strong></td>
+      <td><code>role = 'admin'</code> (CLI-created only)</td>
+      <td>Create/edit/publish/unpublish/delete Campus Events (<code>E-</code>), review/dismiss/action abuse reports (auto-hides item &amp; tombstones index), view system telemetry, flush index (<code>/api/admin/commit</code>).</td>
+      <td>Admin accounts <strong>cannot</strong> be created via HTTP registration (only via CLI <code>python manage.py create-admin</code>). Student UI routes redirect admins to <code>/admin</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Authorization &amp; Ownership Verification Flow Diagram</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr4" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="900" height="300" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="450" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2942">S0.4 — Request Authorization, Ownership Guard &amp; Atomic Concurrency Flow</text>
+
+    <rect x="20" y="70" width="145" height="64" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="92" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">HTTP Request</text>
+    <text x="92" y="113" text-anchor="middle" font-size="9.5" fill="#475569">Signed Session Cookie</text>
+
+    <rect x="205" y="70" width="165" height="64" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="287" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">1. Session Check</text>
+    <text x="287" y="108" text-anchor="middle" font-size="9.5" fill="#334155">require_login /</text>
+    <text x="287" y="122" text-anchor="middle" font-size="9.5" fill="#334155">require_admin</text>
+
+    <rect x="225" y="195" width="125" height="52" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.4"/>
+    <text x="287" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9f1239">401 Unauthorized</text>
+    <text x="287" y="234" text-anchor="middle" font-size="9" fill="#475569">Or 303 -&gt; /login</text>
+
+    <rect x="415" y="70" width="195" height="64" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+    <text x="512" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">2. DB Ownership / Role</text>
+    <text x="512" y="108" text-anchor="middle" font-size="9.5" fill="#334155">owner_id == user_id or</text>
+    <text x="512" y="122" text-anchor="middle" font-size="9.5" fill="#334155">seller_id == user_id / admin</text>
+
+    <rect x="445" y="195" width="135" height="52" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.4"/>
+    <text x="512" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9f1239">403 Forbidden</text>
+    <text x="512" y="234" text-anchor="middle" font-size="9" fill="#475569">Non-owner / non-admin</text>
+
+    <rect x="655" y="58" width="220" height="88" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+    <text x="765" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">3. ACID Execution</text>
+    <text x="765" y="99" text-anchor="middle" font-size="9.5" fill="#334155">BEGIN IMMEDIATE Lock</text>
+    <text x="765" y="114" text-anchor="middle" font-size="9.5" fill="#334155">Verify Slots / Hash / Constraints</text>
+    <text x="765" y="129" text-anchor="middle" font-size="9.5" fill="#065f46">COMMIT + Enqueue index_jobs</text>
+
+    <rect x="685" y="195" width="160" height="52" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+    <text x="765" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">409 Conflict / 422</text>
+    <text x="765" y="234" text-anchor="middle" font-size="9" fill="#475569">Slot Full · Duplicate SHA-256</text>
+
+    <line x1="165" y1="102" x2="205" y2="102" stroke="#334155" stroke-width="1.5" marker-end="url(#arr4)"/>
+    <line x1="370" y1="102" x2="415" y2="102" stroke="#334155" stroke-width="1.5" marker-end="url(#arr4)"/>
+    <line x1="610" y1="102" x2="655" y2="102" stroke="#334155" stroke-width="1.5" marker-end="url(#arr4)"/>
+
+    <line x1="287" y1="134" x2="287" y2="195" stroke="#be123c" stroke-width="1.3" marker-end="url(#arr4)"/>
+    <text x="310" y="168" font-size="9" fill="#9f1239">Missing/Expired</text>
+
+    <line x1="512" y1="134" x2="512" y2="195" stroke="#be123c" stroke-width="1.3" marker-end="url(#arr4)"/>
+    <text x="536" y="168" font-size="9" fill="#9f1239">Mismatch</text>
+
+    <line x1="765" y1="146" x2="765" y2="195" stroke="#d97706" stroke-width="1.3" marker-end="url(#arr4)"/>
+    <text x="795" y="172" font-size="9" fill="#92400e">Constraint Fail</text>
+  </svg>
+  <div class="diagram-caption">Figure 1: Multi-stage Role, Ownership, and Transactional Invariant Enforcement Pipeline.</div>
+</div>
+
+<h2>3. Endpoint Permission Rules Matrix</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Feature / Route</th>
+      <th>Guest</th>
+      <th>Student</th>
+      <th>Row Owner</th>
+      <th>Admin</th>
+      <th>Enforced Rule / Constraint</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Search, Suggest, Web (<code>/api/search</code>, <code>/api/web</code>)</td><td><span class="badge b-low">Allow</span></td><td><span class="badge b-low">Allow</span></td><td><span class="badge b-low">Allow</span></td><td><span class="badge b-low">Allow</span></td><td>Read-only over published/unhidden/active index items</td></tr>
+    <tr><td>Upload Resource (<code>POST /api/resources</code>)</td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-low">Allow</span></td><td>—</td><td><span class="badge b-med">N/A</span></td><td><code>20 MB</code> max, allowlist + magic bytes + <code>sha256 UNIQUE</code></td></tr>
+    <tr><td>Download / Bookmark (<code>/api/resources/{id}/*</code>)</td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-low">Allow</span></td><td><span class="badge b-low">Allow</span></td><td>—</td><td>Requires active session cookie; downloads tracked</td></tr>
+    <tr><td>Create Listing (<code>POST /api/listings</code>)</td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-low">Allow</span></td><td>—</td><td>—</td><td><code>price_inr &gt;= 0</code>, status defaults to <code>'active'</code></td></tr>
+    <tr><td>Edit / Mark Sold (<code>PATCH /api/listings/{id}</code>)</td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-low">Allow</span></td><td>—</td><td><code>seller_id == user_id</code>; <code>"sold"</code> enqueues delete tombstone</td></tr>
+    <tr><td>Reveal Contact (<code>POST /api/listings/{id}/contact</code>)</td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-low">Allow</span></td><td><span class="badge b-low">Allow</span></td><td>—</td><td>Contact details hidden from guests; logged in <code>contact_events</code></td></tr>
+    <tr><td>Request to Join (<code>POST /api/projects/{id}/requests</code>)</td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-low">Allow</span></td><td><span class="badge b-high">Deny (409)</span></td><td>—</td><td>Cannot request own post; max 1 pending request per <code>(post,user)</code></td></tr>
+    <tr><td>Accept / Reject Request (<code>PATCH /api/requests/{id}</code>)</td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-low">Allow</span></td><td>—</td><td><code>post.owner_id == user_id</code>; <code>BEGIN IMMEDIATE</code> atomic slot lock</td></tr>
+    <tr><td>Withdraw Request (<code>PATCH /api/requests/{id}</code>)</td><td><span class="badge b-high">Deny</span></td><td>Requester Only</td><td><span class="badge b-high">Deny</span></td><td>—</td><td><code>req.requester_id == user_id</code> &amp; status == <code>'pending'</code></td></tr>
+    <tr><td>Events &amp; Report Moderation (<code>/api/admin/*</code>)</td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-high">Deny</span></td><td><span class="badge b-low">Allow</span></td><td><code>role == 'admin'</code>; actioned report hides item + deletes from index</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Security &amp; Privacy Guardrails</h2>
+<ul>
+  <li><strong>No self-service admin signup:</strong> <code>POST /api/auth/register</code> always forces <code>role='student'</code>; admin account provisioning happens solely via <code>python manage.py create-admin</code>.</li>
+  <li><strong>Constant generic auth error:</strong> <code>POST /api/auth/login</code> returns identical <code>401</code> message (<em>"Email or password is incorrect."</em>) regardless of whether the email exists, preventing account enumeration.</li>
+  <li><strong>Database-backed concurrency safety:</strong> Even if two requests bypass application checks at the exact same millisecond, SQLite's <code>CHECK (filled &gt;= 0 AND filled &lt;= slots)</code> and partial unique index <code>ux_one_pending_request</code> guarantee zero over-allocation.</li>
+</ul>
+
+
+    <footer class="footer-note">
+      <span>CampusConnect (Team 04) · Stage S0 Review Deliverable · S0.4</span>
+      <span>Theme: Multi-Process Search Engine with Persistent Index</span>
+    </footer>
+  </div>
+</body>
+</html>

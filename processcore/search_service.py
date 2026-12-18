@@ -586,54 +586,163 @@ def handle_search(
 # Open a connection to P5 Ranking (with retry)
 # ---------------------------------------------------------------------------
 
-def _connect_ranking(authkey: bytes) -> Optional[object]:
+def _connect_ranking(authkey: bytes, address: tuple[str, int] | None = None) -> Optional[object]:
     """
     Try to connect to P5.  Return the Connection or None if unavailable.
     Errors are logged, not raised — ranking is non-essential for a partial reply.
     """
     try:
-        return ipc.open_client(ipc.RANKING_ADDRESS, authkey, timeout=3.0)
+        return ipc.open_client(address or ipc.RANKING_ADDRESS, authkey, timeout=3.0)
     except (ConnectionRefusedError, OSError) as exc:
         log.warning("search_service: cannot connect to ranking service: %s", exc)
         return None
 
 
 # ---------------------------------------------------------------------------
-# Connection handler helper
+# Connection handler helpers (multi-client + background manifest watch)
 # ---------------------------------------------------------------------------
+
+class _SnapshotSlot:
+    """Reference-counted wrapper around one IndexSnapshot for safe concurrent closes."""
+    __slots__ = ("snap", "refcount", "retired")
+
+    def __init__(self, snap: IndexSnapshot) -> None:
+        self.snap = snap
+        self.refcount = 0
+        self.retired = False
+
+
+class _SnapshotManager:
+    """
+    Manage the active IndexSnapshot with reference counting so old readers are
+    only closed once all in-flight searches finish using them (§12.9).
+    """
+
+    def __init__(self, index_dir: pathlib.Path) -> None:
+        import threading
+        self._index_dir = index_dir
+        self._lock = threading.Lock()
+        self._current = _SnapshotSlot(load_snapshot(index_dir))
+
+    @property
+    def version(self) -> int:
+        with self._lock:
+            return self._current.snap.version
+
+    def acquire(self) -> tuple[_SnapshotSlot, IndexSnapshot]:
+        with self._lock:
+            slot = self._current
+            slot.refcount += 1
+            return slot, slot.snap
+
+    def release(self, slot: _SnapshotSlot) -> None:
+        to_close: Optional[IndexSnapshot] = None
+        with self._lock:
+            slot.refcount -= 1
+            if slot.retired and slot.refcount == 0:
+                to_close = slot.snap
+        if to_close is not None:
+            to_close.close()
+
+    def reload(self, *, force: bool = True) -> Optional[dict]:
+        """
+        Reload segments from disk and atomically swap the current snapshot.
+        If force=False and MANIFEST version has not advanced, does nothing.
+        """
+        if not force:
+            current_ver = self.version
+            manifest_ver = _read_manifest(self._index_dir).get("version", 0)
+            if manifest_ver <= current_ver:
+                return None
+
+        t0 = time.monotonic()
+        new_snap = load_snapshot(self._index_dir)
+        new_slot = _SnapshotSlot(new_snap)
+        to_close: Optional[IndexSnapshot] = None
+
+        with self._lock:
+            old_slot = self._current
+            if not force and new_snap.version <= old_slot.snap.version:
+                to_close = new_snap
+            else:
+                self._current = new_slot
+                old_slot.retired = True
+                if old_slot.refcount == 0:
+                    to_close = old_slot.snap
+
+        if to_close is not None:
+            to_close.close()
+
+        elapsed_ms = round((time.monotonic() - t0) * 1000)
+        log.info(
+            "Search service: reloaded snapshot version=%d  docs=%d  ms=%d",
+            new_snap.version, new_snap.doc_count(), elapsed_ms,
+        )
+        return {
+            "type":             "reloaded",
+            "manifest_version": new_snap.version,
+            "docs":             new_snap.doc_count(),
+            "ms":               elapsed_ms,
+        }
+
+
+def _handle_ranking_search(
+    snap: IndexSnapshot,
+    msg: dict,
+    ranking_conn_box: list,
+    ranking_lock,
+    authkey: bytes,
+    rank_address: tuple[str, int] | None = None,
+) -> dict:
+    with ranking_lock:
+        if ranking_conn_box[0] is None:
+            ranking_conn_box[0] = _connect_ranking(authkey, rank_address)
+        reply = handle_search(snap, msg, ranking_conn_box[0])
+        if reply.get("status") == "partial" and ranking_conn_box[0] is not None:
+            try:
+                ranking_conn_box[0].close()
+            except Exception:
+                pass
+            ranking_conn_box[0] = None
+        return reply
+
 
 def _serve_api_connection(
     api_conn,
-    snapshot_box: list,
+    manager: _SnapshotManager,
     ranking_conn_box: list,
+    ranking_lock,
     authkey: bytes,
-    index_dir: pathlib.Path,
-    hb,
-    slot: int,
-) -> None:
-    last_manifest_check = time.monotonic()
+    rank_address: tuple[str, int] | None = None,
+) -> bool:
+    """Serve search / reload messages on one accepted client connection.
+    Returns True if client explicitly requested server stop (tests), else False.
+    """
     while True:
-        hb_mod.beat(hb, slot)
-
-        # Reconnect to ranking if the connection was lost
-        if ranking_conn_box[0] is None:
-            ranking_conn_box[0] = _connect_ranking(authkey)
-
-        # Poll for an incoming message (1-second timeout)
         try:
-            if not api_conn.poll(1.0):
+            if not api_conn.poll(0.5):
                 continue
             raw = api_conn.recv_bytes()
             msg = json.loads(raw.decode())
         except (EOFError, OSError, ConnectionResetError, BrokenPipeError):
             log.info("Search service: client disconnected")
-            return
+            return False
 
         msg_type = msg.get("type")
 
-        if msg_type == "search":
+        if msg_type == "stop":
             try:
-                reply = handle_search(snapshot_box[0], msg, ranking_conn_box[0])
+                api_conn.send_bytes(json.dumps({"type": "stopped"}).encode())
+            except Exception:
+                pass
+            return True
+
+        if msg_type == "search":
+            slot, snap = manager.acquire()
+            try:
+                reply = _handle_ranking_search(
+                    snap, msg, ranking_conn_box, ranking_lock, authkey, rank_address
+                )
             except Exception as exc:
                 log.exception("Search service: search failed: %s", exc)
                 reply = {
@@ -644,73 +753,46 @@ def _serve_api_connection(
                     "terms": [],
                     "took_ms": 0,
                 }
-            if reply.get("status") == "partial" and ranking_conn_box[0] is not None:
-                try:
-                    ranking_conn_box[0].close()
-                except Exception:
-                    pass
-                ranking_conn_box[0] = None
+            finally:
+                manager.release(slot)
 
             try:
                 api_conn.send_bytes(json.dumps(reply, ensure_ascii=False).encode())
             except (EOFError, OSError, ConnectionResetError, BrokenPipeError):
                 log.info("Search service: client write failed (disconnected)")
-                return
+                return False
 
         elif msg_type == "reload":
-            new_version = msg.get("manifest_version", 0)
-            t0 = time.monotonic()
-            old_snap = snapshot_box[0]
-            snapshot_box[0] = load_snapshot(index_dir)
-            old_snap.close()
-            elapsed_ms = round((time.monotonic() - t0) * 1000)
-            log.info(
-                "Search service: reloaded snapshot version=%d  docs=%d  ms=%d",
-                snapshot_box[0].version, snapshot_box[0].doc_count(), elapsed_ms,
-            )
-            reply = {
-                "type":             "reloaded",
-                "manifest_version": snapshot_box[0].version,
-                "docs":             snapshot_box[0].doc_count(),
-                "ms":               elapsed_ms,
-            }
+            reply = manager.reload(force=True)
             try:
                 api_conn.send_bytes(json.dumps(reply, ensure_ascii=False).encode())
             except (EOFError, OSError, ConnectionResetError, BrokenPipeError):
-                log.info("Search service: P1 write failed on reload")
-                return
+                log.info("Search service: client write failed on reload")
+                return False
 
         else:
             log.warning("Search service: unknown message type %r", msg_type)
-
-        # Fallback manifest-version poll (§11.3)
-        now = time.monotonic()
-        if now - last_manifest_check >= RELOAD_CHECK_S:
-            last_manifest_check = now
-            try:
-                current_manifest = _read_manifest(index_dir)
-                if current_manifest.get("version", 0) > snapshot_box[0].version:
-                    log.info(
-                        "Search service: manifest version advanced to %d — reloading",
-                        current_manifest["version"],
-                    )
-                    old_snap = snapshot_box[0]
-                    snapshot_box[0] = load_snapshot(index_dir)
-                    old_snap.close()
-            except Exception as exc:
-                log.debug("Search service: manifest poll failed: %s", exc)
-
-        hb_mod.beat(hb, slot)
 
 
 def search_main(
     hb,
     slot: int,
     index_dir: pathlib.Path,
+    *,
+    listen_address: tuple[str, int] | None = None,
+    rank_address: tuple[str, int] | None = None,
+    addr_conn=None,
 ) -> None:
     """
     Search service process (P4) entry point.
+
+    Accepts concurrent persistent/transient client connections (P1 Web/API and
+    P3 Indexer reload notifications) so P3 never blocks behind P1's open socket,
+    while a background watcher beats the heartbeat and polls MANIFEST.json.
     """
+    import threading
+    import config
+
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [SEARCH] %(message)s",
@@ -718,61 +800,77 @@ def search_main(
     )
     log.info("Search service starting (pid=%d, slot=%d)", os.getpid(), slot)
 
-    from processcore import heartbeat as hb_mod
-    import config
-
-    authkey  = ipc.make_authkey(config.IPC_SECRET)
-    snapshot = load_snapshot(index_dir)
+    authkey = ipc.make_authkey(config.IPC_SECRET)
+    manager = _SnapshotManager(pathlib.Path(index_dir))
     hb_mod.beat(hb, slot)
 
-    import threading
+    bind_addr = listen_address or ipc.SERVER_ADDRESS
+    listener = ipc.open_listener(bind_addr, authkey)
+    log.info("Search service listening on %s:%d", *listener.address)
+    if addr_conn is not None:
+        addr_conn.send(listener.address)
+        addr_conn.close()
 
-    def _beat() -> None:
-        while True:
+    ranking_conn_box = [_connect_ranking(authkey, rank_address)]
+    ranking_lock = threading.Lock()
+    stop_event = threading.Event()
+
+    def _beat_and_watch() -> None:
+        last_check = time.monotonic()
+        while not stop_event.is_set():
             hb_mod.beat(hb, slot)
-            time.sleep(1.0)
+            now = time.monotonic()
+            if now - last_check >= RELOAD_CHECK_S:
+                last_check = now
+                try:
+                    manager.reload(force=False)
+                except Exception as exc:
+                    log.debug("Search service: manifest poll failed: %s", exc)
+            time.sleep(0.5)
 
-    beater = threading.Thread(target=_beat, daemon=True, name="search-heartbeat")
-    beater.start()
-
-    ranking_conn: Optional[object] = None
-
-    # Open the listener before connecting to ranking so P1 can find us.
-    listener = ipc.open_listener(ipc.SERVER_ADDRESS, authkey)
-    log.info("Search service listening on %s:%d", *ipc.SERVER_ADDRESS)
-
-    # Try to connect to P5 Ranking (may not be up yet; retry in loop)
-    ranking_conn = _connect_ranking(authkey)
-
-    snapshot_box = [snapshot]
-    ranking_conn_box = [ranking_conn]
+    watcher = threading.Thread(target=_beat_and_watch, daemon=True, name="search-watcher")
+    watcher.start()
 
     try:
-        while True:
-            log.info("Search service: waiting for P1 to connect…")
+        while not stop_event.is_set():
+            log.info("Search service: waiting for client connections…")
             try:
                 api_conn = listener.accept()
-                log.info("Search service: P1 connected")
             except Exception as exc:
+                if stop_event.is_set():
+                    break
                 log.warning("Search service: accept failed: %s", exc)
-                time.sleep(0.5)
+                time.sleep(0.2)
                 continue
 
-            try:
-                _serve_api_connection(
-                    api_conn, snapshot_box, ranking_conn_box, authkey, index_dir, hb, slot
-                )
-            except Exception as exc:
-                log.warning("Search service: connection handler error: %s", exc)
-            finally:
+            log.info("Search service: client connected")
+
+            def _worker(c=api_conn):
                 try:
-                    api_conn.close()
-                except Exception:
-                    pass
+                    should_stop = _serve_api_connection(
+                        c, manager, ranking_conn_box, ranking_lock, authkey, rank_address
+                    )
+                    if should_stop:
+                        stop_event.set()
+                        try:
+                            listener.close()
+                        except Exception:
+                            pass
+                except Exception as exc:
+                    log.warning("Search service: connection handler error: %s", exc)
+                finally:
+                    try:
+                        c.close()
+                    except Exception:
+                        pass
+
+            t = threading.Thread(target=_worker, daemon=True)
+            t.start()
 
     except KeyboardInterrupt:
         log.info("Search service: interrupted, exiting.")
     finally:
+        stop_event.set()
         try:
             listener.close()
         except Exception:

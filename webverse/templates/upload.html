@@ -2,238 +2,317 @@
 
 {% block title %}Upload Resource — CampusConnect{% endblock %}
 
-{% block nav_extra %}
-<a href="/resources/upload" style="color:#3b82d4;font-weight:600">Upload</a>
-{% endblock %}
-
 {% block head %}
 <style>
-  /* ── Page heading ── */
-  .page-heading {
-    font-size: 1.25rem;
-    font-weight: 700;
+  .page-header {
     margin-bottom: 1.5rem;
-    color: #1f2328;
   }
 
-  /* ── Form card ── */
-  .form-card {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    padding: 1.75rem 2rem;
-    max-width: 640px;
+  .page-header h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--cc-text);
+    letter-spacing: -0.02em;
   }
 
-  /* ── Field groups ── */
-  .field {
-    margin-bottom: 1.1rem;
-  }
-  .field label {
-    display: block;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #1f2328;
-    margin-bottom: 0.3rem;
-  }
-  .field .hint {
-    font-size: 0.8rem;
-    color: #57606a;
-    margin-top: 0.2rem;
-  }
-  .field input[type="text"],
-  .field input[type="number"],
-  .field select,
-  .field textarea {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 4px;
-    font-size: 0.9rem;
-    font-family: inherit;
-    color: #1f2328;
-    background: #fff;
-    transition: border-color 0.15s;
-  }
-  .field input:focus,
-  .field select:focus,
-  .field textarea:focus {
-    outline: none;
-    border-color: #3b82d4;
-  }
-  .field textarea { resize: vertical; min-height: 80px; }
-
-  /* two-column row */
-  .field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+  .page-header p {
+    font-size: 0.92rem;
+    color: var(--cc-text-muted);
+    margin-top: 0.25rem;
   }
 
-  /* ── File drop zone ── */
-  .dropzone {
-    border: 2px dashed #e5e7eb;
-    border-radius: 6px;
-    padding: 1.5rem 1rem;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-    background: #f7f8fa;
+  .section-step {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cc-primary);
+    margin: 1.4rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--cc-border);
+  }
+
+  .section-step:first-child { margin-top: 0; }
+
+  .dz-chosen-card {
+    display: none;
+    margin-top: 0.85rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-primary-border);
+    border-radius: var(--cc-radius-sm);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: left;
     position: relative;
+    z-index: 2;
   }
-  .dropzone:hover,
-  .dropzone.dragover { border-color: #3b82d4; background: #eff6ff; }
-  .dropzone input[type="file"] {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;
-  }
-  .dropzone .dz-label { font-size: 0.9rem; color: #57606a; pointer-events: none; }
-  .dropzone .dz-label strong { color: #3b82d4; }
-  .dropzone .dz-chosen { font-size: 0.88rem; color: #1f2328; margin-top: 0.4rem; font-weight: 600; }
 
-  /* ── Submit button ── */
-  .submit-row { margin-top: 1.4rem; }
-  .btn-primary {
-    padding: 0.55rem 1.4rem;
-    background: #3b82d4;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .btn-primary:hover { background: #2563b0; }
-  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+  .dz-chosen-card.visible { display: flex; }
 
-  /* ── Upload progress ── */
+  .tag-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+  }
+
+  .upload-progress {
+    display: none;
+    height: 6px;
+    width: 100%;
+    background: var(--cc-bg-subtle);
+    border-radius: var(--cc-radius-full);
+    overflow: hidden;
+    margin-top: 0.9rem;
+  }
+
+  @keyframes cc-progress-slide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(250%); }
+  }
+
+  .upload-progress-bar {
+    height: 100%;
+    width: 42%;
+    background: linear-gradient(90deg, #2563eb, #4f46e5);
+    border-radius: var(--cc-radius-full);
+    animation: cc-progress-slide 1.1s infinite ease-in-out;
+  }
+
   #upload-status {
     margin-top: 0.75rem;
     font-size: 0.88rem;
-    color: #57606a;
+    font-weight: 500;
+    color: var(--cc-text-muted);
     min-height: 1.4em;
   }
-  #upload-status.error { color: #991b1b; }
-  #upload-status.success { color: #166534; }
+  #upload-status.error   { color: var(--cc-danger-text); }
+  #upload-status.success { color: var(--cc-success-text); }
 
-  /* ── Required star ── */
-  .req { color: #dc2626; margin-left: 0.15rem; }
+  .pipeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-top: 0.9rem;
+  }
+
+  .pipeline-step {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .pipeline-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--cc-primary-soft);
+    color: var(--cc-primary);
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .pipeline-step h3 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--cc-text);
+  }
+
+  .pipeline-step p {
+    font-size: 0.81rem;
+    color: var(--cc-text-muted);
+    line-height: 1.45;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-heading">Upload Academic Resource</div>
+<div class="cc-breadcrumb">
+  <a href="/">Home</a> <span>›</span>
+  <a href="/search">Search</a> <span>›</span>
+  <span>Upload Academic Resource</span>
+</div>
 
-<div class="form-card">
-  <form id="upload-form" enctype="multipart/form-data" onsubmit="return false;">
+<div class="page-header">
+  <h1>Upload Academic Resource</h1>
+  <p>Share notes, lab manuals, PPTs, or previous-year question papers. Uploaded files are automatically extracted and indexed for search.</p>
+</div>
 
-    <!-- Title -->
-    <div class="field">
-      <label for="f-title">Title<span class="req">*</span></label>
-      <input id="f-title" name="title" type="text" maxlength="150"
-             placeholder="e.g. ESP32 Getting Started – IoT Lab Manual" required />
-    </div>
+<div class="cc-split-layout">
+  <div class="cc-card cc-card-pad">
+    <form id="upload-form" enctype="multipart/form-data" onsubmit="return false;">
 
-    <!-- Type + Semester -->
-    <div class="field-row">
-      <div class="field">
-        <label for="f-type">Resource type<span class="req">*</span></label>
-        <select id="f-type" name="resource_type" required>
-          <option value="">Select type…</option>
-          <option value="notes">Notes</option>
-          <option value="ppt">PPT / Slides</option>
-          <option value="previous-year-paper">Previous-year paper</option>
-          <option value="lab-manual">Lab manual</option>
-          <option value="tutorial">Tutorial</option>
-          <option value="project-report">Project report</option>
-        </select>
+      <div class="section-step">1. Document Overview</div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-title">Title<span class="cc-req">*</span></label>
+        <input class="cc-input" id="f-title" name="title" type="text" maxlength="150"
+               placeholder="e.g. ESP32 Getting Started – IoT Lab Manual" required />
       </div>
-      <div class="field">
-        <label for="f-semester">Semester</label>
-        <select id="f-semester" name="semester">
-          <option value="">Any / N/A</option>
-          {% for s in range(1, 9) %}
-          <option value="{{ s }}">Semester {{ s }}</option>
+
+      <div class="cc-field-row">
+        <div class="cc-field">
+          <label class="cc-label" for="f-type">Resource type<span class="cc-req">*</span></label>
+          <select class="cc-select" id="f-type" name="resource_type" required>
+            <option value="">Select type…</option>
+            <option value="notes">Notes</option>
+            <option value="ppt">PPT / Slides</option>
+            <option value="previous-year-paper">Previous-year paper</option>
+            <option value="lab-manual">Lab manual</option>
+            <option value="tutorial">Tutorial</option>
+            <option value="project-report">Project report</option>
+          </select>
+        </div>
+        <div class="cc-field">
+          <label class="cc-label" for="f-semester">Semester</label>
+          <select class="cc-select" id="f-semester" name="semester">
+            <option value="">Any / N/A</option>
+            {% for s in range(1, 9) %}
+            <option value="{{ s }}">Semester {{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="section-step">2. Academic Classification</div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-college">College<span class="cc-req">*</span></label>
+        <select class="cc-select" id="f-college" name="college_id" required>
+          <option value="">Select college…</option>
+          {% for c in colleges %}
+          <option value="{{ c.id }}">{{ c.name }} ({{ c.short_name }})</option>
           {% endfor %}
         </select>
       </div>
-    </div>
 
-    <!-- College -->
-    <div class="field">
-      <label for="f-college">College<span class="req">*</span></label>
-      <select id="f-college" name="college_id" required>
-        <option value="">Select college…</option>
-        {% for c in colleges %}
-        <option value="{{ c.id }}">{{ c.name }} ({{ c.short_name }})</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <!-- Course code + Subject -->
-    <div class="field-row">
-      <div class="field">
-        <label for="f-course">Course code</label>
-        <input id="f-course" name="course_code" type="text" maxlength="50"
-               placeholder="e.g. CS601" />
-      </div>
-      <div class="field">
-        <label for="f-subject">Subject</label>
-        <input id="f-subject" name="subject" type="text" maxlength="100"
-               placeholder="e.g. Embedded Systems" />
-      </div>
-    </div>
-
-    <!-- Department -->
-    <div class="field">
-      <label for="f-dept">Department</label>
-      <input id="f-dept" name="department" type="text" maxlength="100"
-             placeholder="e.g. Computer Science" />
-    </div>
-
-    <!-- Tags -->
-    <div class="field">
-      <label for="f-tags">Tags</label>
-      <input id="f-tags" name="tags" type="text" maxlength="500"
-             placeholder="esp32, iot, lab  (comma-separated, up to 10)" />
-      <div class="hint">Up to 10 tags, comma-separated. Used to improve search.</div>
-    </div>
-
-    <!-- Description -->
-    <div class="field">
-      <label for="f-desc">Description</label>
-      <textarea id="f-desc" name="description" maxlength="1000"
-                placeholder="Brief summary of what this resource covers…"></textarea>
-      <div class="hint">Optional but improves search quality (up to 1000 characters).</div>
-    </div>
-
-    <!-- File picker -->
-    <div class="field">
-      <label>File<span class="req">*</span></label>
-      <div class="dropzone" id="dropzone">
-        <input type="file" id="f-file" name="file"
-               accept=".pdf,.docx,.pptx,.txt,.md" required
-               onchange="onFileChosen(this)" />
-        <div class="dz-label">
-          <strong>Click to choose</strong> or drag a file here<br/>
-          PDF, DOCX, PPTX, TXT, MD · max 20 MB
+      <div class="cc-field-row">
+        <div class="cc-field">
+          <label class="cc-label" for="f-course">Course code</label>
+          <input class="cc-input" id="f-course" name="course_code" type="text" maxlength="50"
+                 placeholder="e.g. CS601" />
         </div>
-        <div class="dz-chosen" id="chosen-name"></div>
+        <div class="cc-field">
+          <label class="cc-label" for="f-subject">Subject</label>
+          <input class="cc-input" id="f-subject" name="subject" type="text" maxlength="100"
+                 placeholder="e.g. Embedded Systems" />
+        </div>
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-dept">Department</label>
+        <input class="cc-input" id="f-dept" name="department" type="text" maxlength="100"
+               placeholder="e.g. Computer Science & Engineering" />
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-tags">Tags</label>
+        <input class="cc-input" id="f-tags" name="tags" type="text" maxlength="500"
+               placeholder="esp32, iot, lab  (comma-separated, up to 10)" oninput="renderTagPreview(this.value)" />
+        <div id="tag-preview" class="tag-preview"></div>
+        <div class="cc-hint">Up to 10 comma-separated topic keywords to help classmates find this file.</div>
+      </div>
+
+      <div class="cc-field">
+        <label class="cc-label" for="f-desc">Description</label>
+        <textarea class="cc-textarea" id="f-desc" name="description" maxlength="1000"
+                  placeholder="Brief summary of topics covered in this resource…"></textarea>
+        <div class="cc-hint">Optional, up to 1000 characters.</div>
+      </div>
+
+      <div class="section-step">3. Attach File</div>
+
+      <div class="cc-field">
+        <label class="cc-label">Document File<span class="cc-req">*</span></label>
+        <div class="cc-dropzone" id="dropzone">
+          <input type="file" id="f-file" name="file"
+                 accept=".pdf,.docx,.pptx,.txt,.md" required
+                 onchange="onFileChosen(this)" />
+          <div class="cc-dz-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div style="font-size:0.9rem;color:var(--cc-text-secondary);pointer-events:none;">
+            <strong style="color:var(--cc-primary);">Click to browse</strong> or drag and drop file here
+            <div style="font-size:0.79rem;color:var(--cc-text-muted);margin-top:0.2rem;">PDF, DOCX, PPTX, TXT, MD · Maximum 20 MB</div>
+          </div>
+
+          <div class="dz-chosen-card" id="chosen-card">
+            <div>
+              <div id="chosen-name" style="font-size:0.88rem;font-weight:700;color:var(--cc-text);"></div>
+              <div id="chosen-size" style="font-size:0.77rem;color:var(--cc-text-muted);"></div>
+            </div>
+            <span id="chosen-ext" class="cc-badge cc-badge-primary cc-mono"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        <button class="cc-btn cc-btn-primary cc-btn-lg" id="submit-btn" type="button" onclick="doUpload()">
+          Publish Resource
+        </button>
+        <a href="/search" class="cc-btn cc-btn-lg">Cancel</a>
+      </div>
+
+      <div class="upload-progress" id="upload-progress">
+        <div class="upload-progress-bar"></div>
+      </div>
+      <div id="upload-status" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <aside class="cc-sticky-side">
+    <div class="cc-card cc-card-pad" style="margin-bottom:1rem;">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--cc-text);">Helpful Sharing Guidelines</h2>
+      <div class="pipeline-list">
+        <div class="pipeline-step">
+          <span class="pipeline-num">1</span>
+          <div>
+            <h3>Clear Title &amp; Course Code</h3>
+            <p>Include subject name and course code (e.g., CS601) so peers can spot the right syllabus immediately.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <span class="pipeline-num">2</span>
+          <div>
+            <h3>Supported Study Formats</h3>
+            <p>Upload clean PDF, Word (DOCX), PowerPoint (PPTX), Markdown, or TXT files up to 20 MB.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <span class="pipeline-num">3</span>
+          <div>
+            <h3>Ready in Moments</h3>
+            <p>Your material becomes searchable across partner campuses within seconds of publishing.</p>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="submit-row">
-      <button class="btn-primary" id="submit-btn" type="button" onclick="doUpload()">
-        Upload Resource
-      </button>
+    <div class="cc-card cc-card-pad" style="background:var(--cc-primary-soft);border-color:var(--cc-primary-border);">
+      <div style="font-size:0.84rem;font-weight:700;color:var(--cc-primary-dark);margin-bottom:0.25rem;">
+        Great Tags Help Students Find Your Notes
+      </div>
+      <p style="font-size:0.81rem;color:var(--cc-text-secondary);line-height:1.5;">
+        Add 3–5 concise tags like <code style="font-weight:600;">unit-2, lab-manual, microcontrollers</code> so classmates searching by topic find your upload first.
+      </p>
     </div>
-    <div id="upload-status"></div>
-
-  </form>
+  </aside>
 </div>
+{% endblock %}
 
+{% block scripts %}
 <script>
-  // ── drag-and-drop visual feedback ────────────────────────────────────────
   var dz = document.getElementById("dropzone");
   dz.addEventListener("dragover",  function(e) { e.preventDefault(); dz.classList.add("dragover"); });
   dz.addEventListener("dragleave", function()  { dz.classList.remove("dragover"); });
@@ -247,45 +326,74 @@
     }
   });
 
-  function onFileChosen(input) {
-    var name = input.files.length ? input.files[0].name : "";
-    document.getElementById("chosen-name").textContent = name;
+  function formatBytes(bytes) {
+    if (!bytes) return "0 B";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1048576).toFixed(2) + " MB";
   }
 
-  // ── status helper ─────────────────────────────────────────────────────────
+  function onFileChosen(input) {
+    var card = document.getElementById("chosen-card");
+    if (!input.files.length) {
+      card.classList.remove("visible");
+      return;
+    }
+    var file = input.files[0];
+    var parts = file.name.split(".");
+    var ext = parts.length > 1 ? parts.pop().toUpperCase() : "FILE";
+    document.getElementById("chosen-name").textContent = file.name;
+    document.getElementById("chosen-size").textContent = formatBytes(file.size);
+    document.getElementById("chosen-ext").textContent = ext;
+    card.classList.add("visible");
+  }
+
+  function renderTagPreview(raw) {
+    var box = document.getElementById("tag-preview");
+    if (!box) return;
+    var tags = raw.split(",").map(function(s) { return s.trim(); }).filter(Boolean).slice(0, 10);
+    box.innerHTML = "";
+    tags.forEach(function(t) {
+      var span = document.createElement("span");
+      span.className = "cc-tag";
+      span.textContent = "#" + t;
+      box.appendChild(span);
+    });
+  }
+
   function setStatus(msg, cls) {
     var el = document.getElementById("upload-status");
     el.textContent = msg;
     el.className = cls || "";
   }
 
-  // ── upload ────────────────────────────────────────────────────────────────
   function doUpload() {
     var form = document.getElementById("upload-form");
-
-    // Basic HTML5 validation
     if (!form.reportValidity()) return;
 
     var btn = document.getElementById("submit-btn");
+    var prog = document.getElementById("upload-progress");
     btn.disabled = true;
-    setStatus("Uploading…");
-
-    var fd = new FormData(form);
+    prog.style.display = "block";
+    setStatus("Uploading and validating document…");
 
     fetch("/api/resources", {
       method: "POST",
-      body:   fd,
+      body: new FormData(form),
     })
     .then(function(r) {
       return r.json().then(function(body) { return { status: r.status, body: body }; });
     })
     .then(function(res) {
+      prog.style.display = "none";
       if (res.status === 201) {
         var id = res.body.id;
         setStatus("Uploaded! Redirecting to resource page…", "success");
-        setTimeout(function() {
-          window.location.href = "/resources/" + id;
-        }, 800);
+        setTimeout(function() { window.location.href = "/resources/" + id; }, 700);
+      } else if (res.status === 401) {
+        setStatus("Please log in to upload academic resources.", "error");
+        setTimeout(function() { window.location.href = "/login"; }, 1200);
+        btn.disabled = false;
       } else {
         var msg = (res.body.error && res.body.error.message)
           ? res.body.error.message
@@ -296,7 +404,8 @@
         btn.disabled = false;
       }
     })
-    .catch(function(err) {
+    .catch(function() {
+      prog.style.display = "none";
       setStatus("Network error — please try again.", "error");
       btn.disabled = false;
     });

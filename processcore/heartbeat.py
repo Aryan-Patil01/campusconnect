@@ -60,6 +60,91 @@ N_SLOTS = 7         # total heartbeat slots
 # supervisor always starts after boot).
 _UNBEATEN = 0.0
 
+# Optional reference to the supervisor's shared-memory heartbeat array,
+# set inside P1 (_api_main) so FastAPI endpoints can inspect live liveness.
+_SHARED_HEARTBEATS = None
+
+_PROCESS_SLOTS: tuple[tuple[str, int], ...] = (
+    ("P1 Web/API",   SLOT_API),
+    ("P2 Worker-0",  SLOT_WORKER_0),
+    ("P2 Worker-1",  SLOT_WORKER_1),
+    ("P3 Indexer",   SLOT_INDEXER),
+    ("P4 Search",    SLOT_SEARCH),
+    ("P5 Ranking",   SLOT_RANKING),
+    ("P6 External",  SLOT_EXTERNAL),
+)
+
+
+def set_shared_heartbeats(hb) -> None:
+    """Register the shared-memory heartbeat array for in-process status reads."""
+    global _SHARED_HEARTBEATS
+    _SHARED_HEARTBEATS = hb
+
+
+def get_shared_heartbeats():
+    """Return the registered shared-memory heartbeat array, or None."""
+    return _SHARED_HEARTBEATS
+
+
+def health_status(hb=None, timeout: float = 5.0) -> list[dict]:
+    """
+    Build a structured liveness list for P0–P6 from a heartbeat array.
+    Falls back to the registered shared-memory array if *hb* is None.
+    """
+    if hb is None:
+        hb = _SHARED_HEARTBEATS
+
+    if hb is None:
+        return [
+            {
+                "name": "P0 Supervisor",
+                "alive": False,
+                "status": "unknown",
+                "last_beat_ms": None,
+            }
+        ] + [
+            {
+                "name": name,
+                "alive": False,
+                "status": "unknown",
+                "last_beat_ms": None,
+            }
+            for name, _ in _PROCESS_SLOTS
+        ]
+
+    now = time.monotonic()
+    children: list[dict] = []
+    any_fresh = False
+
+    for name, slot in _PROCESS_SLOTS:
+        ts = hb[slot]
+        if ts <= _UNBEATEN:
+            children.append({
+                "name": name,
+                "alive": False,
+                "status": "dead",
+                "last_beat_ms": None,
+            })
+            continue
+        age_s = max(0.0, now - ts)
+        alive = age_s <= timeout
+        if alive:
+            any_fresh = True
+        children.append({
+            "name": name,
+            "alive": alive,
+            "status": "ok" if alive else "stale",
+            "last_beat_ms": round(age_s * 1000),
+        })
+
+    sup_entry = {
+        "name": "P0 Supervisor",
+        "alive": any_fresh,
+        "status": "ok" if any_fresh else "unknown",
+        "last_beat_ms": 0 if any_fresh else None,
+    }
+    return [sup_entry] + children
+
 
 # ---------------------------------------------------------------------------
 # Factory

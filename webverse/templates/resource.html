@@ -2,245 +2,347 @@
 
 {% block title %}{{ resource.title }} — CampusConnect{% endblock %}
 
-{% block nav_extra %}
-<a href="/resources/upload" style="color:#3b82d4;font-weight:600">Upload</a>
-{% endblock %}
-
 {% block head %}
 <style>
-  /* ── Breadcrumb ── */
-  .breadcrumb {
-    font-size: 0.82rem;
-    color: #57606a;
+  .res-hero {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
     margin-bottom: 1.25rem;
   }
-  .breadcrumb a { color: #3b82d4; text-decoration: none; }
-  .breadcrumb a:hover { text-decoration: underline; }
 
-  /* ── Resource card ── */
-  .resource-card {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    padding: 1.5rem 1.75rem;
-  }
-
-  .resource-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    color: #1f2328;
-  }
-
-  /* ── Status badge ── */
-  .badge {
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    letter-spacing: 0.02em;
-    margin-left: 0.5rem;
-    vertical-align: middle;
+  .res-type-tile {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--cc-res-bg);
+    border: 1px solid var(--cc-res-border);
+    color: var(--cc-res-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--cc-font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    flex-shrink: 0;
     text-transform: uppercase;
   }
-  .badge-queued      { background:#fef9c3; color:#854d0e; border:1px solid #fde047; }
-  .badge-processing  { background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; }
-  .badge-extracted   { background:#e0f2fe; color:#075985; border:1px solid #7dd3fc; }
-  .badge-indexed     { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+
+  .res-title {
+    font-size: 1.42rem;
+    font-weight: 800;
+    color: var(--cc-text);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.45rem;
+  }
+
+  .res-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  /* ── Preserved Status Badge + Spinner ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.16rem 0.6rem;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .badge-queued        { background:#fef9c3; color:#854d0e; border:1px solid #fde047; }
+  .badge-processing    { background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; }
+  .badge-extracted     { background:#e0f2fe; color:#075985; border:1px solid #7dd3fc; }
+  .badge-indexed       { background:#dcfce7; color:#166534; border:1px solid #86efac; }
   .badge-metadata_only { background:#f3e8ff; color:#6b21a8; border:1px solid #c4b5fd; }
-  .badge-failed      { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+  .badge-failed        { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
 
-  /* ── Meta grid ── */
-  .meta-grid {
+  .poll-spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #cbd5e1;
+    border-top-color: var(--cc-primary);
+    border-radius: 50%;
+    vertical-align: middle;
+    animation: cc-spin 0.8s linear infinite;
+  }
+  @keyframes cc-spin { to { transform: rotate(360deg); } }
+
+  /* ── Metadata Specs Grid ── */
+  .meta-specs {
     display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 1.25rem;
-    row-gap: 0.35rem;
-    font-size: 0.88rem;
-    margin-top: 0.9rem;
-    margin-bottom: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--cc-surface-inset);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    margin: 1rem 0 1.25rem;
   }
-  .meta-grid .key {
-    font-weight: 600;
-    color: #57606a;
-    white-space: nowrap;
-  }
-  .meta-grid .val { color: #1f2328; }
 
-  /* ── Description ── */
-  .desc-section {
-    margin: 1rem 0;
-    font-size: 0.9rem;
-    color: #1f2328;
-    line-height: 1.65;
-    border-top: 1px solid #e5e7eb;
-    padding-top: 0.9rem;
-  }
-  .desc-label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #57606a;
+  .spec-item .spec-key {
+    font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    margin-bottom: 0.4rem;
+    color: var(--cc-text-muted);
+    margin-bottom: 0.15rem;
   }
 
-  /* ── Action buttons ── */
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
-    border-top: 1px solid #e5e7eb;
-    padding-top: 1rem;
-  }
-  .btn {
-    padding: 0.45rem 1rem;
-    border-radius: 4px;
+  .spec-item .spec-val {
     font-size: 0.88rem;
     font-weight: 600;
-    cursor: pointer;
-    border: 1px solid #e5e7eb;
-    background: #f7f8fa;
-    color: #1f2328;
-    transition: background 0.12s, border-color 0.12s;
-    text-decoration: none;
-    display: inline-block;
-  }
-  .btn:hover { background: #e5e7eb; }
-  .btn-primary {
-    background: #3b82d4;
-    color: #fff;
-    border-color: #3b82d4;
-  }
-  .btn-primary:hover { background: #2563b0; border-color: #2563b0; }
-  .btn-bookmark.active {
-    background: #fef9c3;
-    border-color: #fde047;
-    color: #854d0e;
+    color: var(--cc-text);
+    word-break: break-word;
   }
 
-  /* ── Inline flash ── */
+  .desc-block {
+    border-top: 1px solid var(--cc-border);
+    padding-top: 1.1rem;
+    margin-top: 1rem;
+  }
+
+  .desc-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cc-text-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .btn-bookmark.active {
+    background: var(--cc-warning-bg);
+    border-color: var(--cc-warning-border);
+    color: var(--cc-warning-text);
+  }
+
   .action-msg {
-    font-size: 0.82rem;
-    color: #57606a;
-    margin-top: 0.5rem;
+    font-size: 0.83rem;
+    color: var(--cc-text-muted);
+    margin-top: 0.6rem;
     min-height: 1.2em;
   }
-  .action-msg.error { color: #991b1b; }
-  .action-msg.success { color: #166534; }
+  .action-msg.error   { color: var(--cc-danger-text); }
+  .action-msg.success { color: var(--cc-success-text); }
+
+  .side-stat-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0.9rem;
+    background: var(--cc-surface-inset);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    margin-bottom: 1rem;
+  }
+
+  .related-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+
+  .related-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    text-decoration: none;
+    color: var(--cc-text);
+    transition: border-color var(--cc-transition), box-shadow var(--cc-transition);
+  }
+
+  .related-item:hover {
+    border-color: var(--cc-primary-border);
+    box-shadow: var(--cc-shadow-xs);
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="breadcrumb">
-  <a href="/search">Search</a> &rsaquo; Resource
+<div class="cc-breadcrumb">
+  <a href="/">Home</a> <span>›</span>
+  <a href="/search">Search</a> <span>›</span>
+  <span>Academic Resource</span>
 </div>
 
-<div class="resource-card">
+<div class="cc-split-layout">
+  <!-- Main Resource Card -->
+  <div>
+    <div class="cc-card cc-card-pad">
+      {% set file_ext = resource.original_name.rsplit('.', 1)[-1] if '.' in resource.original_name else 'DOC' %}
+      <div class="res-hero">
+        <div class="res-type-tile">{{ file_ext }}</div>
+        <div style="flex:1;min-width:0;">
+          <h1 class="res-title">{{ resource.title }}</h1>
+          <div class="res-badges">
+            {% set friendly_map = {"indexed": "Available", "metadata_only": "Available", "failed": "Unavailable", "queued": "Processing", "processing": "Processing", "extracted": "Processing"} %}
+            <span id="state-badge" class="badge badge-{{ resource.index_state }}">
+              {{ friendly_map.get(resource.index_state, resource.index_state | replace('_', ' ')) }}
+            </span>
+            <span id="poll-spinner" class="poll-spinner" title="Indexing in progress…"
+                  style="{% if resource.index_state in ['indexed', 'metadata_only', 'failed'] %}display:none{% endif %}"></span>
+            <span class="cc-badge cc-badge-primary">{{ resource.resource_type | replace('-', ' ') }}</span>
+            {% if resource.course_code %}
+            <span class="cc-badge cc-badge-neutral cc-mono">{{ resource.course_code }}</span>
+            {% endif %}
+            {% if resource.semester %}
+            <span class="cc-badge cc-badge-neutral">Sem {{ resource.semester }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
 
-  <div class="resource-title">
-    {{ resource.title }}
-    <span id="state-badge" class="badge badge-{{ resource.index_state }}">
-      {{ resource.index_state | replace('_', ' ') }}
-    </span>
-  </div>
+      <div class="meta-specs">
+        {% if college_label or resource.college_id %}
+        <div class="spec-item">
+          <div class="spec-key">College</div>
+          <div class="spec-val">{{ college_label or resource.college_id }}</div>
+        </div>
+        {% endif %}
 
-  <div class="meta-grid">
-    <span class="key">Type</span>
-    <span class="val">{{ resource.resource_type | replace('-', ' ') | title }}</span>
+        {% if resource.subject %}
+        <div class="spec-item">
+          <div class="spec-key">Subject</div>
+          <div class="spec-val">{{ resource.subject }}</div>
+        </div>
+        {% endif %}
 
-    {% if resource.college_id %}
-    <span class="key">College</span>
-    <span class="val">{{ resource.college_id }}</span>
-    {% endif %}
+        {% if resource.department %}
+        <div class="spec-item">
+          <div class="spec-key">Department</div>
+          <div class="spec-val">{{ resource.department }}</div>
+        </div>
+        {% endif %}
 
-    {% if resource.semester %}
-    <span class="key">Semester</span>
-    <span class="val">{{ resource.semester }}</span>
-    {% endif %}
+        <div class="spec-item">
+          <div class="spec-key">Shared By</div>
+          <div class="spec-val">{{ uploader_name if uploader_name is defined else "Campus Student" }}</div>
+        </div>
 
-    {% if resource.subject %}
-    <span class="key">Subject</span>
-    <span class="val">{{ resource.subject }}</span>
-    {% endif %}
+        <div class="spec-item">
+          <div class="spec-key">Attachment</div>
+          <div class="spec-val cc-mono" style="font-size:0.82rem;">
+            {{ resource.original_name }} ({{ (resource.size_bytes / 1024) | int }} KB)
+          </div>
+        </div>
 
-    {% if resource.course_code %}
-    <span class="key">Course code</span>
-    <span class="val">{{ resource.course_code }}</span>
-    {% endif %}
+        <div class="spec-item">
+          <div class="spec-key">Uploaded On</div>
+          <div class="spec-val">{{ resource.created_at[:10] if resource.created_at else "—" }}</div>
+        </div>
+      </div>
 
-    {% if resource.department %}
-    <span class="key">Department</span>
-    <span class="val">{{ resource.department }}</span>
-    {% endif %}
+      {% if resource.description %}
+      <div class="desc-block">
+        <div class="desc-label">About This Resource</div>
+        <p style="font-size:0.93rem;color:var(--cc-text-secondary);line-height:1.68;">{{ resource.description }}</p>
+      </div>
+      {% endif %}
 
-    {% if resource.tags %}
-    <span class="key">Tags</span>
-    <span class="val">{{ resource.tags }}</span>
-    {% endif %}
-
-    <span class="key">File</span>
-    <span class="val">{{ resource.original_name }}
-      ({{ (resource.size_bytes / 1024) | int }} KB)
-    </span>
-
-    <span class="key">Downloads</span>
-    <span class="val" id="dl-count">{{ resource.download_count }}</span>
-
-    <span class="key">Uploaded</span>
-    <span class="val">{{ resource.created_at }}</span>
-  </div>
-
-  {% if resource.description %}
-  <div class="desc-section">
-    <div class="desc-label">Description</div>
-    {{ resource.description }}
-  </div>
-  {% endif %}
-
-  <div class="actions">
-    <a class="btn btn-primary" id="btn-download"
-       href="/api/resources/{{ resource.id }}/download">
-      ⬇ Download
-    </a>
-    <button class="btn btn-bookmark" id="btn-bookmark"
-            onclick="toggleBookmark()">
-      ☆ Bookmark
-    </button>
-    <button class="btn" onclick="openReport()">⚑ Report</button>
-  </div>
-  <div class="action-msg" id="action-msg"></div>
-
-</div>
-
-<!-- Report mini-form (hidden by default) -->
-<div id="report-form" style="display:none; margin-top:1rem; max-width:420px;">
-  <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:1rem 1.25rem;">
-    <div style="font-size:0.9rem;font-weight:600;margin-bottom:0.6rem;">Report this resource</div>
-    <select id="report-reason" style="width:100%;padding:0.4rem;border:1px solid #e5e7eb;border-radius:4px;font-size:0.88rem;margin-bottom:0.5rem;">
-      <option value="inappropriate">Inappropriate</option>
-      <option value="duplicate">Duplicate</option>
-      <option value="copyright">Copyright violation</option>
-      <option value="wrong_metadata">Wrong metadata</option>
-    </select>
-    <textarea id="report-details" placeholder="Optional details…"
-              style="width:100%;padding:0.4rem;border:1px solid #e5e7eb;border-radius:4px;font-size:0.88rem;resize:vertical;min-height:60px;margin-bottom:0.5rem;font-family:inherit;"></textarea>
-    <div style="display:flex;gap:0.5rem;">
-      <button class="btn btn-primary" onclick="submitReport()" style="font-size:0.85rem;padding:0.35rem 0.8rem;">Submit report</button>
-      <button class="btn" onclick="closeReport()" style="font-size:0.85rem;padding:0.35rem 0.8rem;">Cancel</button>
+      {% if resource.tags %}
+      <div class="desc-block">
+        <div class="desc-label">Search Tags</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          {% for t in resource.tags.split(',') %}
+            {% if t.strip() %}
+            <a class="cc-tag" href="/search?q={{ t.strip() | urlencode }}">#{{ t.strip() }}</a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
     </div>
-    <div id="report-msg" style="font-size:0.82rem;margin-top:0.4rem;color:#57606a;min-height:1em;"></div>
-  </div>
-</div>
 
+    {% if related_resources is defined and related_resources %}
+    <div style="margin-top:1.5rem;">
+      <h2 style="font-size:1.05rem;font-weight:700;color:var(--cc-text);margin-bottom:0.3rem;">Related Academic Resources</h2>
+      <div class="related-list">
+        {% for rel in related_resources %}
+        <a class="related-item" href="/resources/{{ rel.id }}">
+          <div>
+            <div style="font-weight:600;font-size:0.9rem;color:var(--cc-text);">{{ rel.title }}</div>
+            <div style="font-size:0.78rem;color:var(--cc-text-muted);margin-top:0.15rem;">
+              {{ rel.resource_type | replace('-', ' ') | title }}
+              {% if rel.college %} · {{ rel.college }}{% endif %}
+              {% if rel.semester %} · Sem {{ rel.semester }}{% endif %}
+            </div>
+          </div>
+          <span class="cc-badge cc-badge-neutral cc-mono">{{ rel.download_count }} dl</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Action Sidebar -->
+  <aside class="cc-sticky-side">
+    <div class="cc-card cc-card-pad">
+      <div class="side-stat-box">
+        <div>
+          <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--cc-text-muted);">Format</div>
+          <div style="font-weight:700;color:var(--cc-text);text-transform:uppercase;">{{ file_ext }} · {{ (resource.size_bytes / 1024) | int }} KB</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--cc-text-muted);">Downloads</div>
+          <div id="dl-count" style="font-size:1.15rem;font-weight:800;color:var(--cc-primary);">{{ resource.download_count }}</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.6rem;">
+        <a class="cc-btn cc-btn-primary cc-btn-lg cc-btn-block" id="btn-download"
+           href="/api/resources/{{ resource.id }}/download">
+          ⬇ Download File
+        </a>
+        <button class="cc-btn cc-btn-block btn-bookmark {% if is_bookmarked is defined and is_bookmarked %}active{% endif %}"
+                id="btn-bookmark" onclick="toggleBookmark()">
+          {% if is_bookmarked is defined and is_bookmarked %}★ Bookmarked{% else %}☆ Bookmark{% endif %}
+        </button>
+        <button class="cc-btn cc-btn-sm cc-btn-block" onclick="openReport()">⚑ Report Issue</button>
+      </div>
+
+      <div class="action-msg" id="action-msg"></div>
+
+      <!-- Report mini-form -->
+      <div id="report-form" style="display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--cc-border);">
+        <div style="font-size:0.88rem;font-weight:700;margin-bottom:0.55rem;color:var(--cc-text);">Report this resource</div>
+        <select class="cc-select" id="report-reason" style="margin-bottom:0.55rem;font-size:0.85rem;">
+          <option value="inappropriate">Inappropriate</option>
+          <option value="duplicate">Duplicate</option>
+          <option value="copyright">Copyright violation</option>
+          <option value="wrong_metadata">Wrong metadata</option>
+        </select>
+        <textarea class="cc-textarea" id="report-details" placeholder="Optional details…"
+                  style="min-height:70px;margin-bottom:0.6rem;font-size:0.85rem;"></textarea>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="cc-btn cc-btn-primary cc-btn-sm" onclick="submitReport()">Submit Report</button>
+          <button class="cc-btn cc-btn-sm" onclick="closeReport()">Cancel</button>
+        </div>
+        <div id="report-msg" style="font-size:0.8rem;margin-top:0.45rem;color:var(--cc-text-muted);min-height:1em;"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
 <script>
   var RESOURCE_ID = {{ resource.id }};
   var INDEX_STATE = "{{ resource.index_state }}";
-
-  // ── Status-badge polling (§6.3 step 7) ───────────────────────────────────
-  // Poll every 2 s until the state reaches a terminal value.
   var TERMINAL_STATES = ["indexed", "metadata_only", "failed"];
 
   function badgeClass(state) {
@@ -248,7 +350,9 @@
   }
 
   function badgeLabel(state) {
-    return state.replace(/_/g, " ");
+    if (state === "indexed" || state === "metadata_only") return "Available";
+    if (state === "failed") return "Unavailable";
+    return "Processing";
   }
 
   function updateBadge(state) {
@@ -257,39 +361,41 @@
     el.className = badgeClass(state);
     el.textContent = badgeLabel(state);
     INDEX_STATE = state;
+    var sp = document.getElementById("poll-spinner");
+    if (sp) {
+      sp.style.display = (TERMINAL_STATES.indexOf(state) === -1) ? "inline-block" : "none";
+    }
   }
 
   function pollIndexState() {
     fetch("/api/resources/" + RESOURCE_ID + "/index_state")
-      .then(function(r) { return r.json(); })
+      .then(function(r) {
+        if (!r.ok) throw new Error("poll_failed");
+        return r.json();
+      })
       .then(function(data) {
         var state = data.index_state || INDEX_STATE;
         updateBadge(state);
         if (TERMINAL_STATES.indexOf(state) === -1) {
-          // Not terminal yet — poll again in 2 s
           setTimeout(pollIndexState, 2000);
         }
       })
       .catch(function() {
-        // If the poll fails, retry more slowly (5 s) — don't spam on error
         setTimeout(pollIndexState, 5000);
       });
   }
 
-  // Start polling if not already in a terminal state
   if (TERMINAL_STATES.indexOf(INDEX_STATE) === -1) {
     setTimeout(pollIndexState, 2000);
   }
 
-  // ── Action message helper ─────────────────────────────────────────────────
   function setMsg(text, cls) {
     var el = document.getElementById("action-msg");
     el.textContent = text;
     el.className = "action-msg" + (cls ? " " + cls : "");
   }
 
-  // ── Bookmark ──────────────────────────────────────────────────────────────
-  var IS_BOOKMARKED = false;
+  var IS_BOOKMARKED = {{ (is_bookmarked if is_bookmarked is defined else false) | tojson }};
 
   function toggleBookmark() {
     fetch("/api/resources/" + RESOURCE_ID + "/bookmark", { method: "POST" })
@@ -307,7 +413,7 @@
         if (IS_BOOKMARKED) {
           btn.textContent = "★ Bookmarked";
           btn.classList.add("active");
-          setMsg("Bookmark added.", "success");
+          setMsg("Saved to your bookmarks.", "success");
         } else {
           btn.textContent = "☆ Bookmark";
           btn.classList.remove("active");
@@ -317,9 +423,8 @@
       .catch(function() { setMsg("Could not update bookmark.", "error"); });
   }
 
-  // ── Report form ───────────────────────────────────────────────────────────
   function openReport() {
-    document.getElementById("report-form").style.display = "";
+    document.getElementById("report-form").style.display = "block";
     document.getElementById("report-msg").textContent = "";
   }
   function closeReport() {

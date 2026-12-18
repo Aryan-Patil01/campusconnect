@@ -110,6 +110,17 @@ def _colleges(conn) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def _college_label(conn, college_id: int | None) -> str | None:
+    if not college_id:
+        return None
+    c = conn.execute(
+        "SELECT name, short_name FROM colleges WHERE id = ?", (college_id,)
+    ).fetchone()
+    if c is None:
+        return str(college_id)
+    return f"{c['name']} ({c['short_name']})" if c["name"] != c["short_name"] else c["short_name"]
+
+
 # ---------------------------------------------------------------------------
 # Page routes (HTML)
 # ---------------------------------------------------------------------------
@@ -120,21 +131,53 @@ async def upload_page(request: Request):
     with get_connection() as conn:
         colleges = _colleges(conn)
     return _TEMPLATES.TemplateResponse(
+        request,
         "upload.html",
-        {"request": request, "colleges": colleges},
+        {"colleges": colleges},
     )
 
 
 @router.get("/resources/{resource_id}", include_in_schema=False)
 async def resource_page(request: Request, resource_id: int):
     """Render the resource detail / status page."""
+    current_user_id = request.session.get("user_id")
+    is_bookmarked = False
     with get_connection() as conn:
         row = res_repo.get(conn, resource_id)
-    if row is None or row.get("is_hidden"):
-        raise _resource_not_found()
+        if row is None or row.get("is_hidden"):
+            raise _resource_not_found()
+        college_label = _college_label(conn, row.get("college_id"))
+        uploader_row = conn.execute(
+            "SELECT name FROM users WHERE id = ?", (row["uploader_id"],)
+        ).fetchone()
+        uploader_name = uploader_row["name"] if uploader_row else "Student"
+        if current_user_id:
+            is_bookmarked = bool(
+                conn.execute(
+                    "SELECT 1 FROM bookmarks WHERE user_id = ? AND resource_id = ?",
+                    (int(current_user_id), resource_id),
+                ).fetchone()
+            )
+        related_resources = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT r.id, r.title, r.resource_type, r.semester, r.download_count, c.short_name AS college "
+                "FROM resources r LEFT JOIN colleges c ON c.id = r.college_id "
+                "WHERE r.is_hidden = 0 AND r.id != ? AND (r.resource_type = ? OR r.college_id = ?) "
+                "ORDER BY (r.resource_type = ?) DESC, r.download_count DESC LIMIT 4",
+                (resource_id, row["resource_type"], row.get("college_id"), row["resource_type"]),
+            ).fetchall()
+        ]
     return _TEMPLATES.TemplateResponse(
+        request,
         "resource.html",
-        {"request": request, "resource": _resource_to_api(row)},
+        {
+            "resource":          _resource_to_api(row),
+            "college_label":     college_label,
+            "uploader_name":     uploader_name,
+            "is_bookmarked":     is_bookmarked,
+            "related_resources": related_resources,
+        },
     )
 
 

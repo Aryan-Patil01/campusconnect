@@ -6,12 +6,12 @@ P0: the supervisor process + dispatcher thread.  Implements §11.4.
 Responsibilities
 ----------------
 - Start child processes in the order specified in §11.2C:
-    1. P3 Indexer   (dummy for now; real implementation later)
-    2. P4 Search    (dummy)
-    3. P5 Ranking   (dummy)
+    1. P3 Indexer   (indexer_main)
+    2. P4 Search    (search_main)
+    3. P5 Ranking   (ranking_main)
     4. P2 Workers   (N_WORKERS real worker_main instances)
-    5. P6 External  (dummy)
-    6. P1 Web/API   (dummy — uvicorn wiring in a later milestone)
+    5. P6 External  (external_main)
+    6. P1 Web/API   (_api_main running uvicorn)
 - Every second: check liveness (is_alive) and heartbeat (is_stale).
 - If a process is hung (stale but alive): kill it, then restart.
 - If a process is dead: restart with exponential back-off (2**restarts).
@@ -43,11 +43,6 @@ Each worker gets a pair of multiprocessing.Connection objects created
 with multiprocessing.Pipe(duplex=True).  The parent end stays in P0;
 the child end is passed as an argument to the worker process.  Killing
 one worker never affects the pipe of another.
-
-Dummy child targets
--------------------
-Non-worker processes (Indexer, Search, Ranking, External, Web/API) still
-use dummy heartbeat loops.  They will be replaced in later milestones.
 
 All module-level functions are used as multiprocessing.Process targets
 so that Python's 'spawn' start method on Windows can pickle them (§W6).
@@ -116,6 +111,8 @@ def _api_main(hb, slot: int) -> None:
     import uvicorn
     from processcore import heartbeat as hb_mod
 
+    hb_mod.set_shared_heartbeats(hb)
+
     def _beat() -> None:
         while True:
             hb_mod.beat(hb, slot)
@@ -133,40 +130,6 @@ def _api_main(hb, slot: int) -> None:
         # SIGINT handler stays in control.
         use_colors=False,
     )
-
-
-# ---------------------------------------------------------------------------
-# Dummy child-process targets (non-worker processes, module-level for §W6)
-# ---------------------------------------------------------------------------
-
-def _dummy_healthy(hb, slot: int, beat_interval: float = 1.0) -> None:
-    """Loops forever, beats every beat_interval seconds."""
-    while True:
-        time.sleep(beat_interval)
-        heartbeat.beat(hb, slot)
-
-
-def _dummy_crasher(
-    hb, slot: int, beat_interval: float = 1.0, crash_after: float = 8.0
-) -> None:
-    """Beats normally, then sys.exit(1) after crash_after seconds."""
-    start = time.monotonic()
-    while True:
-        if time.monotonic() - start >= crash_after:
-            sys.exit(1)
-        time.sleep(beat_interval)
-        heartbeat.beat(hb, slot)
-
-
-def _dummy_hanger(
-    hb, slot: int, beat_interval: float = 1.0, hang_after: float = 8.0
-) -> None:
-    """Beats normally, then stops beating (but stays alive)."""
-    start = time.monotonic()
-    while True:
-        if time.monotonic() - start < hang_after:
-            heartbeat.beat(hb, slot)
-        time.sleep(beat_interval)
 
 
 # ---------------------------------------------------------------------------
@@ -641,7 +604,14 @@ class _Dispatcher(threading.Thread):
                 with datavault_db.get_connection() as conn:
                     if ack_type == "done":
                         spool_path = ack.get("spool", "")
+                        ack_state  = ack.get("state", "extracted")
                         jobs_repo.mark_extracted(conn, job_id, spool_path)
+                        job_row = jobs_repo.get(conn, job_id)
+                        if job_row and job_row["doc_type"] == "R":
+                            conn.execute(
+                                "UPDATE resources SET index_state = ? WHERE id = ?",
+                                (ack_state, job_row["source_id"]),
+                            )
                         log.info(
                             "Dispatcher: job %s extracted → %s",
                             job_id, spool_path,
@@ -665,6 +635,12 @@ class _Dispatcher(threading.Thread):
                         jobs_repo.mark_failed(
                             conn, job_id, ack.get("reason", "unknown")
                         )
+                        job_row = jobs_repo.get(conn, job_id)
+                        if job_row and job_row["status"] == "failed" and job_row["doc_type"] == "R":
+                            conn.execute(
+                                "UPDATE resources SET index_state = 'failed' WHERE id = ?",
+                                (job_row["source_id"],),
+                            )
                         log.warning(
                             "Dispatcher: job %s failed: %s (fallback=%s)",
                             job_id, ack.get("reason"), ack.get("fallback"),

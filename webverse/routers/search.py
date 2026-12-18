@@ -146,11 +146,16 @@ def _project_item(entry: dict, row: dict) -> dict:
 
 
 def _event_item(entry: dict, row: dict) -> dict:
+    body = row.get("body") or ""
+    snippet = body[:140] + ("…" if len(body) > 140 else "")
     return {
         "doc_id":     entry["doc_id"],
         "title":      row["title"],
         "score":      entry["score"],
         "event_date": row.get("event_date"),
+        "post_type":  row.get("post_type"),
+        "snippet":    snippet,
+        "link":       row.get("link"),
     }
 
 
@@ -173,30 +178,95 @@ _DISPLAY_FETCHERS = {
 # Page routes
 # ---------------------------------------------------------------------------
 
+_DEFAULT_TOPICS = ["esp32", "dbms", "opencv", "operating systems", "arduino", "python", "mqtt", "robotics"]
+
+
+def _portal_overview(conn) -> dict:
+    """Gather lightweight portal stats and highlights for / and /search."""
+    colleges = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT id, name, short_name FROM colleges ORDER BY name"
+        ).fetchall()
+    ]
+    stats = {
+        "resources": conn.execute("SELECT COUNT(*) FROM resources WHERE is_hidden = 0").fetchone()[0],
+        "listings":  conn.execute("SELECT COUNT(*) FROM listings WHERE status = 'active'").fetchone()[0],
+        "projects":  conn.execute("SELECT COUNT(*) FROM team_posts WHERE status = 'open'").fetchone()[0],
+        "events":    conn.execute("SELECT COUNT(*) FROM events WHERE status = 'published'").fetchone()[0],
+        "colleges":  len(colleges),
+    }
+    recent_events = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT id, title, post_type, event_date, link, body "
+            "FROM events WHERE status = 'published' ORDER BY id DESC LIMIT 4"
+        ).fetchall()
+    ]
+    recent_resources = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT r.id, r.title, r.resource_type, r.semester, r.download_count, c.short_name AS college "
+            "FROM resources r LEFT JOIN colleges c ON c.id = r.college_id "
+            "WHERE r.is_hidden = 0 ORDER BY r.download_count DESC, r.id DESC LIMIT 4"
+        ).fetchall()
+    ]
+    recent_projects = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT tp.id, tp.title, tp.post_type, tp.team_size, c.short_name AS college, "
+            "COALESCE(SUM(tr.filled), 0) AS filled, COALESCE(SUM(tr.slots), 0) AS total_slots "
+            "FROM team_posts tp "
+            "LEFT JOIN colleges c ON c.id = tp.college_id "
+            "LEFT JOIN team_roles tr ON tr.post_id = tp.id "
+            "WHERE tp.status = 'open' GROUP BY tp.id ORDER BY tp.id DESC LIMIT 3"
+        ).fetchall()
+    ]
+    return {
+        "colleges":         colleges,
+        "stats":            stats,
+        "recent_events":    recent_events,
+        "recent_resources": recent_resources,
+        "recent_projects":  recent_projects,
+        "popular_topics":   _DEFAULT_TOPICS,
+    }
+
+
 @router.get("/", include_in_schema=False)
-async def root():
-    """Redirect bare root to the search page."""
-    return RedirectResponse(url="/search")
+async def root(request: Request):
+    """Render the CampusConnect portal landing page (index.html)."""
+    with get_connection() as conn:
+        ctx = _portal_overview(conn)
+    return _TEMPLATES.TemplateResponse(request, "index.html", ctx)
 
 
 @router.get("/search", include_in_schema=False)
 async def search_page(request: Request):
     """Render the search UI (search.html)."""
     with get_connection() as conn:
-        colleges = [
-            dict(r)
-            for r in conn.execute(
-                "SELECT id, name, short_name FROM colleges ORDER BY name"
-            ).fetchall()
-        ]
-    return _TEMPLATES.TemplateResponse(
-        "search.html", {"request": request, "colleges": colleges}
-    )
+        ctx = _portal_overview(conn)
+    return _TEMPLATES.TemplateResponse(request, "search.html", ctx)
 
 
 # ---------------------------------------------------------------------------
 # API routes
 # ---------------------------------------------------------------------------
+
+@router.get("/api/suggest")
+async def api_suggest(q: str = "", limit: int = 7):
+    """
+    Return lightweight typeahead suggestions matching *q* from live campus
+    topics and active content in DataVault.
+    """
+    capped_limit = max(1, min(limit, 10))
+    if not q.strip():
+        return {"query": q, "suggestions": []}
+
+    with get_connection() as db_conn:
+        suggestions = display.suggest_queries(db_conn, q, limit=capped_limit)
+
+    return {"query": q, "suggestions": suggestions}
+
 
 @router.get("/api/search")
 async def api_search(
@@ -268,8 +338,10 @@ async def api_search(
             if attempt == 1:
                 return JSONResponse(
                     status_code=503,
-                    content={"error": {"code": "search_unavailable",
-                                       "message": str(exc)}},
+                    content={"error": {
+                        "code": "search_unavailable",
+                        "message": "Search service is starting up — please try again in a moment.",
+                    }},
                 )
 
     # Non-ok status from P4
