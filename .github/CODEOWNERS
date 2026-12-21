@@ -1,0 +1,37 @@
+# CampusConnect Code Ownership (Team 5A-T04 / Team 04)
+# Preserves Lead Architect & Core Integrator ownership on main while mapping
+# dedicated engine directories and tests cleanly to each student owner.
+
+# Default Lead Architect & Core Integration
+*                                       @Aryan-Patil01
+
+# E1 — DocMind / RankLogic (DSA & Information Retrieval)
+/docmind/                               @vikas-betageri @Aryan-Patil01
+/processcore/scoring.py                 @vikas-betageri @Aryan-Patil01
+/processcore/ranking_service.py         @vikas-betageri @Aryan-Patil01
+/tests/unit/test_tokenizer.py           @vikas-betageri
+/tests/unit/test_segment.py             @vikas-betageri
+/tests/unit/test_indexer.py             @vikas-betageri
+/tests/unit/test_scoring.py             @vikas-betageri
+/tests/quality/                         @vikas-betageri
+
+# E2 — DataVault (DBMS & Transactions)
+/datavault/                             @lavizamaniyar @Aryan-Patil01
+/tests/unit/test_teams.py               @lavizamaniyar
+/tests/unit/test_listings.py            @lavizamaniyar
+/tests/unit/test_resources.py           @lavizamaniyar
+/tests/unit/test_events.py              @lavizamaniyar
+/tests/unit/test_jobs.py                @lavizamaniyar
+/tests/concurrency/test_race_accept.py  @lavizamaniyar
+
+# E3 — ProcessCore (Operating Systems & IPC)
+/processcore/                           @namratasuryavanshi422-coder @Aryan-Patil01
+/run_all.py                             @namratasuryavanshi422-coder @Aryan-Patil01
+/tests/unit/test_ipc.py                 @namratasuryavanshi422-coder
+/tests/unit/test_worker.py              @namratasuryavanshi422-coder
+/tests/recovery/                        @namratasuryavanshi422-coder
+
+# E4 — WebVerse (Web Technology, Security & External P6)
+/webverse/                              @Aryan-Patil01
+/config.py                              @Aryan-Patil01
+/tests/integration/                     @Aryan-Patil01 @vikas-betageri @lavizamaniyar @namratasuryavanshi422-coder
